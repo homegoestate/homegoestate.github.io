@@ -191,6 +191,21 @@
     if (omitted.length) details.append(notes('排除原因',omitted.map(([reason,n])=>reason+' · '+format.format(n)+' 筆')));
     return details;
   }
+  function bookingLink(district, doorId, address, pair) {
+    const context = {v:1, district, doorId, address, kind:pair?.type || 'door'};
+    if (pair) {
+      const sale = row => ({id:row.serial, date:row.date, label:floor(row)});
+      context.a = sale(pair.first);
+      context.b = sale(pair.second);
+    }
+    const destination = new URL('https://homegoestate.github.io/line-member-booking/');
+    destination.hash = new URLSearchParams({map:JSON.stringify(context)}).toString();
+    const link = el('a',pair ? '帶這兩筆成交預約付費諮詢' : '帶此門牌預約付費諮詢','buyer-booking');
+    link.href = destination.href;
+    link.referrerPolicy = 'no-referrer';
+    link.dataset.buyerBooking = '';
+    return link;
+  }
   function renderBuilding(container,building,pairs,sources,district,key) {
     const card=el('section',undefined,'buyer-comparison');
     card.dataset.buyerStatus=building.status;card.setAttribute('aria-label','門牌成交逐筆比較');
@@ -199,6 +214,7 @@
     card.append(heading);
     if (pairs.length) {
       const body=el('div');
+      const showPair=pair=>body.replaceChildren(pairBody(pair,building,sources),bookingLink(district,key,building.door,pair));
       if (pairs.length>1) {
         const label=el('label','選擇成交組','buyer-pair-picker'), select=el('select');
         select.setAttribute('aria-label','選擇成交組');select.dataset.buyerPairSelect='';
@@ -207,12 +223,12 @@
           const title='第 '+(i+1)+' 組 · '+type+(p.type==='repeat' ? ' · '+p.first.date.slice(0,4)+'–'+p.second.date.slice(0,4) : '');
           select.add(new Option(title,String(i)));
         });
-        select.onchange=()=>{body.replaceChildren(pairBody(pairs[Number(select.value)],building,sources));};
+        select.onchange=()=>showPair(pairs[Number(select.value)]);
         label.append(select);card.append(label);
       }
-      body.replaceChildren(pairBody(pairs[0],building,sources));card.append(body);
+      showPair(pairs[0]);card.append(body);
     } else {
-      card.append(el('p',building.reason || '尚無符合條件的兩筆成交。','buyer-no-pair'));
+      card.append(el('p',building.reason || '尚無符合條件的兩筆成交。','buyer-no-pair'),bookingLink(district,key,building.door));
     }
     if (pairs.length) {
       const coverage=building.pairCount>pairs.length ? '符合 '+format.format(building.pairCount)+' 組，這裡列出 '+pairs.length+' 組。' : '';
@@ -221,7 +237,7 @@
     if (building.historyCount) card.append(window.BuyerHistory.panel(district,key,building.historyCount));
     card.append(inventory(building));container.replaceChildren(card);
   }
-  async function mountBuilding(container,district,key) {
+  async function mountBuilding(container,district,key,door) {
     const marker={};mounts.set(container,marker);
     container.replaceChildren(el('p','正在核對本門牌可比較的成交…','buyer-scope'));
     try {
@@ -239,8 +255,9 @@
     } catch {
       if (mounts.get(container)!==marker) return;
       const retry=el('button','重新讀取逐筆比較','buyer-retry');retry.type='button';
-      retry.onclick=()=>mountBuilding(container,district,key);
+      retry.onclick=()=>mountBuilding(container,district,key,door);
       container.replaceChildren(el('p','本門牌的比較資料讀取失敗。'),retry);
+      if (door) container.append(bookingLink(district,key,door));
     }
   }
   window.BuyerComparisons={getManifest,getDistrict,getDistrictAudit,mountBuilding,statusLabel};

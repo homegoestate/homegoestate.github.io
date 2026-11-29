@@ -316,7 +316,7 @@
     }
     function mountComparison(item) {
       const slot=el('div',undefined,'buyer-comparison-slot');
-      content.append(slot);buyers.mountBuilding(slot,item.district,item.id);
+      content.append(slot);buyers.mountBuilding(slot,item.district,item.id,item.door);
     }
     function showLedgerBuilding(item) {
       openPanel(item.door);mountComparison(item);

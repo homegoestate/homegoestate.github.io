@@ -86,6 +86,10 @@ body:not([data-guide="price"]) :is(.door-entry,#doorBrowser),#doorBrowser[hidden
 .buyer-history-pages {display:flex;align-items:center;gap:12px;padding:6px 0;}
 .buyer-history button {min-height:44px;cursor:pointer;padding:6px 12px;border:1px solid #aec4b1;border-radius:6px;background:#f8faf2;color:#24483c;}
 .buyer-no-pair {margin:10px 0;}
+a.buyer-booking {display:flex;box-sizing:border-box;align-items:center;justify-content:center;min-height:44px;margin:12px 0;padding:9px 16px;border-radius:8px;background:#23553d;color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none;}
+.buyer-booking:visited {color:#fff;}
+.buyer-booking:hover {background:#19452f;color:#fff;}
+.buyer-booking:focus-visible {outline:3px solid #ab7128;outline-offset:2px;}
 #doorMatches .door-pages button {padding-inline:10px;border:1px solid #b8c9b9;border-radius:5px;}
 @media(max-width:900px) {
   .door-entry,#doorBrowser {order:-6;margin-inline:max(16px,calc((100vw - 660px)/2));}

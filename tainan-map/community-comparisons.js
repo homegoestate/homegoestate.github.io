@@ -78,7 +78,7 @@
           link.searchParams.set('comparisonDoor', key);
           copyValue(link.href, copy, '已複製這個社區與門牌的比較連結。', '連結');
         };
-        buyer.mountBuilding(body, community.district, key);
+        buyer.mountBuilding(body, community.district, key, b.door);
       }
       select.onchange = show;
       show();
