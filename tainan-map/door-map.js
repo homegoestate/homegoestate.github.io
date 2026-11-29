@@ -31,15 +31,17 @@
   }
   function mount(map) {
     let active = false, generation = 0, selection = 0;
-    let directory, loadingDirectory, records = [], focusOnLoad, lastFocus, currentGroup;
+    let directory, loadingDirectory, records = [], focusOnLoad, lastFocus, currentGroup, highlightedDoor;
+    let index, inventoryLoading=false, listed=[], page=0;
     const pane = $('doorBrowser'), toggle = $('doorMapToggle'), select = $('doorDistrict'), query = $('doorQuery');
+    const filter=$('doorBuyerFilter'), buyers=window.BuyerComparisons;
     const status = $('doorMapStatus'), retry = $('doorRetry'), matches = $('doorMatches');
     const pins = $('pins');
     const dialog = el('dialog',undefined,'door-dialog');
     dialog.setAttribute('aria-labelledby','doorTitle');
     const head = el('header'), title = el('h2');
     title.id = 'doorTitle';
-    const close = button('關閉 ×',()=>dialog.close());
+    const close = button('回地圖 ×',()=>dialog.close());
     close.setAttribute('aria-label','關閉門牌成交視窗');
     head.append(title,close);
     const content = el('div',undefined,'door-content');
@@ -91,7 +93,7 @@
     }
     function leave(repaint=true) {
       generation++; selection++;
-      focusOnLoad = null; currentGroup = null; records = [];
+      focusOnLoad = null; currentGroup = null; records = [];listed=[];index=null;highlightedDoor=null;
       if (dialog.open) dialog.close();
       setActive(false);
       clearEntryURL();
@@ -102,9 +104,10 @@
       retry.hidden = false;
       retry.onclick = again;
     }
-    async function enter(name, id) {
+    async function enter(name, id, options={}) {
       const epoch = ++generation;
       map.prepare();setActive(true);
+      filter.value=options.filter || 'all';
       status.textContent = '正在載入門牌地圖…';
       query.value = '';matches.replaceChildren();records = [];focusOnLoad = null;
       try {
@@ -118,10 +121,10 @@
         const first = name || map.getDistrict() || Object.keys(manifest.districts)
           .filter(key=>map.names.includes(key)).sort((a,b)=>manifest.districts[b].count-manifest.districts[a].count)[0];
         if (!first) throw new Error('No door district');
-        focusOnLoad = id ? {id} : {sample:true};
+        focusOnLoad = id ? {id,locate:options.locate} : {sample:true};
         if (first === map.getDistrict()) districtChanged(first); else map.choose(first);
       } catch {
-        if (active && epoch===generation) failure('門牌目錄讀取失敗。',()=>enter(name,id));
+        if (active && epoch===generation) failure('門牌目錄讀取失敗。',()=>enter(name,id,options));
       }
     }
     async function districtChanged(name) {
@@ -130,48 +133,94 @@
       const epoch = ++generation, focus = focusOnLoad;
       focusOnLoad = null;
       if (!focus) clearEntryURL();
-      records = [];currentGroup = null;
+      records = [];listed=[];index=null;page=0;currentGroup = null;inventoryLoading=true;
+      highlightedDoor=focus?.locate ? focus.id : null;
       select.value = name;query.value = '';matches.replaceChildren();retry.hidden=true;
       status.textContent = '正在載入'+name+'門牌…';
       try {
+        const inventory=buyers.getDistrict(name).catch(()=>null);
         const list = await districtData(name);
         if (!active || epoch !== generation) return;
-        records = list;
+        records = list;listed=list;
         showMatches();map.repaint();
-        if (focus?.id) {
+        if (focus?.id?.startsWith('door-')) {
           const item = list.find(b=>b.id===focus.id);
-          if (item) showBuilding(item);
-          else status.textContent = '這個門牌未收錄於本區目前的已核對資料，請改查其他門牌。';
+          if (item && focus.locate) {
+            map.focusPoint(item.xy,.8);
+            $('mapSvg').scrollIntoView({block:'center'});
+          } else if (item) showBuilding(item);
         } else if (focus?.sample && list.length) {
           map.focusPoint(list[0].xy,2.2);
-          status.textContent += ' 地圖已定位至'+list[0].door+'附近。';
+        }
+        const loaded=await inventory;
+        if (!active || epoch!==generation) return;
+        inventoryLoading=false;
+        if (!loaded) {
+          showMatches();map.repaint();
+          failure('成交比較目錄讀取失敗。可重試或點地圖上的門牌。',()=>{focusOnLoad=focus;districtChanged(name);});
+          return;
+        }
+        index=loaded;
+        const pinsById=new Map(list.map(item=>[item.id,item]));
+        listed=Object.entries(index.buildings).map(([id,b])=>pinsById.get(id) ||
+          {id,door:b.door,district:name,count:b.rows,height:b.height,completed:b.completed,type:b.buildingType,search:norm(b.door)});
+        for (const item of list) if (!index.buildings[item.id]) listed.push(item);
+        listed.sort((a,b)=>(index.buildings[b.id]?.pairCount || 0)-(index.buildings[a.id]?.pairCount || 0) || b.count-a.count || a.id.localeCompare(b.id));
+        showMatches();map.repaint();
+        if (focus?.id) {
+          const item=listed.find(b=>b.id===focus.id);
+          if (!item) status.textContent='這個門牌未收錄於本區目前的資料。請另查路名或號碼。';
+          else if (focus.locate) status.textContent='已定位'+item.door+'，點金色外框的圖釘查看逐筆成交。';
+          else if (!focus.id.startsWith('door-')) showLedgerBuilding(item);
         }
       } catch {
         if (active && epoch === generation) failure(name+'門牌資料讀取失敗。',()=>{focusOnLoad=focus;districtChanged(name);});
       }
     }
+    function matchesFilter(id) {
+      if (filter.value==='all') return true;
+      const building=index?.buildings[id];
+      if (!building) return false;
+      if (filter.value==='history') return building.historyCount>=2;
+      if (filter.value==='historyOnly') return building.historyCount>=2 && !building.pairCount;
+      return building.status===filter.value;
+    }
     function showMatches() {
       const term = norm(query.value);
       matches.replaceChildren();
-      if (!term) {
-        status.textContent = records.length ? select.value+'有 '+number(records.length)+' 個可核對門牌。點圖釘查各樓層，點數字選附近門牌。' : '本區目前沒有符合門牌與建物核對條件的圖釘。';
+      if (!term && filter.value==='all') {
+        status.textContent = select.value+'有 '+number(records.length)+' 個門牌圖釘。'+(index ? '可搜尋 '+number(listed.length)+' 筆門牌建物，含無圖釘的門牌。' : '正在讀取成交比較目錄…');
         return;
       }
-      const found = records.filter(b=>b.search.includes(term));
-      status.textContent = found.length ? '找到 '+number(found.length)+' 個門牌'+(found.length>15?'，先列 15 個，可再輸入巷弄或號碼。':'。') : '本區已核對的門牌中查無結果。';
-      for (const item of found.slice(0,15)) matches.append(buildingButton(item));
+      if (filter.value!=='all' && !index) {
+        status.textContent=inventoryLoading ? '正在讀取本區的成交比較目錄…' : '成交比較目錄尚未載入。';return;
+      }
+      const found = listed.filter(b=>b.search.includes(term) && matchesFilter(b.id));
+      const pages=Math.ceil(found.length/15);
+      page=Math.min(page,Math.max(pages-1,0));
+      status.textContent = found.length ? '找到 '+number(found.length)+' 筆門牌建物。'+(pages>1?'目前顯示第 '+(page*15+1)+' 至 '+Math.min(page*15+15,found.length)+' 筆。':'') : '本區目前沒有符合這組條件的門牌。';
+      for (const item of found.slice(page*15,page*15+15)) matches.append(buildingButton(item));
+      if (pages>1) {
+        const change=offset=>{page+=offset;showMatches();matches.scrollTop=0;matches.querySelector('button')?.focus({preventScroll:true});};
+        const nav=el('nav',undefined,'door-pages'), prev=button('上一頁',()=>change(-1)),next=button('下一頁',()=>change(1));
+        prev.disabled=page===0;next.disabled=page+1>=pages;nav.append(prev,el('span',(page+1)+' / '+pages),next);matches.append(nav);
+      }
     }
     function caption() {
       if (!active || !map.getDistrict()) return;
       $('mapTitle').textContent = map.getDistrict()+'門牌樓層地圖';
-      $('mapHint').textContent = '點圖釘看各樓層成交與相鄰樓價差';
+      $('mapHint').textContent = '點圖釘查成交；沒有圖釘的門牌可用清單查';
       $('mapStatus').textContent = '';
       $('legendText').textContent = '數字為附近門牌數';
     }
     function buildingButton(item) {
-      const node = button('',()=>showBuilding(item));
+      const node = button('',()=>item.xy ? showBuilding(item) : showLedgerBuilding(item));
       node.dataset.doorResult = item.id;
-      node.append(el('strong',item.door),el('small','地上 '+item.height+' 樓 · '+number(item.count)+' 筆成交'));
+      const building=index?.buildings[item.id], identity=[item.height ? '地上 '+item.height+' 樓' : '',item.completed ? '完工 '+item.completed : '',item.type].filter(Boolean).join(' · ');
+      const summary=el('span',undefined,'door-option');
+      summary.append(el('strong',item.door),el('small',identity));
+      const evidence=[building ? buyers.statusLabel(building.status) : '',building?.historyCount>=2 && !building.pairCount ? '可看歷次' : '',number(item.count)+' 筆成交',item.xy ? '' : '無獨立圖釘'].filter(Boolean).join(' · ');
+      node.append(summary,el('small',evidence));
       return node;
     }
     function renderPins(container, px) {
@@ -182,6 +231,7 @@
       const left = (rect.left-matrix.e)*px-cell, top = (rect.top-matrix.f)*px-cell;
       const right = (rect.right-matrix.e)*px+cell, bottom = (rect.bottom-matrix.f)*px+cell;
       for (const item of records) {
+        if (!matchesFilter(item.id)) continue;
         const [x,y] = item.xy;
         if (x<left || x>right || y<top || y>bottom) continue;
         const key = Math.floor((x-left)/cell)+'/'+Math.floor((y-top)/cell);
@@ -206,6 +256,7 @@
         const n=group.items.length, item=group.items[0];
         const node = document.createElementNS(svgNS,'g'), shape = document.createElementNS(svgNS,'g');
         node.setAttribute('class','door-pin');
+        if (highlightedDoor && group.items.some(b=>b.id===highlightedDoor)) node.classList.add('door-pin-highlight');
         node.setAttribute('transform','translate('+group.x/n+' '+group.y/n+')');
         node.setAttribute('tabindex','0');node.setAttribute('role','button');
         const label = n===1 ? item.door+'，查看樓層成交' : '附近 '+n+' 個門牌，展開清單';
@@ -252,12 +303,7 @@
       url.searchParams.set('view','doors');url.searchParams.set('district',item.district);url.searchParams.set('door',item.id);
       return url.href;
     }
-    async function showBuilding(item) {
-      const epoch = openPanel(item.door);
-      map.focusPoint(item.xy,2.2);
-      const info = el('p',item.type+' · 完工 '+item.completed+' · 地上 '+item.height+' 樓。本表收錄可核對到此門牌、尚未連到具名社區的建物買賣。');
-      const source = el('a','臺南市 114 年門牌點位 · 原檔第 '+number(item.plateRow)+' 列 ↗');
-      source.href = directory.plateSource.url;source.target='_blank';source.rel='noopener';
+    function shareActions(item) {
       const share = el('a','此門牌固定連結');share.href=shareLink(item);
       const actions = el('div',undefined,'door-actions');
       const copy = button('複製連結',async()=>{
@@ -266,8 +312,40 @@
       });
       actions.append(share,copy);
       if (currentGroup) actions.append(button('回附近門牌',()=>showGroup(currentGroup.group,currentGroup.page)));
+      return actions;
+    }
+    function mountComparison(item) {
+      const slot=el('div',undefined,'buyer-comparison-slot');
+      content.append(slot);buyers.mountBuilding(slot,item.district,item.id);
+    }
+    function showLedgerBuilding(item) {
+      openPanel(item.door);mountComparison(item);
+      const building=index.buildings[item.id];
+      const positionNote=building.origin==='community' ? '可對照具名社區內的門牌，沒有這一棟的獨立圖釘。' : '成交地址可辨識，尚無可對照的門牌點位。';
+      const identity=[building.buildingType,building.completed ? '完工 '+building.completed : '',building.height ? '地上 '+building.height+' 樓' : ''].filter(Boolean);
+      content.append(el('p',[...identity,positionNote].join(' · '),'door-note'));
+      const actions=shareActions(item);
+      const lookup=new URL(location.pathname,location.origin);
+      lookup.searchParams.set('view','market');lookup.searchParams.set('district',item.district);
+      lookup.searchParams.set('q',item.door.replace(item.district,''));
+      const ledger=el('a','搜尋這個地址的原始成交');ledger.href=lookup;actions.append(ledger);
+      for (const id of building.communityIds || []) {
+        const url=new URL(location.pathname,location.origin);url.searchParams.set('community',id);
+        const anchor=el('a','查看對應社區');anchor.href=url;actions.append(anchor);
+      }
+      content.append(actions);
+    }
+    async function showBuilding(item) {
+      const epoch = openPanel(item.door);
+      map.focusPoint(item.xy,highlightedDoor===item.id ? .8 : 2.2);
+      mountComparison(item);
+      const info = el('p',item.type+' · 完工 '+item.completed+' · 地上 '+item.height+' 樓。下表依期間計算每層的中位單價，可展開核對各筆成交。');
+      const source = el('a','臺南市 114 年門牌點位 · 原檔第 '+number(item.plateRow)+' 列 ↗');
+      source.href = directory.plateSource.url;source.target='_blank';source.rel='noopener';
+      const stats=el('details',undefined,'buyer-floor-stats');
+      stats.append(el('summary','各樓層成交明細與中位單價'));
       const table = el('section','正在核對本門牌的成交明細…','address-floors door-table');
-      content.append(info,table,actions,source,el('p','門牌點位由戶政人工標註，供位置參考。不同門牌可能屬同一棟或同一社區。樓層成交依門牌、完工日、建物型態與總樓層核對。','door-note'));
+      stats.append(info,table);content.append(stats,shareActions(item),source,el('p','門牌點位由戶政人工標註，供位置參考。不同門牌可能屬同一棟或同一社區。樓層成交依門牌、完工日、建物型態與總樓層核對。','door-note'));
       try {
         const {manifest,items} = await window.MapMarketLedger.saleRowsForDistrict(item.district,directory.marketManifestSha256);
         if (selection !== epoch || !dialog.open) return;
@@ -292,8 +370,11 @@
       }
     }
     toggle.onclick = ()=>{if(active)leave();else enter();};
+    $('doorComparableBrowse').onclick=()=>enter(map.getDistrict() || '安平區',null,{filter:'comparable'});
+    $('doorPairLocate').onclick=()=>enter('安平區','door-b3a7b10c75452ee6',{locate:true});
     select.onchange = ()=>map.choose(select.value);
-    query.oninput = showMatches;
+    query.oninput = ()=>{page=0;showMatches();};
+    filter.onchange=()=>{page=0;showMatches();map.repaint();};
     query.onkeydown = e=>{if(e.key==='Enter'){e.preventDefault();query.blur();showMatches();}};
     dialog.onclose = ()=>{
       if (dialog.open) return;

@@ -1,7 +1,7 @@
 {
-  "version": "official-tainan-map-verified-doors-20261129",
-  "preparedAt": "2026-11-29T14:11:08.530959+00:00",
-  "baselineCommit": "ca2c8066c50e058a7fcb0cd6af43fa0ef3e555e9",
+  "version": "official-tainan-map-buyer-comparisons-20261129",
+  "preparedAt": "2026-11-29T15:16:03.281790+00:00",
+  "baselineCommit": "183f08cbdefc5d8204d213d52f9906983c85e5d7",
   "publicVisitorCountEnabled": false,
   "dataSnapshot": "2026-11-22",
   "files": {
@@ -18,12 +18,20 @@
       "sha256": "f96a72f63f261bd351b24106cb6e0f898d0b0f441eea14c2c5ff42509150001b"
     },
     "docs/TAINAN_MAP_V5.md": {
-      "bytes": 28478,
-      "sha256": "44e2e1f85f2433f1baa0b44add5a6393be1dbfee82dc1f05358ebc6d9211cfe3"
+      "bytes": 30374,
+      "sha256": "f6ed703be7107b94fc2db95ea992310d9d46699a7af14bc2ece0637627e4ac6d"
     },
     "index.html": {
       "bytes": 15127,
       "sha256": "4dc87fdd4a92c275add977b7c353701227865e8daa0cae1969c1e3f7317cb91f"
+    },
+    "scripts/build-buyer-comparisons.py": {
+      "bytes": 37290,
+      "sha256": "0ea896a680894ce75846569036a0d41b9f0d4bce25ec9901356a162a9c1b0d01"
+    },
+    "scripts/build-community-comparison-input.cjs": {
+      "bytes": 9112,
+      "sha256": "3f65cd0ffbc0182fab977545ae1cdb482522b33834c728975140fdd947bb47c0"
     },
     "scripts/build-environment-fault.py": {
       "bytes": 3896,
@@ -61,6 +69,10 @@
       "bytes": 8136,
       "sha256": "798a7d8267481fa65eb0bfc1d6c3c7c0acb0416add764adb6b9eff0fdf496171"
     },
+    "scripts/check-buyer-comparisons.mjs": {
+      "bytes": 8082,
+      "sha256": "87c1ed6f44c0c0e01a8856dd5cff7280cf01c9a2836f82f195afc58e5da0e978"
+    },
     "scripts/check-map-door-buildings.mjs": {
       "bytes": 5610,
       "sha256": "ee3e0a06ac675aa27a4fafc8c4b8b23827a9d1c31c2bd06bd7a9f9da5caf6b01"
@@ -94,12 +106,16 @@
       "sha256": "f0ff783c6d3d90565257f643e94471c7bbeef36dde5dfdf3d829c384b0f0658c"
     },
     "scripts/site-smoke.mjs": {
-      "bytes": 19016,
-      "sha256": "7bc4cfe2cf1b2b99e5f78affced67d238c290646b91fcd172d6e59ac6f33f864"
+      "bytes": 19196,
+      "sha256": "d237c3a51f267eb266b7be1cdeaf78a149381c79fa275953b240e66a582e64a1"
     },
     "scripts/sync-map-population.py": {
       "bytes": 10511,
       "sha256": "a464345a5cc4548cac3aadcb3e11f13d027207ba65ec7cbf5ac5566cbf02b8ff"
+    },
+    "scripts/test-buyer-comparison-identities.py": {
+      "bytes": 2487,
+      "sha256": "33c6c513aa2b39c5d9e144ed630e7bab1dab0c5e471f554bde54f65c8c652fe4"
     },
     "scripts/verify-map-door-links.py": {
       "bytes": 12940,
@@ -122,8 +138,8 @@
       "sha256": "adab7061008edb5a40399ad0ec86b4c94e9dc722363f97486115019d982e734a"
     },
     "tainan-map/app.js": {
-      "bytes": 104367,
-      "sha256": "53c118c091ff282f85afd06529e645e0b6329686454986b0b2b277ae03daa1d1"
+      "bytes": 104780,
+      "sha256": "69f9a93bf932f51cb51d3cd819bca5bae114c8482f37ef7a6eb03fbdeb7657c4"
     },
     "tainan-map/atlas-guide.css": {
       "bytes": 7457,
@@ -145,9 +161,1021 @@
       "bytes": 20256,
       "sha256": "7058ec4f7b4259e3ce0604ef1d218a50020980085e3ce3ecb9103cff018ef62f"
     },
+    "tainan-map/buyer-comparison-ui.js": {
+      "bytes": 14790,
+      "sha256": "376502c133f04018dc4e67ff06a3b18b9c71260e7c23377877fba0f2d47bb00c"
+    },
+    "tainan-map/buyer-comparisons/a01-4b4062036c5f.json": {
+      "bytes": 85026,
+      "sha256": "4b4062036c5f80c99800ca09c68afd933c168396edd4ca5cd795717c01cd511e"
+    },
+    "tainan-map/buyer-comparisons/a01-4b4062036c5f.json.gz": {
+      "bytes": 19502,
+      "sha256": "8ea181f0c1ea7a9d54f0cf65134e798c23b8b92e012db829de5ac320ff9854f7"
+    },
+    "tainan-map/buyer-comparisons/a02-7365445b92e0.json": {
+      "bytes": 93122,
+      "sha256": "7365445b92e00e562b349587d527ea2ca99ac27e1d0040789fa14c3aa429b6f0"
+    },
+    "tainan-map/buyer-comparisons/a02-7365445b92e0.json.gz": {
+      "bytes": 20945,
+      "sha256": "6f46176d8f46cde8577d07b62e4af31162afa7118ba23fcc416b31f72557c6b8"
+    },
+    "tainan-map/buyer-comparisons/a03-2ebe5586bc14.json": {
+      "bytes": 1367783,
+      "sha256": "2ebe5586bc14d218d2bc13af0652ed2d306ebde7bc964df4b97296631dd24ccc"
+    },
+    "tainan-map/buyer-comparisons/a03-2ebe5586bc14.json.gz": {
+      "bytes": 262011,
+      "sha256": "8f658125328a9118b41cfd8cf62d6ab3dc5f5d60d17d26dd05356122b7cafadb"
+    },
+    "tainan-map/buyer-comparisons/a04-44a11b5daec3.json": {
+      "bytes": 1410774,
+      "sha256": "44a11b5daec3f2bc95197dd6ff5b574122bd4c5f387c1fbf5b626c817862821a"
+    },
+    "tainan-map/buyer-comparisons/a04-44a11b5daec3.json.gz": {
+      "bytes": 259529,
+      "sha256": "838e2bff9d04b12717689119c827acc26503b9068cd2954e254506ff5f78bc28"
+    },
+    "tainan-map/buyer-comparisons/a05-3cdbe6c5d54b.json": {
+      "bytes": 739319,
+      "sha256": "3cdbe6c5d54b2bd50e365f8ea1c894217a04d12f4b75b8e5ade8d08110621d2b"
+    },
+    "tainan-map/buyer-comparisons/a05-3cdbe6c5d54b.json.gz": {
+      "bytes": 149210,
+      "sha256": "314d4ef9c94e30ed400cf60ef33b420041e48fcb927d9b8da3dc1ef02d284b83"
+    },
+    "tainan-map/buyer-comparisons/a06-244b743ead90.json": {
+      "bytes": 176471,
+      "sha256": "244b743ead9023ad76bfaf97b5b43ded2cf42b1b73851f0c7d73f5fdab9fb31f"
+    },
+    "tainan-map/buyer-comparisons/a06-244b743ead90.json.gz": {
+      "bytes": 36125,
+      "sha256": "9273801cc28f01609d1c3ef224d924a306701d1d0b5523a0f93297906feb632c"
+    },
+    "tainan-map/buyer-comparisons/a07-762ca2f4c0ee.json": {
+      "bytes": 2283429,
+      "sha256": "762ca2f4c0eedd0356ace9acfc70b3a0f7414b36612464a7758ef749d6502f5b"
+    },
+    "tainan-map/buyer-comparisons/a07-762ca2f4c0ee.json.gz": {
+      "bytes": 406679,
+      "sha256": "cab3fe0af6542ef01a46617bbf3b633744ac745cb72a9da4802c3ff1a16e8dfe"
+    },
+    "tainan-map/buyer-comparisons/a08-c4cb9b0deff7.json": {
+      "bytes": 8926,
+      "sha256": "c4cb9b0deff78ca87567cb882765d9cf84c349fe848740b7e3b83263261601d1"
+    },
+    "tainan-map/buyer-comparisons/a08-c4cb9b0deff7.json.gz": {
+      "bytes": 2462,
+      "sha256": "3cf45c9a855474a54a3c58dc5b969e4adf3789ec6dda2924ddeb3f2bfbfa40e0"
+    },
+    "tainan-map/buyer-comparisons/a09-775d825ff766.json": {
+      "bytes": 10232,
+      "sha256": "775d825ff76649482e47e234bc0079121e0cea64a531d6cff54f2b6ec7515164"
+    },
+    "tainan-map/buyer-comparisons/a09-775d825ff766.json.gz": {
+      "bytes": 2986,
+      "sha256": "082a22bba4cc7f9d4978a24185e4d439d6b79df72e10696510843894ee3eeb3e"
+    },
+    "tainan-map/buyer-comparisons/a10-bd55fe630d71.json": {
+      "bytes": 1721804,
+      "sha256": "bd55fe630d710640b7f121a4e7a0d7a9fde2c309b8a88d14824df3583ff1474f"
+    },
+    "tainan-map/buyer-comparisons/a10-bd55fe630d71.json.gz": {
+      "bytes": 328172,
+      "sha256": "d29dda9f5304eee339f0ff92139a793c531b54b38d5877f95035723257cd64fd"
+    },
+    "tainan-map/buyer-comparisons/a11-ed93dd194b65.json": {
+      "bytes": 1439834,
+      "sha256": "ed93dd194b6573a2558e202e76bf247546a613353e6913eb36dfac1efc36de20"
+    },
+    "tainan-map/buyer-comparisons/a11-ed93dd194b65.json.gz": {
+      "bytes": 249078,
+      "sha256": "f14cf66446b75537067e290ff144d89163d924b8baa714d6574b7d86e8158b2e"
+    },
+    "tainan-map/buyer-comparisons/a12-86fa168ae38a.json": {
+      "bytes": 18309,
+      "sha256": "86fa168ae38af99e2275f18b70f1245d28aab4da8e96270902f2b5c8e4c97c4e"
+    },
+    "tainan-map/buyer-comparisons/a12-86fa168ae38a.json.gz": {
+      "bytes": 5062,
+      "sha256": "daa37ca7c102d5e66f9356d3a2169ddc05753831ad61e947a84c082e48a0e717"
+    },
+    "tainan-map/buyer-comparisons/a13-865430f8d02f.json": {
+      "bytes": 227520,
+      "sha256": "865430f8d02f4ddbc1b91c947221ac22930ceb6e546fd5b9af322176e026763d"
+    },
+    "tainan-map/buyer-comparisons/a13-865430f8d02f.json.gz": {
+      "bytes": 48871,
+      "sha256": "9859f5d885ab1a2ade0663556e735b93edece7f98353d3437f691f200e2a3fe3"
+    },
+    "tainan-map/buyer-comparisons/a14-7ef42c6165d8.json": {
+      "bytes": 3572274,
+      "sha256": "7ef42c6165d8ba0274d7b108275e1f81e2951953beb9cc960c1c4a62253ae909"
+    },
+    "tainan-map/buyer-comparisons/a14-7ef42c6165d8.json.gz": {
+      "bytes": 641232,
+      "sha256": "4af7d0a2b6efe4632ef5c2b9af4f4d2496dfc2dff4eaf4265ad9d6bb28bd6e70"
+    },
+    "tainan-map/buyer-comparisons/a15-868cb7438290.json": {
+      "bytes": 415731,
+      "sha256": "868cb743829021a0ff7aa7b4e69ed5cc836f18422a281e1c37a43f96ab480478"
+    },
+    "tainan-map/buyer-comparisons/a15-868cb7438290.json.gz": {
+      "bytes": 75275,
+      "sha256": "b0249a2db31dddbe786e1f4e4531524585352292cba9f1c66647c87309d533da"
+    },
+    "tainan-map/buyer-comparisons/a16-9dbb49468f36.json": {
+      "bytes": 2169207,
+      "sha256": "9dbb49468f367f363dc12c5c29d9af8d15c931c7a252270e3ad347ea834b345b"
+    },
+    "tainan-map/buyer-comparisons/a16-9dbb49468f36.json.gz": {
+      "bytes": 333855,
+      "sha256": "2f998c611a30cc3ecaf56b012c70254bd1a30fae14d20d741ba999f379344155"
+    },
+    "tainan-map/buyer-comparisons/a17-86042030084b.json": {
+      "bytes": 208594,
+      "sha256": "86042030084b950bc239f28d94491b21124a0a49e8113da1045c079349ee9cb8"
+    },
+    "tainan-map/buyer-comparisons/a17-86042030084b.json.gz": {
+      "bytes": 42668,
+      "sha256": "a2ef1f602dc428c7bac49b6f705d2ce26606fb6e967dad727c9079dafe2e6de1"
+    },
+    "tainan-map/buyer-comparisons/a18-b79c426f2c8d.json": {
+      "bytes": 63571,
+      "sha256": "b79c426f2c8d1c862ac7292ea056452c19ff2dbd79d23dd57300f5a6f8906400"
+    },
+    "tainan-map/buyer-comparisons/a18-b79c426f2c8d.json.gz": {
+      "bytes": 14384,
+      "sha256": "ce081e258eeaf838a52579f143284bc91ce4b2ea03750db7262691731feb1a9d"
+    },
+    "tainan-map/buyer-comparisons/a19-eca951f09c07.json": {
+      "bytes": 53016,
+      "sha256": "eca951f09c0769c3779eca291b0ac1e368dfa3defa87e878de0dacf02611ce4e"
+    },
+    "tainan-map/buyer-comparisons/a19-eca951f09c07.json.gz": {
+      "bytes": 12631,
+      "sha256": "6f7c6e20ac44c861fab18137416f12d38f970d3b5a3b9f1a37d134cc811bb835"
+    },
+    "tainan-map/buyer-comparisons/a20-444c8efed971.json": {
+      "bytes": 4851,
+      "sha256": "444c8efed97110c05df871a1321935787cdb088da211476b0245bc8bb865a1fa"
+    },
+    "tainan-map/buyer-comparisons/a20-444c8efed971.json.gz": {
+      "bytes": 1618,
+      "sha256": "77c359326a83e22e828e26b8cc772a8335a53f54788b037e2e5896bfdf3c2973"
+    },
+    "tainan-map/buyer-comparisons/a21-cbaa9103d3a1.json": {
+      "bytes": 85613,
+      "sha256": "cbaa9103d3a1186119b4ca3b78ff1a70783558b26b35ce62de2b5f5bb33a80ad"
+    },
+    "tainan-map/buyer-comparisons/a21-cbaa9103d3a1.json.gz": {
+      "bytes": 20600,
+      "sha256": "1a9f80f1f9dc8610e88dfece5616aee97780a4cecc4bf8da1d8e58e22871824f"
+    },
+    "tainan-map/buyer-comparisons/a22-9cb989f3e3cf.json": {
+      "bytes": 284657,
+      "sha256": "9cb989f3e3cfe1d611063bde5d304fb1330b6b7572a844d790fa4cf39c048f5b"
+    },
+    "tainan-map/buyer-comparisons/a22-9cb989f3e3cf.json.gz": {
+      "bytes": 59258,
+      "sha256": "c7f3a7072cff8207e05e79ed70a250716b0edafd163f2cb29077a9b576139629"
+    },
+    "tainan-map/buyer-comparisons/a23-9bf784b1dc5f.json": {
+      "bytes": 674269,
+      "sha256": "9bf784b1dc5fdb52e76279d5b8e781c377a284ca3a904b27b3bea39fa14bc07d"
+    },
+    "tainan-map/buyer-comparisons/a23-9bf784b1dc5f.json.gz": {
+      "bytes": 111285,
+      "sha256": "f621a5d0b0a243271134f24e11ab000872e6e971b0381eff3e43245070d8b266"
+    },
+    "tainan-map/buyer-comparisons/a24-df4cbb1bd82f.json": {
+      "bytes": 1049467,
+      "sha256": "df4cbb1bd82f3a8825d27d5f30df9678632348aa2224596df577b3a8da0dd1ed"
+    },
+    "tainan-map/buyer-comparisons/a24-df4cbb1bd82f.json.gz": {
+      "bytes": 225369,
+      "sha256": "f97084380eaf0477312231b4c0260b47b85f0c51e2c7a8bb6a5faee537682948"
+    },
+    "tainan-map/buyer-comparisons/a25-634c73d79550.json": {
+      "bytes": 2962011,
+      "sha256": "634c73d79550a0324354a80a38a4fa38a2d0a4d96480a5e9caf168ec3d227c51"
+    },
+    "tainan-map/buyer-comparisons/a25-634c73d79550.json.gz": {
+      "bytes": 557254,
+      "sha256": "7461ecd7e8fe61592b0392024ad57ec5ebd4333a3dd0ff0671261b3823e5491c"
+    },
+    "tainan-map/buyer-comparisons/a26-650584af602e.json": {
+      "bytes": 65317,
+      "sha256": "650584af602e7aa0904af0b3794a0f89e73d0fa3de55b525d77c79855a77eafc"
+    },
+    "tainan-map/buyer-comparisons/a26-650584af602e.json.gz": {
+      "bytes": 15094,
+      "sha256": "0aa1109619f5a40a7939d6253eb871b33bc06132e319982333b35fd9b480ad5b"
+    },
+    "tainan-map/buyer-comparisons/a27-08ff94dca3f3.json": {
+      "bytes": 173006,
+      "sha256": "08ff94dca3f3d87701a93855c17da9301fc6f75de3622db3db88d781446b0b0e"
+    },
+    "tainan-map/buyer-comparisons/a27-08ff94dca3f3.json.gz": {
+      "bytes": 37756,
+      "sha256": "1b22f685318e1ced279c126e08ffe71b834dcb8d4b2124422b817c9fd0e043bd"
+    },
+    "tainan-map/buyer-comparisons/a28-026275e7120f.json": {
+      "bytes": 34911,
+      "sha256": "026275e7120ff382ea3a8ae6f3a974f10f982586cd3829401979392914165884"
+    },
+    "tainan-map/buyer-comparisons/a28-026275e7120f.json.gz": {
+      "bytes": 8370,
+      "sha256": "b17dddf00c8aba6bbc0a0d9521eaeada67fadf488cbcab1d8a5111df0f8afbb0"
+    },
+    "tainan-map/buyer-comparisons/a29-1c995e7326ba.json": {
+      "bytes": 1353427,
+      "sha256": "1c995e7326ba9f3206ae1afc126da74ae9c87cb3b1c15d0d987a2b3469067a42"
+    },
+    "tainan-map/buyer-comparisons/a29-1c995e7326ba.json.gz": {
+      "bytes": 208982,
+      "sha256": "7f0e0d75fe3bdade9ac8a3a2a5d213b7f1c40cde63eab91a74507f1a1ff02d6e"
+    },
+    "tainan-map/buyer-comparisons/a30-f83ea08ceb13.json": {
+      "bytes": 4804955,
+      "sha256": "f83ea08ceb138edbf30f9dafef629548fc1a8f625b3544051f091925e9a0bc51"
+    },
+    "tainan-map/buyer-comparisons/a30-f83ea08ceb13.json.gz": {
+      "bytes": 844424,
+      "sha256": "cb1c796da7fe7d3b64060d44b65bd445e6d7e96353b9e95e1d30a7cf183ff2ed"
+    },
+    "tainan-map/buyer-comparisons/a31-a874a134c03a.json": {
+      "bytes": 99227,
+      "sha256": "a874a134c03ad35fcb39a15285cf3bf9cfb505ae91b16281035538c90a3daab7"
+    },
+    "tainan-map/buyer-comparisons/a31-a874a134c03a.json.gz": {
+      "bytes": 20509,
+      "sha256": "1fed9458511e50965850a44175204b591c726e8f6d37e6b948c978356ad516ba"
+    },
+    "tainan-map/buyer-comparisons/a32-f58b21dafb52.json": {
+      "bytes": 134180,
+      "sha256": "f58b21dafb52b294799c1827757eadd5a32278f6c8d17aa507a4b9d3504f3a7e"
+    },
+    "tainan-map/buyer-comparisons/a32-f58b21dafb52.json.gz": {
+      "bytes": 32463,
+      "sha256": "7512a6a618fab32955626aacc43a0eed385165a5a6a49951411ca45dbec7e0c3"
+    },
+    "tainan-map/buyer-comparisons/a33-6e648b789cb5.json": {
+      "bytes": 267049,
+      "sha256": "6e648b789cb50d262d50051745233bb67ea02667c34a5bda3dab4080c9c8bd6e"
+    },
+    "tainan-map/buyer-comparisons/a33-6e648b789cb5.json.gz": {
+      "bytes": 55350,
+      "sha256": "d586bdfbcf1c663800019178b11cfe49dcc92f1786942dbb9ab651e3db5411e1"
+    },
+    "tainan-map/buyer-comparisons/a34-7037f3f68e7b.json": {
+      "bytes": 335922,
+      "sha256": "7037f3f68e7bbdc4dd284e1059fc9dc793165d34de5e0dfb509052ec40eed299"
+    },
+    "tainan-map/buyer-comparisons/a34-7037f3f68e7b.json.gz": {
+      "bytes": 67036,
+      "sha256": "e6d0b364701eced591fe77b7d2995cf69dbd4b79039b20f3a700bb61799f443d"
+    },
+    "tainan-map/buyer-comparisons/a35-986b0fe4e759.json": {
+      "bytes": 205741,
+      "sha256": "986b0fe4e7592a5087ac9407f31c4ed699bc5ea6feb70c8435fdbbb154fbcb76"
+    },
+    "tainan-map/buyer-comparisons/a35-986b0fe4e759.json.gz": {
+      "bytes": 47654,
+      "sha256": "7d4c0369e2adb7d0324518a7063bbb0e889d2cd7627facdffc0622ec9d89e704"
+    },
+    "tainan-map/buyer-comparisons/a36-fa3f022156eb.json": {
+      "bytes": 494206,
+      "sha256": "fa3f022156ebb21342159e4355b87c5011c5bd2decdaea23305353e90e229b7f"
+    },
+    "tainan-map/buyer-comparisons/a36-fa3f022156eb.json.gz": {
+      "bytes": 95379,
+      "sha256": "687204a6a78f665eaaa708688bfb5bc1621070b741ee6f23748c8f5b0bc36ac8"
+    },
+    "tainan-map/buyer-comparisons/a37-c3c56f9ca30b.json": {
+      "bytes": 522,
+      "sha256": "c3c56f9ca30b16daee8b776401b40c62bf057668f2b1349a7cbc861d39d85287"
+    },
+    "tainan-map/buyer-comparisons/a37-c3c56f9ca30b.json.gz": {
+      "bytes": 337,
+      "sha256": "bf8098eff047785dc317ebef995a2e14f964a2d7693e28281d9b2201a197c80e"
+    },
+    "tainan-map/buyer-comparisons/c01-e76ce085b314.csv": {
+      "bytes": 228330,
+      "sha256": "e76ce085b3141b8eb391552875f7ef9c7ba1321882242d15e373d8e14d425a93"
+    },
+    "tainan-map/buyer-comparisons/c02-ce1640bd8eff.csv": {
+      "bytes": 238084,
+      "sha256": "ce1640bd8effbfe685f2972e7f1d459e826de4766d680595fdc7748398a0e2ce"
+    },
+    "tainan-map/buyer-comparisons/c03-c248958a79c9.csv": {
+      "bytes": 1505901,
+      "sha256": "c248958a79c9b88cbc9299ed24e410dd19d8b4f96df18251b8d9f92adad869d2"
+    },
+    "tainan-map/buyer-comparisons/c04-c902268abf83.csv": {
+      "bytes": 1923384,
+      "sha256": "c902268abf8350f47d87e5db4e76104e2aa9d9920a700046ab8710d855a4453c"
+    },
+    "tainan-map/buyer-comparisons/c05-abcda5857ec9.csv": {
+      "bytes": 1489860,
+      "sha256": "abcda5857ec9724cd3a05c27fdaa6532b12e3e91bfd0508b2ee5446bc0eb8a8a"
+    },
+    "tainan-map/buyer-comparisons/c06-100a511f2023.csv": {
+      "bytes": 407326,
+      "sha256": "100a511f20235b90726b851186ea07f960a1dcbc782711170fabe50692ba130e"
+    },
+    "tainan-map/buyer-comparisons/c07-06a8ecf5b6c4.csv": {
+      "bytes": 2354868,
+      "sha256": "06a8ecf5b6c4253765338445348835a2991f8695d18f6b3212f8a281ef370ea4"
+    },
+    "tainan-map/buyer-comparisons/c08-4c55c1d8954b.csv": {
+      "bytes": 20715,
+      "sha256": "4c55c1d8954be882945f54b17216bdb43c0172cb06427dee1f59f7ba22e8c49f"
+    },
+    "tainan-map/buyer-comparisons/c09-64305769637c.csv": {
+      "bytes": 24212,
+      "sha256": "64305769637c2f4b12e9a7a5c2e133beb7da6c1d47b29d1f65a3f906b1e17b18"
+    },
+    "tainan-map/buyer-comparisons/c10-4955aa939dcd.csv": {
+      "bytes": 2355514,
+      "sha256": "4955aa939dcdc0c55de323e3b03f6b0c03218a0560af823ba2be9a6019d302a3"
+    },
+    "tainan-map/buyer-comparisons/c11-3f27bd3c01d0.csv": {
+      "bytes": 2043086,
+      "sha256": "3f27bd3c01d0090b76846915228d924b8177d78fa9222df6b47954a742df5cef"
+    },
+    "tainan-map/buyer-comparisons/c12-91dc6663fd7f.csv": {
+      "bytes": 48759,
+      "sha256": "91dc6663fd7f0f1a702f18471dbf4b34b8bd77805d908722703da69a6bfd2977"
+    },
+    "tainan-map/buyer-comparisons/c13-9cbc327f30ea.csv": {
+      "bytes": 502379,
+      "sha256": "9cbc327f30ea34b89a368ac434886d8da6f11c71fa550e0cc660250826423d66"
+    },
+    "tainan-map/buyer-comparisons/c14-294ac3415f3d.csv": {
+      "bytes": 6040812,
+      "sha256": "294ac3415f3d98117110a0942ca8dbc78e2e7603e74e55087fa931851418c702"
+    },
+    "tainan-map/buyer-comparisons/c15-81d2a30976be.csv": {
+      "bytes": 655468,
+      "sha256": "81d2a30976be01ce91f349b16e1df2bb8d84649fd27ad1090955d3154cefe929"
+    },
+    "tainan-map/buyer-comparisons/c16-524ebdd0c2e3.csv": {
+      "bytes": 1274341,
+      "sha256": "524ebdd0c2e32aedd9607f31e3b3c8ea159d41e876054056a53d76f354ced94a"
+    },
+    "tainan-map/buyer-comparisons/c17-29913b1720c7.csv": {
+      "bytes": 520749,
+      "sha256": "29913b1720c700bcf438be855bd8867ded099f8cf5801e565e8757ec27e34acf"
+    },
+    "tainan-map/buyer-comparisons/c18-0bd3f29fb906.csv": {
+      "bytes": 171810,
+      "sha256": "0bd3f29fb906777c47b83959f66b1122c2d27beebaef0253066df4caa74607e6"
+    },
+    "tainan-map/buyer-comparisons/c19-a23da46145fc.csv": {
+      "bytes": 137817,
+      "sha256": "a23da46145fc4209bca9ff888641eacc1c599c9dc7e3d24fa6256f08a0b22621"
+    },
+    "tainan-map/buyer-comparisons/c20-db0c8ac3ac9c.csv": {
+      "bytes": 12638,
+      "sha256": "db0c8ac3ac9c6506d0664158e374046f50c899393a357ec6cabba423c8a145ae"
+    },
+    "tainan-map/buyer-comparisons/c21-69281e792603.csv": {
+      "bytes": 223218,
+      "sha256": "69281e792603434d9e609111aaa40ae000a8bb06913f6afef35684908b255320"
+    },
+    "tainan-map/buyer-comparisons/c22-ed39e5a6c16c.csv": {
+      "bytes": 547544,
+      "sha256": "ed39e5a6c16cd8a8cf6c84f37a6fb29f63074f9a8749a83f6a786f896fe153e9"
+    },
+    "tainan-map/buyer-comparisons/c23-4aad100daac3.csv": {
+      "bytes": 799533,
+      "sha256": "4aad100daac39358c7e4762d8ad5bdd2322adda1a4efac3002cdd0b9dbddadcc"
+    },
+    "tainan-map/buyer-comparisons/c24-6ac146dfab6d.csv": {
+      "bytes": 2017002,
+      "sha256": "6ac146dfab6d83af8111ecc49fda4318fed26681fa153b74feceb4a66d92f580"
+    },
+    "tainan-map/buyer-comparisons/c25-1878b9f66478.csv": {
+      "bytes": 3340684,
+      "sha256": "1878b9f664786db87e9fdc30729474d56ce4444b9d9fa3d01cc37116b565d97b"
+    },
+    "tainan-map/buyer-comparisons/c26-0a8eab10fdbe.csv": {
+      "bytes": 160939,
+      "sha256": "0a8eab10fdbe1e4ebec48e7e5c61d6620b32d6eb4c8279f698a6ad0b62a4c66f"
+    },
+    "tainan-map/buyer-comparisons/c27-3e95f854e879.csv": {
+      "bytes": 436882,
+      "sha256": "3e95f854e8797ef7c26722f9e62e29e13c8bf2df6c1aaf46df12ddfb4a790c97"
+    },
+    "tainan-map/buyer-comparisons/c28-1063a61f0e13.csv": {
+      "bytes": 78223,
+      "sha256": "1063a61f0e13fd6ee12bd98b755b5365c68c396ed5e30ed0eade754b16db8feb"
+    },
+    "tainan-map/buyer-comparisons/c29-2eaa8412072d.csv": {
+      "bytes": 1563943,
+      "sha256": "2eaa8412072d9730c0e45f251a7a1bb8c8210251add52a71c94619c34a49217b"
+    },
+    "tainan-map/buyer-comparisons/c30-4b851dea9ecf.csv": {
+      "bytes": 5517016,
+      "sha256": "4b851dea9ecf09ff0fa546fe8791a27d327a653a8da27a1343c4c64e3db93fb1"
+    },
+    "tainan-map/buyer-comparisons/c31-16ec9329ba7c.csv": {
+      "bytes": 220262,
+      "sha256": "16ec9329ba7c7c90708b3e4e2046ad8d1fe93c4d820f8942651f9e0552ad39a0"
+    },
+    "tainan-map/buyer-comparisons/c32-4c8a1692a667.csv": {
+      "bytes": 320211,
+      "sha256": "4c8a1692a6674046cdb5b94ab2cfc6781bbcc8c9a0a0a981cb6dc85886dd2ca6"
+    },
+    "tainan-map/buyer-comparisons/c33-f5d04797b8ed.csv": {
+      "bytes": 629663,
+      "sha256": "f5d04797b8ede30b261910a153c5f7258d9556938dd887b1e99c8173f6891769"
+    },
+    "tainan-map/buyer-comparisons/c34-3a513a9d1d04.csv": {
+      "bytes": 694573,
+      "sha256": "3a513a9d1d0453b82713ec163f6ae8a83ecdc160f583b5014f344769414dc988"
+    },
+    "tainan-map/buyer-comparisons/c35-bb6b2fd463a8.csv": {
+      "bytes": 476370,
+      "sha256": "bb6b2fd463a89295c12ce527a8a2ea8e61359196da0ce9823b85e40e9ad60ef9"
+    },
+    "tainan-map/buyer-comparisons/c36-d92e75b8490e.csv": {
+      "bytes": 928231,
+      "sha256": "d92e75b8490e0df44eb27b09f606a082654c3a6d9e39c41c6042df211339da50"
+    },
+    "tainan-map/buyer-comparisons/c37-eae16c1a44cc.csv": {
+      "bytes": 1427,
+      "sha256": "eae16c1a44cc77190bba3a4e915247fdddcbb7e5fc163c7ce009839bc9c2bc94"
+    },
+    "tainan-map/buyer-comparisons/d01-23a84ca40bf6.json": {
+      "bytes": 265033,
+      "sha256": "23a84ca40bf6a444ae87d71f17701e847524dcd08189d5fd33c8d956477958ea"
+    },
+    "tainan-map/buyer-comparisons/d01-23a84ca40bf6.json.gz": {
+      "bytes": 15153,
+      "sha256": "5bbc30bbbbaca465ad4703daa70006b3bb65de127772ca5a43fdb334c0aca391"
+    },
+    "tainan-map/buyer-comparisons/d02-bccb350e4fe6.json": {
+      "bytes": 276034,
+      "sha256": "bccb350e4fe6e4f75bca366e539a3f39e73ae4ac0a5c5a178e3c66b675a6fc67"
+    },
+    "tainan-map/buyer-comparisons/d02-bccb350e4fe6.json.gz": {
+      "bytes": 17075,
+      "sha256": "c2853104775a0960d87f68e80f253e498ae01f8273cb912d81b500cfa5788410"
+    },
+    "tainan-map/buyer-comparisons/d03-5f481384d11e.json": {
+      "bytes": 1816788,
+      "sha256": "5f481384d11eef5fb0ebcea7e4f4127d23774633969f2a02f65258431648447b"
+    },
+    "tainan-map/buyer-comparisons/d03-5f481384d11e.json.gz": {
+      "bytes": 137841,
+      "sha256": "303848bc5cb8dd3e7d301f87b81a773638f84e0315fd3d735a67551da0d178be"
+    },
+    "tainan-map/buyer-comparisons/d04-4651e0915779.json": {
+      "bytes": 2269498,
+      "sha256": "4651e0915779a47288877247d7fbe2c669316c7e43582e561e98c34fe97883b0"
+    },
+    "tainan-map/buyer-comparisons/d04-4651e0915779.json.gz": {
+      "bytes": 146721,
+      "sha256": "c07d218c818a27e296d2bc09797e3d1040e180e90cce1a9964e94a02e32001f1"
+    },
+    "tainan-map/buyer-comparisons/d05-3fa3aa639a9e.json": {
+      "bytes": 1752487,
+      "sha256": "3fa3aa639a9e795df55f4605321c22258fb9a011f6199df1588ca98feaa4cbaa"
+    },
+    "tainan-map/buyer-comparisons/d05-3fa3aa639a9e.json.gz": {
+      "bytes": 109724,
+      "sha256": "468515f868cf1a229ce932688b505f22f25852f67d5e7d4813798fad736a8cce"
+    },
+    "tainan-map/buyer-comparisons/d06-fc6d03277f1c.json": {
+      "bytes": 472628,
+      "sha256": "fc6d03277f1c7782353553b39ad2923e2bcdb9e20995416ae9a599d3bc7f2df0"
+    },
+    "tainan-map/buyer-comparisons/d06-fc6d03277f1c.json.gz": {
+      "bytes": 27111,
+      "sha256": "e48645bddaac0b85af943dc877ef80d28b8ea8331f769f9d41262cf7b7b3772f"
+    },
+    "tainan-map/buyer-comparisons/d07-2457a7c77f6f.json": {
+      "bytes": 2943175,
+      "sha256": "2457a7c77f6f1be7b2d39b4e72b01a7bd2d60fbe19d8baa7dbe82368fca55d4c"
+    },
+    "tainan-map/buyer-comparisons/d07-2457a7c77f6f.json.gz": {
+      "bytes": 208648,
+      "sha256": "2c696c3088749750b0c78ca5995c3448f3a60d5a255d77f4f42dc303fbb6ed93"
+    },
+    "tainan-map/buyer-comparisons/d08-8b87fd37ec2a.json": {
+      "bytes": 24061,
+      "sha256": "8b87fd37ec2aeb558a3f9718fbcfbc44bf8219b194d2937ff99e90a11d446216"
+    },
+    "tainan-map/buyer-comparisons/d08-8b87fd37ec2a.json.gz": {
+      "bytes": 2088,
+      "sha256": "638fd088389ab95757d9b5b0a1aa621fa5a6a4e9ff5b853cd56bd7b142169624"
+    },
+    "tainan-map/buyer-comparisons/d09-4f72e65e555d.json": {
+      "bytes": 28153,
+      "sha256": "4f72e65e555dbe32724503a04e73e7d6be2feed89e5b44715f140b7b695e4569"
+    },
+    "tainan-map/buyer-comparisons/d09-4f72e65e555d.json.gz": {
+      "bytes": 2303,
+      "sha256": "6ae367186450845843357921bcecca190bb6f2db4e7bd8d79173bd35f163340c"
+    },
+    "tainan-map/buyer-comparisons/d10-f4b968332985.json": {
+      "bytes": 2936601,
+      "sha256": "f4b968332985893776bbb437d72c8fc211284a6e382bbf64062b3fbd1e3e5b14"
+    },
+    "tainan-map/buyer-comparisons/d10-f4b968332985.json.gz": {
+      "bytes": 196019,
+      "sha256": "95affcfbc67ff018a5f884559fc9ae72d429efeb7245be43348538b08a24d6a9"
+    },
+    "tainan-map/buyer-comparisons/d11-26a1503f6216.json": {
+      "bytes": 2417154,
+      "sha256": "26a1503f621642f84a5d8a991ce3294ea93f7c850fedd58dc89fee0a23139755"
+    },
+    "tainan-map/buyer-comparisons/d11-26a1503f6216.json.gz": {
+      "bytes": 145916,
+      "sha256": "eadb05490b496e5c043c5169f1a36b5526e5cefec6331d104b6c0e6ce5f89d33"
+    },
+    "tainan-map/buyer-comparisons/d12-ed9dbc4e3dce.json": {
+      "bytes": 56606,
+      "sha256": "ed9dbc4e3dce74f6fe49591bf80d5dfa051775e41ae0a21ea1863dfebd736274"
+    },
+    "tainan-map/buyer-comparisons/d12-ed9dbc4e3dce.json.gz": {
+      "bytes": 4168,
+      "sha256": "bec6971a6f8d459720998eb2b74f93543e5a339155c6652b15773ded858e45b4"
+    },
+    "tainan-map/buyer-comparisons/d13-221581efc897.json": {
+      "bytes": 585964,
+      "sha256": "221581efc897d616886b2af710429dcb326783b07510c9ff023ac43011669ee6"
+    },
+    "tainan-map/buyer-comparisons/d13-221581efc897.json.gz": {
+      "bytes": 36562,
+      "sha256": "fd931ef58431a4e622f93578926d488c5aecd1013642096e266a40c4a7c75b22"
+    },
+    "tainan-map/buyer-comparisons/d14-dba03e5afdd7.json": {
+      "bytes": 7109706,
+      "sha256": "dba03e5afdd73dafca75919342a78c0751f8742abe2ed7deb3a6af67923c5ae5"
+    },
+    "tainan-map/buyer-comparisons/d14-dba03e5afdd7.json.gz": {
+      "bytes": 418354,
+      "sha256": "2327e6f3c682eac7e8ae0811329150410e01591d2f493bba1df56273fcd6acb3"
+    },
+    "tainan-map/buyer-comparisons/d15-5a3baf115d03.json": {
+      "bytes": 769283,
+      "sha256": "5a3baf115d0386b06aa602095d3c9d554a150c0db9e006b099efd020ef815b2a"
+    },
+    "tainan-map/buyer-comparisons/d15-5a3baf115d03.json.gz": {
+      "bytes": 46182,
+      "sha256": "a8758cb89a1b399fff4a07ff05d918ea17b2ba1ddba4449ff1c6f27c514980db"
+    },
+    "tainan-map/buyer-comparisons/d16-9a549b2e1a1e.json": {
+      "bytes": 1555172,
+      "sha256": "9a549b2e1a1ee219d4be6710fa3fb82a0007a9fcdb0996f343e051e605566378"
+    },
+    "tainan-map/buyer-comparisons/d16-9a549b2e1a1e.json.gz": {
+      "bytes": 116394,
+      "sha256": "8221db22b4d48ff64f65a9b67ee6fb8a38ceff13ef21b61e5a43c067694cb11e"
+    },
+    "tainan-map/buyer-comparisons/d17-85c8e838ffcf.json": {
+      "bytes": 603589,
+      "sha256": "85c8e838ffcf0e4b160d1c2d3d5ac9cd5e697d1d588aa1473981b0cfb8b2e4ca"
+    },
+    "tainan-map/buyer-comparisons/d17-85c8e838ffcf.json.gz": {
+      "bytes": 32591,
+      "sha256": "7094531d544b02861dc2d60aeea516b0dcccdc2e1c94fe6eb42b81e98afdac89"
+    },
+    "tainan-map/buyer-comparisons/d18-25230b21dcae.json": {
+      "bytes": 199388,
+      "sha256": "25230b21dcae6aab9d5deac92e0a8718461189475b6b43345c800d6840edf53a"
+    },
+    "tainan-map/buyer-comparisons/d18-25230b21dcae.json.gz": {
+      "bytes": 11677,
+      "sha256": "ad14e0e358a4cf4f7d804d69006f87da1c858166c95a3c72172b4e55eb0f02f1"
+    },
+    "tainan-map/buyer-comparisons/d19-79ce768f3ec0.json": {
+      "bytes": 159827,
+      "sha256": "79ce768f3ec00331f4605e2b4cd901ff170e113d7a32b7c501aa6d3158b87ad0"
+    },
+    "tainan-map/buyer-comparisons/d19-79ce768f3ec0.json.gz": {
+      "bytes": 8810,
+      "sha256": "4feb82552b58498b6addde8deb761d3e5179d7180dff90d1672e2b6a0c1e33a4"
+    },
+    "tainan-map/buyer-comparisons/d20-d27bb9f86ef9.json": {
+      "bytes": 14531,
+      "sha256": "d27bb9f86ef9b5ddfdb1b29eee48891d714e7630b11fb83f1e413b01725e88e1"
+    },
+    "tainan-map/buyer-comparisons/d20-d27bb9f86ef9.json.gz": {
+      "bytes": 1474,
+      "sha256": "a8f8f88abfd6dbcf0b0cc8ad9f5dc2677ab9ec0aaa38e53ffab1ca564711a95a"
+    },
+    "tainan-map/buyer-comparisons/d21-411680f180b9.json": {
+      "bytes": 259440,
+      "sha256": "411680f180b997185d2007a9d6fe4e784a04f983e6d0c9350944fdb7e4bb1ace"
+    },
+    "tainan-map/buyer-comparisons/d21-411680f180b9.json.gz": {
+      "bytes": 16018,
+      "sha256": "ab7eb834003fc91d183cfbc385333d645eea6071d4011ed948cc16b39c6d9fea"
+    },
+    "tainan-map/buyer-comparisons/d22-4c45ed74cd07.json": {
+      "bytes": 649241,
+      "sha256": "4c45ed74cd0761fe97804c912f5c7d7a0a7118875427fa90d2da551cee8b266c"
+    },
+    "tainan-map/buyer-comparisons/d22-4c45ed74cd07.json.gz": {
+      "bytes": 44030,
+      "sha256": "e2c4f64098fda280f39eee190b758bce9385b195ff4baac1f6add3296b61ab06"
+    },
+    "tainan-map/buyer-comparisons/d23-bf207832bc77.json": {
+      "bytes": 961171,
+      "sha256": "bf207832bc77aa5165b8dc448bdedf9841500320dc738b79848e972dac040fa5"
+    },
+    "tainan-map/buyer-comparisons/d23-bf207832bc77.json.gz": {
+      "bytes": 62957,
+      "sha256": "d93a37b1c149076c1432c87fda2a883275d19fa6d837ed132c9eb6e60f79b630"
+    },
+    "tainan-map/buyer-comparisons/d24-27ce1b2f960c.json": {
+      "bytes": 2386870,
+      "sha256": "27ce1b2f960cf4e19c638303d9f5b32bfacbfeb03a915bc31ffc9411804c71d1"
+    },
+    "tainan-map/buyer-comparisons/d24-27ce1b2f960c.json.gz": {
+      "bytes": 158591,
+      "sha256": "04ed2893b623d58e985fc48df2f6ac4fb449cb6f39d65bfd3f91e95c980fc2de"
+    },
+    "tainan-map/buyer-comparisons/d25-23c5d394a8ef.json": {
+      "bytes": 4233795,
+      "sha256": "23c5d394a8ef26cf9e65b2a1fe6b39ea0fa519d8ffdb91a8ff5c8ed8de2480b0"
+    },
+    "tainan-map/buyer-comparisons/d25-23c5d394a8ef.json.gz": {
+      "bytes": 305154,
+      "sha256": "53eb6b342455f2f2592f373a6e462064a9ce5a9560336d25d329d2d567f1306a"
+    },
+    "tainan-map/buyer-comparisons/d26-19a2a0e18ab9.json": {
+      "bytes": 187511,
+      "sha256": "19a2a0e18ab905006a862e9077b820b63e7cef128d8a8fc796c7082f862cdbd8"
+    },
+    "tainan-map/buyer-comparisons/d26-19a2a0e18ab9.json.gz": {
+      "bytes": 12390,
+      "sha256": "2a00a82979c53bace20bb5c90936c2c45ee6b1bc59b6919d2e2b4a0be783e58a"
+    },
+    "tainan-map/buyer-comparisons/d27-c1cc8b799ebe.json": {
+      "bytes": 507003,
+      "sha256": "c1cc8b799ebe93f3b4dd44373f69d203a6c9b31efe29e0a502294e2db2daf18c"
+    },
+    "tainan-map/buyer-comparisons/d27-c1cc8b799ebe.json.gz": {
+      "bytes": 28869,
+      "sha256": "7e6d375acfdbd9fd0b81ac527a71dee4c364a9fdac9f517281be9b6df922f912"
+    },
+    "tainan-map/buyer-comparisons/d28-1240b52086bf.json": {
+      "bytes": 91188,
+      "sha256": "1240b52086bfca8c44fe76f7b0cd1d55f8fd8d92777cd7f03846d2fda1507559"
+    },
+    "tainan-map/buyer-comparisons/d28-1240b52086bf.json.gz": {
+      "bytes": 6478,
+      "sha256": "cc62dc140cc375c41345e73593dafd6ce932e6fdc3b625cea60a4453f0413c0a"
+    },
+    "tainan-map/buyer-comparisons/d29-c7baf9849311.json": {
+      "bytes": 1843305,
+      "sha256": "c7baf98493115cbec16050d688180c0ffacb64b97c5ef408bb927c4a108145be"
+    },
+    "tainan-map/buyer-comparisons/d29-c7baf9849311.json.gz": {
+      "bytes": 117696,
+      "sha256": "4bfa0b4de6df572d8107b3672bdf506920f2056df370e4a7ac1cfea28001889a"
+    },
+    "tainan-map/buyer-comparisons/d30-61ca05b012c5.json": {
+      "bytes": 6604841,
+      "sha256": "61ca05b012c574d8b01d39d5e72ec40c964f0cf3f6d1ab89ca187204c7484e4e"
+    },
+    "tainan-map/buyer-comparisons/d30-61ca05b012c5.json.gz": {
+      "bytes": 447771,
+      "sha256": "b2d1a8c47123cff26ee669bf37934024905399cb38bee5f426eb2cf5b7a717b5"
+    },
+    "tainan-map/buyer-comparisons/d31-55e15ba16f91.json": {
+      "bytes": 256445,
+      "sha256": "55e15ba16f9146d5874631a7c26868cd3ac0b9f1823e568743590bc5e58ed27f"
+    },
+    "tainan-map/buyer-comparisons/d31-55e15ba16f91.json.gz": {
+      "bytes": 15396,
+      "sha256": "a9125b607a5095c55c79385cb2f60a062629c87c003a3f242cd86084becd5aaf"
+    },
+    "tainan-map/buyer-comparisons/d32-6a315c9b0036.json": {
+      "bytes": 374274,
+      "sha256": "6a315c9b0036274aba15d42e57a8e671e029d9e974db0442c857226c016309bb"
+    },
+    "tainan-map/buyer-comparisons/d32-6a315c9b0036.json.gz": {
+      "bytes": 24284,
+      "sha256": "abcfc775d88a749d94869928655174d885573883d164f0152163f70e4427ca06"
+    },
+    "tainan-map/buyer-comparisons/d33-a2f79387fa7f.json": {
+      "bytes": 735821,
+      "sha256": "a2f79387fa7fff3d8a618527ad24e02657b1de271e8a2da051687475670f00e1"
+    },
+    "tainan-map/buyer-comparisons/d33-a2f79387fa7f.json.gz": {
+      "bytes": 43124,
+      "sha256": "d1d5f93dd7738cceb4c31f19bbaf24f311f8e37568d9124a1c36875b7e29422a"
+    },
+    "tainan-map/buyer-comparisons/d34-0a05a6614982.json": {
+      "bytes": 808401,
+      "sha256": "0a05a6614982e1be8f77be59ae890a6efa27b31555c71320835d7f4400238ddf"
+    },
+    "tainan-map/buyer-comparisons/d34-0a05a6614982.json.gz": {
+      "bytes": 46239,
+      "sha256": "b773fcef4db1f3be4ec81d062f3294bf9ff955284f638b86dd5c257f15ef0933"
+    },
+    "tainan-map/buyer-comparisons/d35-574eef3c8e86.json": {
+      "bytes": 554264,
+      "sha256": "574eef3c8e861146cc03d43bcca17f27fac85b13deae5b1c7fa71c70b1816550"
+    },
+    "tainan-map/buyer-comparisons/d35-574eef3c8e86.json.gz": {
+      "bytes": 34018,
+      "sha256": "c83a6b1c50d145314799830fbd159fb85b5b0b8d20d8982a6cd180c939ab7d94"
+    },
+    "tainan-map/buyer-comparisons/d36-ee41a7d331ae.json": {
+      "bytes": 1090938,
+      "sha256": "ee41a7d331aef6e6b707a7f33c188dc0639d1faac751d5e48837415d7be5ae25"
+    },
+    "tainan-map/buyer-comparisons/d36-ee41a7d331ae.json.gz": {
+      "bytes": 68636,
+      "sha256": "bfa31cb39c04e2c9dd34d5feffd198114bd100c0b3373118d9d356f308f740fb"
+    },
+    "tainan-map/buyer-comparisons/d37-82b66a401a3c.json": {
+      "bytes": 1491,
+      "sha256": "82b66a401a3c85b9ddf88f230b138e14c8a8bc6edb41e695f8e00e04d3eadd0c"
+    },
+    "tainan-map/buyer-comparisons/d37-82b66a401a3c.json.gz": {
+      "bytes": 573,
+      "sha256": "26d2a62c7bdc6ff67190882a67845caf021182fc6fb7ce8c801fa497168af751"
+    },
+    "tainan-map/buyer-comparisons/manifest.json": {
+      "bytes": 48801,
+      "sha256": "64e868d53a0bd7559e87cc3607c71f355c334cdda4edbeddc228d0eaad895185"
+    },
+    "tainan-map/buyer-comparisons/p02-001-4ebff92fdcd7.json": {
+      "bytes": 3664,
+      "sha256": "4ebff92fdcd7d44e82630f3bf79174e10fb3361ec37fd9fb3928721f969d2436"
+    },
+    "tainan-map/buyer-comparisons/p03-001-7d885c77d0e9.json": {
+      "bytes": 217978,
+      "sha256": "7d885c77d0e9404ec6b3597f41faee65c7bc67073a98349ca18a633da88b6b65"
+    },
+    "tainan-map/buyer-comparisons/p03-002-42bb391ea613.json": {
+      "bytes": 180958,
+      "sha256": "42bb391ea6137a785f19b685fa692a078907ec3bd5554a452f7a4376fc4fe3fd"
+    },
+    "tainan-map/buyer-comparisons/p03-003-cbddd580bb68.json": {
+      "bytes": 218862,
+      "sha256": "cbddd580bb681fac50c17de1085a7382fa32810e82c0428dcca6877733700d5f"
+    },
+    "tainan-map/buyer-comparisons/p03-004-dd7d2f20c6a2.json": {
+      "bytes": 79917,
+      "sha256": "dd7d2f20c6a22be83a8da895ca5c433f74bb091780c4b150cd53ce1860bf6045"
+    },
+    "tainan-map/buyer-comparisons/p04-001-a935bcb8430c.json": {
+      "bytes": 208558,
+      "sha256": "a935bcb8430cd5f7f5e498610c23659d4bd1a0020e147b1bfeb7ee28a45f69bd"
+    },
+    "tainan-map/buyer-comparisons/p04-002-6830813a9066.json": {
+      "bytes": 72330,
+      "sha256": "6830813a9066f7f90ddd7eb752ccdea5421d210585ce4ce2e8027fe9ca920479"
+    },
+    "tainan-map/buyer-comparisons/p04-003-9106122b56d9.json": {
+      "bytes": 180300,
+      "sha256": "9106122b56d97cd9657e45d576126dfdaf1247d0fe71f3867c29ac17e77011ef"
+    },
+    "tainan-map/buyer-comparisons/p05-001-2b031372a15b.json": {
+      "bytes": 109441,
+      "sha256": "2b031372a15b72979d4122ad514bfe3c8ffe4afaa7bec0857a1ebb9b9f2c88e8"
+    },
+    "tainan-map/buyer-comparisons/p06-001-d79ce7f2cdec.json": {
+      "bytes": 13756,
+      "sha256": "d79ce7f2cdecdc497fd256474a07cc4d0481d91ab41b790b125a9bf0083b83f7"
+    },
+    "tainan-map/buyer-comparisons/p07-001-3bf3ca677e61.json": {
+      "bytes": 217835,
+      "sha256": "3bf3ca677e61da8838954e88675519b8bb522e11f9a915c250a2d8598d0bc0ee"
+    },
+    "tainan-map/buyer-comparisons/p07-002-e8ac6fc9fc29.json": {
+      "bytes": 195625,
+      "sha256": "e8ac6fc9fc29b52738e7809423504de316c101724cfc91bbf5dcee7fd823938d"
+    },
+    "tainan-map/buyer-comparisons/p07-003-b10eabc89b02.json": {
+      "bytes": 213970,
+      "sha256": "b10eabc89b028bd32398de13ea0795d902da6c573dc3dae7edcd1476689773d1"
+    },
+    "tainan-map/buyer-comparisons/p07-004-f476f73009e3.json": {
+      "bytes": 21346,
+      "sha256": "f476f73009e33c05c4bb3633974f7924c53746bacfd860975bcf8b97bf1229aa"
+    },
+    "tainan-map/buyer-comparisons/p10-001-76b7b262fe14.json": {
+      "bytes": 43905,
+      "sha256": "76b7b262fe14d37ee0f2d0a604a3d3031a8d12869568136f46a016ef72cf36ec"
+    },
+    "tainan-map/buyer-comparisons/p10-002-40917af5db7c.json": {
+      "bytes": 252164,
+      "sha256": "40917af5db7cf43b0599c82005b44ca2b8dd668f4ffc28592334f20b505c7b78"
+    },
+    "tainan-map/buyer-comparisons/p10-003-a4a052a51851.json": {
+      "bytes": 216639,
+      "sha256": "a4a052a5185149c1e1e263c81849113e391b6fa207a22081a65d66803d8f717c"
+    },
+    "tainan-map/buyer-comparisons/p10-004-b5c1715e53ac.json": {
+      "bytes": 49222,
+      "sha256": "b5c1715e53ac41f992a0c7685a86a67a69d045e3b215316b336ea7c5458eda05"
+    },
+    "tainan-map/buyer-comparisons/p11-001-e7c154109ed0.json": {
+      "bytes": 156749,
+      "sha256": "e7c154109ed0a853baf6991ba3fa398b5f44977486c2857220e3b3614922a362"
+    },
+    "tainan-map/buyer-comparisons/p11-002-6bab6fa66b79.json": {
+      "bytes": 219355,
+      "sha256": "6bab6fa66b7921dea7d2258db5ccfc4a9368f225a85d4bd6f6e019ebdc56c404"
+    },
+    "tainan-map/buyer-comparisons/p11-003-7c54fbce9ca0.json": {
+      "bytes": 193803,
+      "sha256": "7c54fbce9ca0cbdff71c27ceacb455089d9d36abb2a0f4750e5c7aa9cdd3cd7d"
+    },
+    "tainan-map/buyer-comparisons/p11-004-98d461738f69.json": {
+      "bytes": 138753,
+      "sha256": "98d461738f69eb3cfa0d33f1d67e3ab320be19b78a7a9373cea8d99563e0496d"
+    },
+    "tainan-map/buyer-comparisons/p11-005-3629b2dab3e8.json": {
+      "bytes": 122795,
+      "sha256": "3629b2dab3e81e0d5a7e4dddd3972a9069982929c9e1e61823fd072340d23c63"
+    },
+    "tainan-map/buyer-comparisons/p11-006-decf5733b7d6.json": {
+      "bytes": 235919,
+      "sha256": "decf5733b7d6c712b4445b9872fc6ea83ef8fd29742514720463f94f57c7790d"
+    },
+    "tainan-map/buyer-comparisons/p11-007-9db7bb6f6be4.json": {
+      "bytes": 150153,
+      "sha256": "9db7bb6f6be404e7bbca0a6a5e449e4a22fa0c0bf86d7983f995461dba4373a6"
+    },
+    "tainan-map/buyer-comparisons/p13-001-23dadd3102cf.json": {
+      "bytes": 5086,
+      "sha256": "23dadd3102cf81eab4d95934afafd3a061b8be7dbdd2dcf2d3bc26759b34b5a9"
+    },
+    "tainan-map/buyer-comparisons/p14-001-6b606846f8b6.json": {
+      "bytes": 214508,
+      "sha256": "6b606846f8b6a806e73412b5b0aa79b6a483ac24c77fd799dbcc674a7e8e11a3"
+    },
+    "tainan-map/buyer-comparisons/p14-002-132a59dd7e89.json": {
+      "bytes": 212093,
+      "sha256": "132a59dd7e89737e979a2cf3a80d4a29a719ab67a8499bc4b1bda1fc0dd1879d"
+    },
+    "tainan-map/buyer-comparisons/p14-003-8997258d66a8.json": {
+      "bytes": 40852,
+      "sha256": "8997258d66a810d5aa9da2e6021ea65d7046008b1387e7d960c85bb8a97a9244"
+    },
+    "tainan-map/buyer-comparisons/p15-001-be0df45fd0d8.json": {
+      "bytes": 198653,
+      "sha256": "be0df45fd0d8ae0c0a567146025156623acd8766a201b34cbf693e937d13b11c"
+    },
+    "tainan-map/buyer-comparisons/p16-001-2612e79a6e6a.json": {
+      "bytes": 134321,
+      "sha256": "2612e79a6e6a697b22d500460c99ec2a8bd6f4c2507b1607b99011b8f857c5d8"
+    },
+    "tainan-map/buyer-comparisons/p16-002-801f141c0643.json": {
+      "bytes": 217249,
+      "sha256": "801f141c0643e53b55c46fa93c7ba54ea3be040b3d43864e06e6c3e155725075"
+    },
+    "tainan-map/buyer-comparisons/p16-003-99466c96e35f.json": {
+      "bytes": 220595,
+      "sha256": "99466c96e35f0052e0cd3cb5b05099c8f9b6a4ed405e2eefcbf51d9150c2d329"
+    },
+    "tainan-map/buyer-comparisons/p16-004-ed8d16f7403a.json": {
+      "bytes": 215529,
+      "sha256": "ed8d16f7403a5395d62aa207ff1723ce87276a5643655322b0d0ce65c46396a4"
+    },
+    "tainan-map/buyer-comparisons/p16-005-23d1d3434ffb.json": {
+      "bytes": 174486,
+      "sha256": "23d1d3434ffbd3eab5600d1087d59974bea434d12f37b5a1eab28234b7b52b38"
+    },
+    "tainan-map/buyer-comparisons/p16-006-646f6bdb599a.json": {
+      "bytes": 74168,
+      "sha256": "646f6bdb599a76d1d43ea116c5a24efcbffa7c88687f337207fd33fa13e6b929"
+    },
+    "tainan-map/buyer-comparisons/p22-001-6cb9b667e6fd.json": {
+      "bytes": 211698,
+      "sha256": "6cb9b667e6fdb9d045df0ad736b0d4a3e9e6ce7fabe60731d1add6024f871d84"
+    },
+    "tainan-map/buyer-comparisons/p23-001-4cf6af46516e.json": {
+      "bytes": 198165,
+      "sha256": "4cf6af46516eb7661cb964f357b966ac0b05ddbf50ceab1a0bd90cb9be9b7dcd"
+    },
+    "tainan-map/buyer-comparisons/p23-002-00b660ab4c34.json": {
+      "bytes": 81382,
+      "sha256": "00b660ab4c343164e540c0c3300fc8e0f644c725d27a3e7c428dee5e9c749110"
+    },
+    "tainan-map/buyer-comparisons/p24-001-41f93856e972.json": {
+      "bytes": 125321,
+      "sha256": "41f93856e9720f0537239528d3dba79e4b16b5a3377ced487d43be046712134e"
+    },
+    "tainan-map/buyer-comparisons/p25-001-a7c8122abc8a.json": {
+      "bytes": 220803,
+      "sha256": "a7c8122abc8a5822ce79338738fee6d0050bf38fc94a56da7c1313c95cd9bc85"
+    },
+    "tainan-map/buyer-comparisons/p25-002-2a58238547ab.json": {
+      "bytes": 212739,
+      "sha256": "2a58238547ab39fa31558c60024f13de51bdd4544623778334b0eabbe386cd4e"
+    },
+    "tainan-map/buyer-comparisons/p25-003-d74668f0f871.json": {
+      "bytes": 212584,
+      "sha256": "d74668f0f8718ea56af89ebbf8901ba705c6d466724d1d918f722bae3aa28a7a"
+    },
+    "tainan-map/buyer-comparisons/p25-004-d0093ce9e713.json": {
+      "bytes": 213856,
+      "sha256": "d0093ce9e713638ce8fbe5ca8d4b34a1560fde6e69310e758a245e9120d4bebd"
+    },
+    "tainan-map/buyer-comparisons/p25-005-aab02c7fe9ab.json": {
+      "bytes": 39997,
+      "sha256": "aab02c7fe9ab1c9226c4dd9e4d0c658d3f5e5d12cf6ffa5afbc4cd8ff5b3aa1b"
+    },
+    "tainan-map/buyer-comparisons/p26-001-2d7548c19202.json": {
+      "bytes": 1786,
+      "sha256": "2d7548c19202162c5f7314f9c5c7403101bb40c3b164bdf28fba84dff26028fd"
+    },
+    "tainan-map/buyer-comparisons/p29-001-f79a225220f1.json": {
+      "bytes": 213565,
+      "sha256": "f79a225220f156aedd88c1f662b9a86540c13da13b6674828d49c17743bd2de4"
+    },
+    "tainan-map/buyer-comparisons/p29-002-698de6780b2a.json": {
+      "bytes": 18641,
+      "sha256": "698de6780b2a116441c81d4fcef3727bf85e82147fe56cea38501b5df0626c12"
+    },
+    "tainan-map/buyer-comparisons/p30-001-04094e3353df.json": {
+      "bytes": 221244,
+      "sha256": "04094e3353dfa188a3791d04aa4e87ba659d0d405dbce9e1b38e15b02ab4aadd"
+    },
+    "tainan-map/buyer-comparisons/p30-002-295880c9d652.json": {
+      "bytes": 218965,
+      "sha256": "295880c9d65276e7dbbc091ff082ebae89c99fdd3c3f7577261588d255e88e4c"
+    },
+    "tainan-map/buyer-comparisons/p30-003-5c6c0d332aeb.json": {
+      "bytes": 215423,
+      "sha256": "5c6c0d332aeba8974cffb991943f015f96dc1bfbe29a31a478a06cafdf05ad66"
+    },
+    "tainan-map/buyer-comparisons/p30-004-78cdcaee0320.json": {
+      "bytes": 219225,
+      "sha256": "78cdcaee03205349e8ba7b14e4dcb0c0117574e5cef74769a0c3355618bb9867"
+    },
+    "tainan-map/buyer-comparisons/p30-005-f0ec30d694be.json": {
+      "bytes": 142082,
+      "sha256": "f0ec30d694beec065c6d337b6cbd11379e8b03647b7aa55c1174d2ae936f77c6"
+    },
+    "tainan-map/buyer-comparisons/p30-006-036a10e60563.json": {
+      "bytes": 258772,
+      "sha256": "036a10e60563ee8e1dcd2843c1f2707e54b8093847c1d65c5bf0675961b9ebd5"
+    },
+    "tainan-map/buyer-comparisons/p30-007-b67d8b9649ab.json": {
+      "bytes": 218325,
+      "sha256": "b67d8b9649abbbadfe922530e2a1d55a5e83c9b5f679fbf5a2dc7d7a66bc1f0a"
+    },
+    "tainan-map/buyer-comparisons/p30-008-4659fc72792d.json": {
+      "bytes": 220065,
+      "sha256": "4659fc72792dc78b13e27c7274abd9d078792daf01f0d441121c5c58b24cbfd8"
+    },
+    "tainan-map/buyer-comparisons/p31-001-dd83e20df637.json": {
+      "bytes": 6691,
+      "sha256": "dd83e20df6379eb0eff1eff9e1bdd80c3d632e60ac9bde650fb866665e142ea2"
+    },
+    "tainan-map/buyer-comparisons/p32-001-226c5a10373b.json": {
+      "bytes": 6989,
+      "sha256": "226c5a10373b1c17c6111cd8e4e20aec4307bdc93f1eb34ab3bcd3ab2390bdbc"
+    },
+    "tainan-map/buyer-comparisons/p33-001-564f80914558.json": {
+      "bytes": 32345,
+      "sha256": "564f809145583c024382d756ba84674ceab2b237d87af1d4ac2b3cae1f1fded2"
+    },
+    "tainan-map/buyer-comparisons/p34-001-b5441e1b29ef.json": {
+      "bytes": 47246,
+      "sha256": "b5441e1b29efcd396eed3cbc28931582b401f88a039eabd9efde2e96f08d8813"
+    },
+    "tainan-map/buyer-comparisons/p35-001-b61ff768261c.json": {
+      "bytes": 9350,
+      "sha256": "b61ff768261cb23f700234cfbb208567d307704c3cfc85bc447ac06d44a1cbdd"
+    },
+    "tainan-map/buyer-comparisons/p36-001-acd755eb974b.json": {
+      "bytes": 96384,
+      "sha256": "acd755eb974b9e44ab452e6812cc3a3f72b54dc092a5f38aa935ae9f3bc08b4c"
+    },
+    "tainan-map/buyer-comparisons/unassigned-bd2aa0a0cb50.json": {
+      "bytes": 127845,
+      "sha256": "bd2aa0a0cb50d2fcea607494fe14533ed331a94711c16bb5460e260c25f1096c"
+    },
+    "tainan-map/buyer-coverage.js": {
+      "bytes": 4260,
+      "sha256": "0d5f576daadc30aebf61b3cc9b6efebd1de1bcc932f305ca908eaf31da16395e"
+    },
+    "tainan-map/buyer-history.js": {
+      "bytes": 6352,
+      "sha256": "863c471cccbac4b744eeae7a3fa58818ecdbc57b46211ad1c1ad0689a945ccd5"
+    },
     "tainan-map/city-geo-layers.js": {
       "bytes": 7049,
       "sha256": "1cbacd5b3a45e1933827f2def20602bb6343e4d1b7513c46358cf6f7fc9061a5"
+    },
+    "tainan-map/community-comparisons.js": {
+      "bytes": 5324,
+      "sha256": "6acedd91719b6c11ea437b3c0f57ca4eed7b04de27f6bd3524def99d60b2cb9a"
     },
     "tainan-map/community-ground.css": {
       "bytes": 5209,
@@ -558,12 +1586,12 @@
       "sha256": "c15da160b10f4b3167fd3fedbeea277eb2886e1a3f3dbc10a661480e33faa92c"
     },
     "tainan-map/door-map.css": {
-      "bytes": 3926,
-      "sha256": "8112b7cbdfa54cfa5bf15e1b9dea27a4125606da84b13fb23244098a9514a01e"
+      "bytes": 9207,
+      "sha256": "74df33e24ff8a4f20a5d18b6808bf017ba4e867240368f3c63e48ff809c37f9c"
     },
     "tainan-map/door-map.js": {
-      "bytes": 16917,
-      "sha256": "68bd5546715b6db27e61fcaf4f65fe8cce62fc392b94e318134996ef61ad4e8d"
+      "bytes": 22559,
+      "sha256": "84da3a443dc2d37f3c1f54f707cbd69ef3b4ee7435c901f61e796c3878f3f356"
     },
     "tainan-map/environment-fault.js": {
       "bytes": 62205,
@@ -618,8 +1646,8 @@
       "sha256": "68b8dfc87f5fa0ad8c3ffc52a74dcc58152e9147d5cbab525ab4e00e7c01b6de"
     },
     "tainan-map/index.html": {
-      "bytes": 15459,
-      "sha256": "f160131d2636262e3ce226b54c11a06d72819abc21158bee435d8bcdfd78157e"
+      "bytes": 16360,
+      "sha256": "d8059f1abc433af4a016d0b5063cb8d3d727449b46efff4d09ada9aaa1725866"
     },
     "tainan-map/life-data.js": {
       "bytes": 138647,

@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { runInNewContext } from "node:vm";
 import { checkDoorBuildings } from "./check-map-door-buildings.mjs";
+import { checkBuyerComparisons } from "./check-buyer-comparisons.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const files = [
@@ -285,6 +286,7 @@ for (const [folder,market] of [['market-ledger','sale'],['presale-ledger','presa
 }
 const marketPulse = JSON.parse(read('tainan-map/market-pulse/summary.json'));
 checkDoorBuildings(root);
+console.log('Verified buyer comparison inventory and transaction references:', checkBuyerComparisons(root));
 assert.equal(Object.keys(marketPulse.areas).length,38);
 const allCity = marketPulse.areas['全市'];
 for(const phase of ['sale','presale']){

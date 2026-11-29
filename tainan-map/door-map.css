@@ -31,6 +31,62 @@ body:not([data-guide="price"]) :is(.door-entry,#doorBrowser),#doorBrowser[hidden
 .door-table > h4 {display:none;}
 .door-table > select {font:inherit;min-height:44px;}
 .door-table .address-floor-line {grid-template-columns:.8fr .78fr 1fr 1fr 1fr;font-size:14px;}
+.door-entry {display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.door-entry #doorComparableBrowse {color:#245844;background:#edf3e9;}
+.door-entry #doorPairLocate {padding-inline:4px;background:transparent;border-color:transparent;color:#245844;text-decoration:underline;text-underline-offset:3px;font-size:13px;}
+.door-mode #doorComparableBrowse {display:none;}
+.door-option {display:grid;gap:2px;}
+.door-pin-highlight :is(.door-icon,.door-cluster) {stroke:#ffc647;stroke-width:4;}
+.buyer-comparison {min-width:0;color:#24483c;font-size:14px;line-height:1.55;text-align:start;overflow-wrap:anywhere;}
+.buyer-heading {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;}
+.buyer-heading h3 {margin:0;color:#173f31;font-size:clamp(17px,3.7vw,21px);line-height:1.35;}
+.buyer-status {border-radius:4px;background:#e2efde;color:#235137;font-size:12px;font-weight:700;padding:3px 7px;}
+.buyer-comparison[data-buyer-status="reference"] .buyer-status {color:#765116;background:#f7edd4;}
+.buyer-comparison[data-buyer-status="unavailable"] .buyer-status {color:#465861;background:#e9eded;}
+.buyer-pair-picker {display:block;max-width:100%;min-width:0;margin-top:10px;overflow:hidden;font-weight:650;}
+.buyer-pair-picker select {display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:44px;margin-block:3px;overflow:hidden;text-overflow:ellipsis;border:1px solid #a6beac;border-radius:7px;background:#fffef8;color:#24483c;padding:5px 8px;font:inherit;font-size:16px;}
+.buyer-kind {margin:10px 0 2px;font-size:13px;color:#496553;}
+.buyer-conclusion {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;margin:4px 0;}
+.buyer-conclusion strong {color:#13553c;font-size:clamp(20px,4.7vw,26px);font-variant-numeric:tabular-nums;line-height:1.2;}
+.buyer-scope,.buyer-caution {margin:5px 0;font-size:13px;}
+.buyer-scope {color:#4d6656;}
+.buyer-caution {border-inline-start:3px solid #c29a52;background:#f8f3e6;color:#614b2c;padding:5px 8px;}
+.buyer-explain {margin:7px 0;border-inline-start:3px solid #447e5b;padding:4px 8px;background:#eff5e9;color:#214932;font-weight:650;}
+.buyer-values {width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin:9px 0 6px;font-size:14px;font-variant-numeric:tabular-nums;}
+.buyer-values caption {font-size:12px;text-align:left;color:#526b59;padding:0 0 4px;}
+.buyer-values th {white-space:normal;}
+.buyer-values :is(th,td) {text-align:right;padding:5px 3px;border-bottom:1px solid #d8e4d8;vertical-align:middle;}
+.buyer-values thead th {background:#edf3e9;color:#284c39;}
+.buyer-values tbody th,.buyer-values thead th:first-child {text-align:left;width:23%;font-weight:650;}
+.buyer-values td:last-child {font-weight:700;}
+.buyer-values a,.buyer-record a {color:#1d5d40;text-decoration:underline;text-underline-offset:3px;}
+.buyer-values a {display:inline-flex;min-height:40px;align-items:center;}
+.buyer-values .buyer-date-source {display:flex;align-items:flex-end;justify-content:center;flex-direction:column;padding:2px 0;text-decoration:none;}
+.buyer-date-source time {color:#3e5748;font-variant-numeric:tabular-nums;}
+.buyer-date-source time span,.buyer-conclusion strong {display:inline-block;white-space:nowrap;}
+.buyer-date-source small {color:#205a3f;font-size:11px;text-decoration:underline;text-underline-offset:2px;}
+.buyer-evidence,.buyer-inventory,.buyer-floor-stats {margin:5px 0;border-bottom:1px solid #d6e2d7;}
+.buyer-evidence > summary,.buyer-inventory > summary,.buyer-floor-stats > summary {min-height:44px;padding:10px 2px;box-sizing:border-box;font:inherit;font-weight:700;color:#28533c;cursor:pointer;}
+.buyer-evidence h4,.buyer-inventory h4,.buyer-record h5 {margin:10px 0 3px;font-size:14px;color:#264e39;}
+.buyer-evidence ul,.buyer-inventory ul {margin:4px 0 10px;padding-inline-start:1.5em;}
+.buyer-record {padding-block:6px;}
+.buyer-record + .buyer-record {border-top:1px solid #d6e2d7;}
+.buyer-record dl {display:grid;grid-template-columns:minmax(4.6em,auto) minmax(0,1fr);gap:2px 8px;margin:8px 0;}
+.buyer-record dt {color:#516c5b;}
+.buyer-record dd {margin:0;}
+.buyer-retry {min-height:44px;cursor:pointer;padding:4px 10px;color:#245844;}
+.buyer-history {margin:7px 0;border-block:1px solid #d6e2d7;}
+.buyer-history > summary,.buyer-history-proof > summary {padding:10px 2px;min-height:44px;cursor:pointer;box-sizing:border-box;color:#28533c;font-weight:700;}
+.buyer-history-sale {padding:8px 0;border-top:1px solid #d6e2d7;overflow-wrap:anywhere;}
+.buyer-history-sale h4,.buyer-history-sale p {margin:2px 0;font-size:14px;}
+.buyer-history-sale dl {display:grid;grid-template-columns:4.7em minmax(0,1fr);gap:2px 8px;margin:5px 0;}
+.buyer-history-sale dt {color:#4a6654;}
+.buyer-history-sale dd {margin:0;min-width:0;}
+.buyer-history-sale a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px;color:#205a3f;}
+.buyer-history-pages {display:flex;align-items:center;gap:12px;padding:6px 0;}
+.buyer-history button {min-height:44px;cursor:pointer;padding:6px 12px;border:1px solid #aec4b1;border-radius:6px;background:#f8faf2;color:#24483c;}
+.buyer-no-pair {margin:10px 0;}
+#doorMatches .door-pages button {padding-inline:10px;border:1px solid #b8c9b9;border-radius:5px;}
 @media(max-width:900px) {
   .door-entry,#doorBrowser {order:-6;margin-inline:max(16px,calc((100vw - 660px)/2));}
   .door-entry {margin-bottom:8px;}
@@ -42,4 +98,5 @@ body:not([data-guide="price"]) :is(.door-entry,#doorBrowser),#doorBrowser[hidden
   .door-dialog header {padding:8px 12px;}
   .door-content {padding:10px 12px max(14px,env(safe-area-inset-bottom));}
   .door-table .address-floor-line {font-size:13px;}
+  .buyer-values {font-size:13px;}
 }

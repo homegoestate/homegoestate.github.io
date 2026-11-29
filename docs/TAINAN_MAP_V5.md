@@ -177,3 +177,18 @@ python scripts/build-map-door-buildings.py --map tainan-map --plates <市府臺�
 新公告使用該期 A 帳簿的未歸戶成交。若同一期先做具名補配，保存補配前的 A manifest 與其內容定址分片，以 `--cohort-manifest` 指入該清單，來源檔清冊需相同。該批輸出會將每筆分入具名社區、門牌圖釘或繼續待查，三類合計應等於起始母數。門牌坐標以市府 TWD97 資料投影，並與區界、同址的其他坐標、原始樓戶門牌、既有社區及鄰近使照核對。保留原圖點人工定位的限制。[臺南市門牌坐標資料](https://data.tainan.gov.tw/DataSet/Detail/3b5a799b-2ba8-4ac2-84ec-336c8e329962)
 
 將已驗證的 `door-buildings` 分片與 manifest 一併安裝到候選站，執行 `node scripts/site-smoke.mjs`。此檢查會核對 A 檔、門牌目錄與社區清單的版本，驗證所有圖釘的來源列唯一、座標、樓層數、可比筆數和相鄰層組數。發布前後實測手機及桌機從首頁點圖釘、按樓層展開、縮放、切區、返回、分享網址重開，以及一筆新增具名社區的實價來源。
+
+### 買方逐筆比較與門牌歷次成交
+
+首頁「找可逐筆比較的門牌」可按行政區、門牌文字、證據等級搜尋。建平七街 560 號有示範圖釘；社區明細可選名冊內已核回的不同門牌。門牌範圍說明列出全市、區別及具名社區的分母，並提供當區逐門牌 CSV 和原始成交列索引。筆數以成交計，門牌依行政區與完整地址計，社區依名冊計。實際棟數與戶數須另查使照及登記資料。
+
+每期實價、社區名冊或市府門牌來源有變動，先完成上節的帳簿及門牌核對。接著從同一版目錄重建比較。中介社區檔放在工作目錄。本期的新分片先輸出到空的候選目錄，核對通過後一併換入 `tainan-map/buyer-comparisons`。
+
+```text
+node scripts/build-community-comparison-input.cjs tainan-map <工作目錄/社區門牌.json>
+python scripts/build-buyer-comparisons.py --map tainan-map --communities <工作目錄/社區門牌.json> --plates <市府門牌CSV> --raw <內政部季檔目錄> --raw <旬檔目錄> --output <候選比較目錄>
+python scripts/build-buyer-comparisons.py --map tainan-map --communities <工作目錄/社區門牌.json> --plates <市府門牌CSV> --raw <內政部季檔目錄> --raw <旬檔目錄> --output <候選比較目錄> --check
+node scripts/site-smoke.mjs
+```
+
+核對各區的可逐筆比較、僅供參考、無法配對三類合計，及逐列排除理由。相鄰樓層採高樓減低樓，同戶歷次採後次減前次。同層不同戶僅作單價參考。含車與扣車差額各按原幣金額計算，扣車單價用原檔每平方公尺單價先相減再換坪。重新跑建平三組相鄰案例、非圖釘文字門牌、具名多門牌、透天歷次與未拆車位的手機操作。若原檔修訂或撤銷示例交易，重核原編號、撤下失效配對，並更新相應驗證依據。
