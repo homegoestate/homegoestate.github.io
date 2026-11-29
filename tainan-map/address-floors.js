@@ -71,21 +71,14 @@
     if (Math.abs(delta)<.005) return '與 '+fName(other)+' 每坪持平';
     return '比 '+fName(other)+(delta>0?' 每坪高 ':' 每坪低 ')+priceFormat.format(Math.abs(delta))+' 萬';
   }
-  function attach(card, row, district, items, manifest) {
-    const building = identify(row, district);
-    if (!building) return;
-    const panel = element('details', undefined, 'address-floors');
-    panel.append(element('summary','看這個門牌的各樓層成交'));
-    panel.addEventListener('toggle', () => {
-      if (!panel.open || panel.children.length > 1) return;
-      const entries = forBuilding(items, district, building);
+  function renderTable(panel, building, entries, manifest, bothNeighbors = false) {
       const title = element('h4', building.door);
       const period = element('select');
       period.setAttribute('aria-label','同門牌成交期間');
       period.add(new Option('全部期間','all')); period.add(new Option('近 3 年','3y'));
       const table = element('div', undefined, 'address-floor-table');
       const info = element('p', undefined, 'address-floor-caption');
-      const note = element('p', '0 筆表示本次公開資料中沒有可定位到該門牌與樓層的成交。按原門牌、完工日、建物型態與總樓層分組。單價採用途明確、無備註且車位價格可區分的住宅。差額為本層中位數減下一層中位數，各層成交時點及格局可能不同。');
+      const note = element('p', '0 筆表示此期間收錄的成交中沒有該層紀錄。單價採用途明確、無備註且車位價格可區分的住宅。價差是本層中位數減相鄰樓層中位數；樓層成交的時點、面積及格局可能不同。');
       panel.append(title, period, info, table, note);
       function render() {
         const start = new Date(manifest.latestBatch + 'T00:00:00Z');
@@ -93,19 +86,38 @@
         const since = period.value === '3y' ? start.toISOString().slice(0,10) : '';
         const floors = summarize(entries, manifest, since);
         const count = [...floors.values()].reduce((n,g) => n + g.records.length,0);
-        info.textContent = '完工 ' + building.completed + ' · 地上 ' + building.height + ' 層 · ' +
-          (since ? since + ' 起' : '全部收錄期間') + ' · ' + count + ' 筆。單位為萬元／坪。';
+        if (bothNeighbors) {
+          const months = [...floors.values()].flatMap(g=>g.records.map(row=>row[0]))
+            .filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)).map(date=>date.slice(0,7).replace('-','/')).sort();
+          let range = '本期間沒有收錄成交';
+          if (count) range = '成交年月待核';
+          if (months.length) range = months[0] === months[months.length-1] ? months[0]+' 成交' : months[0]+' ～ '+months[months.length-1]+' 成交';
+          info.textContent = range+' · '+count+' 筆'+(count>months.length?'（其中 '+(count-months.length)+' 筆日期待核）':'')+'。單價與價差單位為萬元／坪。';
+        } else {
+          info.textContent = '完工 ' + building.completed + ' · 地上 ' + building.height + ' 層 · ' +
+            (since ? since + ' 起' : '全部收錄期間') + ' · ' + count + ' 筆。單位為萬元／坪。';
+        }
         const header = element('div', undefined, 'address-floor-line address-floor-head');
-        ['樓層','成交','中位單價','比下一層'].forEach(v=>header.append(element('span',v)));
+        const columns = ['樓層','成交','中位單價'];
+        if (bothNeighbors) columns.push('比上一層');
+        columns.push('比下一層');
+        columns.forEach(v=>header.append(element('span',v)));
         table.replaceChildren(header);
-        const bottom = Math.min(1,...floors.keys());
+        const bottom = entries.reduce((min, entry) => Math.min(min,entry.level),1);
         for (let n = building.height; n >= bottom; n--) {
           if (!n) continue;
-          const group = floors.get(n), below = floors.get(n === 1 ? -1 : n-1);
+          const group = floors.get(n), above = n === -1 ? 1 : n+1, below = n === 1 ? -1 : n-1;
           const line = element(group ? 'summary' : 'div', undefined, 'address-floor-line');
-          const diff = group?.median != null && below?.median != null ? group.median - below.median : null;
-          const d = diff == null ? '—' : Math.abs(diff) < .005 ? '0' : (diff>0 ? '+' : '−') + priceFormat.format(Math.abs(diff));
-          [fName(n), group ? group.records.length + ' 筆' : '0 筆', group?.median == null ? '—' : priceFormat.format(group.median), d].forEach(v=>line.append(element('span',v)));
+          const difference = other => {
+            if (other > building.height) return '頂樓';
+            if (group?.median == null || floors.get(other)?.median == null) return '資料不足';
+            const delta = group.median - floors.get(other).median;
+            return Math.abs(delta) < .005 ? '0' : (delta > 0 ? '+' : '−') + priceFormat.format(Math.abs(delta));
+          };
+          const cells = [fName(n), group ? group.records.length + ' 筆' : '0 筆', group?.median == null ? '不足' : priceFormat.format(group.median)];
+          if (bothNeighbors) cells.push(difference(above));
+          cells.push(difference(below));
+          cells.forEach(v=>line.append(element('span',v)));
           if (!group) { table.append(line); continue; }
           const detail = element('details', undefined, 'address-floor-detail');
           detail.append(line);
@@ -118,7 +130,7 @@
             detail.append(element('p','採計單價 ' + group.prices.length + ' 筆／本層 ' + group.records.length + ' 筆。'));
             for (const record of group.records) {
               const src = manifest.sources[record[8]];
-              const link = element('a',record[0] + ' · ' + (record[5] > 0 ? priceFormat.format(record[5]*3.305785124/10000) + ' 萬／坪' : '單價未載') +
+              const link = element('a',record[0] + ' · ' + record[1] + ' · ' + (record[4] > 0 ? '總價 ' + priceFormat.format(record[4]/10000)+' 萬 · ' : '') + (record[5] > 0 ? priceFormat.format(record[5]*3.305785124/10000) + ' 萬／坪' : '單價未載') +
                 ' · ' + manifest.labels.floorPrice[record[16][2]] + ' · ' + src.label + ' 第 ' + record[9] + ' 筆 ↗');
               link.href = src.url; link.target = '_blank'; link.rel = 'noopener'; detail.append(link);
             }
@@ -128,9 +140,18 @@
       }
       period.addEventListener('change', render);
       render();
+  }
+  function attach(card, row, district, items, manifest) {
+    const building = identify(row, district);
+    if (!building) return;
+    const panel = element('details', undefined, 'address-floors');
+    panel.append(element('summary','看這個門牌的各樓層成交'));
+    panel.addEventListener('toggle', () => {
+      if (!panel.open || panel.children.length > 1) return;
+      renderTable(panel, building, forBuilding(items, district, building), manifest);
     });
     card.append(panel);
     return panel;
   }
-  host.AddressFloors = {identify, forBuilding, summarize, attach};
+  host.AddressFloors = {identify, forBuilding, summarize, attach, renderTable};
 })();

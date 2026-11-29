@@ -167,7 +167,7 @@ def plate_lookup(path, target_doors, integer):
     return found, children
 
 
-def screen(summary, groups, builder, primary, land_sources, permits_folder, plates_file, resurvey=None):
+def screen(summary, groups, builder, primary, land_sources, permits_folder, plates_file, resurvey=None, permit_sites=False):
     catalog = summary['communities']
     by_id = {c['id']: c for c in catalog}
     integer = builder['chinese_integer']
@@ -186,6 +186,11 @@ def screen(summary, groups, builder, primary, land_sources, permits_folder, plat
         name = s['file'].split('/')[-1]
         if hashlib.sha256((permits_folder/name).read_bytes()).hexdigest() != s['sha256']:
             raise ValueError('Municipal permit source changed: ' + name)
+    sites = {}
+    if permit_sites:
+        import map_permit_site_review
+        sites = map_permit_site_review.screen(summary, groups, builder, primary, land_sources,
+                                              permits_folder, plates_file, claimed, permits)
     plates, children = plate_lookup(plates_file, set(claimed), integer)
     choices, reasons, record_ids = [], Counter(), set()
     land_sources = {p.name: (token, land) for token, p, land in land_sources}
@@ -202,6 +207,11 @@ def screen(summary, groups, builder, primary, land_sources, permits_folder, plat
                 raise ValueError('Missing/repeated official A ID: ' + filename + ':' + str(line))
             record_ids.add(tid)
             if tid in owners:
+                continue
+            if tid in sites:
+                cid, proof, fingerprint = sites[tid]
+                if (filename, line, builder['digest'](row)) != (proof['sourceFile'],proof['sourceRow'],fingerprint):
+                    raise ValueError('Permit-site source moved: ' + tid)
                 continue
             addr = row['土地區段位置或建物區門牌']
             opts = options(addr, d, integer)
@@ -307,8 +317,16 @@ def screen(summary, groups, builder, primary, land_sources, permits_folder, plat
         proof['rule'] = 'single-building-door'
         confirmed[proof['sourceFile']][tid] = (cid, proof)
         fingerprints[tid] = (fingerprint, proof['door'])
+    for tid,(cid,proof,fingerprint) in sites.items():
+        if tid in owners:
+            raise ValueError('Reviewed permit-site link conflicts with a pre-existing assignment: ' + tid)
+        confirmed[proof['sourceFile']][tid] = (cid,proof)
+        fingerprints[tid] = (fingerprint,proof['door'])
     matched = sum(len(v) for v in confirmed.values())
     if matched + sum(reasons.values()) != len(record_ids - owners.keys()):
         raise ValueError('Unlinked A audit does not reconcile')
-    return confirmed, fingerprints, dict(officialRows=len(record_ids), previousLinked=len(record_ids & owners.keys()),
-                                         additional=matched, remaining=sum(reasons.values()), residualReasons=dict(reasons))
+    review = dict(officialRows=len(record_ids), previousLinked=len(record_ids & owners.keys()),
+                  additional=matched, remaining=sum(reasons.values()), residualReasons=dict(reasons))
+    if sites:
+        review['completePermitSiteRows'] = len(sites)
+    return confirmed, fingerprints, review

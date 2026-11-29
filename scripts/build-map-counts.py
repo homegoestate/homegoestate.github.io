@@ -6,7 +6,11 @@ asset directory). Quarter land CSVs are named 107S1.csv etc. Their public URL
 is recorded with a SHA-256 for every source. --archives holds the original
 moi-history-YYYYMMDD.zip files for the reviewed sale batches (default: the
 parent of --batch). Each archive must contain the reviewed primary CSV and
-the matching land member. --package-only reuses the local
+the matching land member. For current batches retain moi-current-YYYYMMDD-land.csv
+and official-current-YYYYMMDD-verify.csv with that day's downloaded A primary.
+Only the active latest date may use the historical undated official-current-verify.csv.
+Prior published primary/land hash pairs or byte-identical same-date archive members
+also verify retained snapshots. --package-only reuses the local
 catalog build. The public manifest is written after the verified new assets.
 """
 import argparse
@@ -102,7 +106,63 @@ def primary_file(name, batch, builder):
     return paths[0]
 
 
-def read_land(land_dir, batch_date, batch, builder, archives, scratch):
+def current_land_sources(land_dir,batch,builder,archive_inputs,archive_refs,prior_meta):
+    manifest = builder['source_manifest']()
+    current_names = {name for name in manifest if re.fullmatch(r'moi-current-\d{8}\.csv', name)}
+    ten_day = sorted(name[-12:-4] for name in manifest if re.fullmatch(r'moi-(?:current|history)-\d{8}\.csv',name))
+    newest = ten_day[-1] if ten_day else None
+    saved_primary = {item.get('file'):item.get('sha256') for item in prior_meta.get('sources',[])}
+    saved_land = prior_meta.get('parcelSaleSources',{})
+    archived = {name:(token,path) for token,name,path,_ in archive_inputs}
+    active_url = 'https://plvr.land.moi.gov.tw/Download?fileName=d_lvr_land_a_land.csv'
+    found = []
+    for path in sorted(land_dir.glob('moi-current-*-land.csv')):
+        token = path.stem.removesuffix('-land')
+        name = token+'.csv'
+        if name not in current_names:
+            raise ValueError('Current land has no reviewed dated primary: '+name)
+        stamp = name[-12:-4]
+        original = primary_file(name,batch,builder)
+        primary_sha = digest(original.read_bytes())
+        land_sha = digest(path.read_bytes())
+        if primary_sha != manifest[name]['sha256']:
+            raise ValueError('Current primary digest differs from the reviewed input: '+name)
+        archived_name = name.replace('-current-','-history-')
+        verifier = land_dir/('official-current-'+stamp+'-verify.csv')
+        if not verifier.is_file() and stamp == newest and archived_name not in manifest:
+            verifier = land_dir/'official-current-verify.csv'
+        if verifier.is_file():
+            if digest(verifier.read_bytes()) != primary_sha:
+                raise ValueError('Same-date current verification primary differs: '+name)
+        elif saved_primary.get(name) == primary_sha and saved_land.get(token,{}).get('sha256') == land_sha:
+            pass
+        elif archived_name in archived:
+            archive_token,archive_land = archived[archived_name]
+            if primary_sha != archive_refs[archive_token]['primarySha256'] or land_sha != digest(archive_land.read_bytes()):
+                raise ValueError('Retained current snapshot differs from the same-date archive and lacks a dated receipt: '+name)
+        else:
+            raise ValueError('Missing dated current primary verification or prior published hash pair: '+name)
+        found.append((token,name,path,active_url))
+    # A verified archive member may restore the exact attachment already
+    # published for that older current snapshot even when the local dated land
+    # file was not retained. Keep the receipt for each version independently.
+    present = {item[0] for item in found}
+    for token,receipt in saved_land.items():
+        if not token.startswith('moi-current-') or token in present:
+            continue
+        name = token+'.csv'
+        archive_name = name.replace('-current-','-history-')
+        if name not in current_names or archive_name not in archived:
+            continue
+        _,land = archived[archive_name]
+        original = primary_file(name,batch,builder)
+        if (digest(original.read_bytes()) == manifest[name]['sha256'] == saved_primary.get(name)
+                and digest(land.read_bytes()) == receipt['sha256']):
+            found.append((token,name,land,active_url))
+    return found
+
+
+def read_land(land_dir, batch_date, batch, builder, archives, scratch, prior_meta=None):
     cases_by_parcel = {(x['section'], x['parcel']): cid for cid, x in CASES.items()}
     files, references = {}, {}
     end_year = int(batch_date[:4]) - 1911
@@ -116,13 +176,8 @@ def read_land(land_dir, batch_date, batch, builder, archives, scratch):
                     raise FileNotFoundError(path)
                 continue
             inputs.append((key, 'moi-season-' + key + '.csv', path, LAND_URL.format(key)))
-    for path in sorted(land_dir.glob('moi-current-*-land.csv')):
-        key = path.stem.removesuffix('-land')
-        primary = batch/'raw'/(key+'.csv')
-        if (land_dir/'official-current-verify.csv').read_bytes() != primary.read_bytes():
-            raise ValueError('Current primary and archived review batch differ: '+key)
-        inputs.append((key, primary.name, path, 'https://plvr.land.moi.gov.tw/Download?fileName=d_lvr_land_a_land.csv'))
     archive_inputs, archive_refs = archived_land_sources(archives, builder, batch, scratch)
+    inputs.extend(current_land_sources(land_dir,batch,builder,archive_inputs,archive_refs,prior_meta or {}))
     inputs.extend(archive_inputs)
     for key, name, path, url in inputs:
         relevant, first, ambiguous = {}, {}, set()
@@ -148,7 +203,8 @@ def identical_current_rows(additional, files, sources, builder, batch):
     # The reviewed builder sees the saved current version before its same-day
     # archive. Attach archive evidence to that first occurrence only when the
     # entire normalized sale row is identical in both versions.
-    for token, original, _ in sources:
+    attachments = {main.name:land for _,main,land in sources}
+    for token, original, archive_land in sources:
         if not token.startswith('moi-history-'):
             continue
         ids = files[original.name].keys() | additional.get(original.name, {}).keys()
@@ -165,12 +221,22 @@ def identical_current_rows(additional, files, sources, builder, batch):
         for _, row in builder['csv_rows'](primary_file(current_name, batch, builder)):
             if row['編號'] in ids:
                 current[row['編號']].append(row)
+        land_versions = []
+        if current_name in attachments:
+            for land in (attachments[current_name],archive_land):
+                grouped = defaultdict(list)
+                for _, item in map_door_review.csv_rows(land):
+                    if item['編號'] in ids:
+                        grouped[item['編號']].append(tuple(sorted(item.items())))
+                land_versions.append(grouped)
         for tid, rows in current.items():
             if len(rows) == len(archived[tid]) == 1 and rows[0] == archived[tid][0][1]:
                 row = rows[0]
                 door = builder['sale_door'](row, row['鄉鎮市區'])
                 cid, ref = builder['parcel_match'](original.name, row, door, None)
                 if cid:
+                    if land_versions and sorted(land_versions[0][tid]) != sorted(land_versions[1][tid]):
+                        raise ValueError('Land attachments changed between current and archive: '+tid)
                     additional.setdefault(current_name, {})[tid] = (cid, {**ref, 'archiveMainRow': archived[tid][0][0]})
 
 
@@ -434,6 +500,9 @@ def package(args, land_refs, baseline, builder, initial_manifest):
         c.pop('transactions')
     door_checked = any(c.get('verifiedDoorAddresses') for c in data['communities'])
     suffix = '-verified-doors-resurvey' if survey_keys else '-verified-doors' if door_checked else '-land-archives'
+    if any((t.get('doorMatch') or {}).get('method') == 'complete-permit-site' for group in districts.values()
+           for rows in group.values() for t in rows):
+        suffix += '-site-parcels'
     manifest = dict(baseline, version='V5-' + as_of.replace('-', '') + suffix,
                     sourceDataSha256=digest(full), transactionCount=audit['after'],
                     summary=pack(args.map, 'catalog', data), districts={})
@@ -454,6 +523,7 @@ def main():
     parser.add_argument('--archives', type=Path, help='Directory containing the official dated ZIPs')
     parser.add_argument('--resurvey', type=Path, help='Official parcel renumbering CSVs xinhua.csv and jiali.csv, dataset 161392')
     parser.add_argument('--package-only', action='store_true')
+    parser.add_argument('--permit-sites', action='store_true', help='Replay reviewed full-site parcel and distinct registered-door evidence')
     parser.add_argument('--expected-manifest-sha', help='Reviewed hash when replacing a prior staged build')
     args = parser.parse_args()
     args.scratch.mkdir(exist_ok=True, parents=True)
@@ -470,9 +540,9 @@ def main():
     reviewed_doors = {}
     builder = install_builder(args.batch.resolve(), args.scratch.resolve(), files, additional, reviewed_doors)
     archive_dir = args.archives or args.batch.parent
-    reviewed_files, urls, sources = read_land(args.land, base['asOf'], args.batch, builder, archive_dir, args.scratch)
-    files.update(reviewed_files)
     baseline_catalog = load(args.map/base['summary']['json'])
+    reviewed_files, urls, sources = read_land(args.land, base['asOf'], args.batch, builder, archive_dir, args.scratch,baseline_catalog['meta'])
+    files.update(reviewed_files)
     for token, previous in baseline_catalog['meta'].get('parcelSaleSources', {}).items():
         if token not in urls or any(urls[token].get(k) != v for k, v in previous.items()):
             raise ValueError('Previously published land source changed or is missing: ' + token)
@@ -487,7 +557,8 @@ def main():
             raise ValueError('The published links require their verified municipal --resurvey CSVs')
         resurvey = map_resurvey_review.checked(args.resurvey)
         confirmed, keys, review = map_door_review.screen(baseline_catalog, groups, builder,
-            lambda name: primary_file(name, args.batch, builder), sources, args.permits, args.doors, resurvey)
+            lambda name: primary_file(name, args.batch, builder), sources, args.permits, args.doors, resurvey,
+            args.permit_sites or bool(base.get('doorReview',{}).get('completePermitSiteRows')))
         reviewed_doors.update(keys)
         for name, records in confirmed.items():
             existing = additional.setdefault(name, {})

@@ -97,7 +97,7 @@
         const value = record.comparable ? '<strong>'+num(r.unitWan)+'</strong><span> 萬元／坪</span>' : '<strong>未列入可比</strong>';
         const extra = [r.priceWan == null ? null : '總價 '+num(r.priceWan)+' 萬元', r.areaPing == null ? null : num(r.areaPing)+' 坪', r.parkingMode].filter(Boolean);
         if(r.unitDoorplateRow114)extra.push('戶別經 114 年市府門牌資料核對');
-        return `<li><time>${esc(r.date)}</time><p class="studio-unit-price">${value}</p><p>${esc(r.unitIdentity || r.address)}</p><small>${esc(extra.join(' · '))}</small>${record.comparable?'':'<small>'+esc(record.price.label)+'</small>'}${window.FloorSales.resurveyMarkup(r,record.resurveySources)}</li>`;
+        return `<li><time>${esc(r.date)}</time><p class="studio-unit-price">${value}</p><p>${esc(r.unitIdentity || r.address)}</p><small>${esc(extra.join(' · '))}</small>${record.comparable?'':'<small>'+esc(record.price.label)+'</small>'}${window.FloorSales.doorEvidenceMarkup(r,record.resurveySources)}</li>`;
       };
       const empty = currentFloor == null ? '請點模型或從選單選擇樓層，查看當層資料。' : '目前條件下，沒有可對應到這個門牌與樓層的成交。';
       el('#studioReadout').innerHTML = `<div class="studio-readout-heading"><h3>${esc(heading)}</h3>${currentFloor==null?'':'<span>'+matching.length+' 筆</span>'}</div>` +

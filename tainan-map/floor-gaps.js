@@ -174,7 +174,7 @@
       const side = record => {
         const row = record.row;
         return `<span>${level(record.floor.number)} · ${esc(row.date)} · ${price(wholeCents(row.unitWan))} 萬／坪</span>
-          <small>${esc(row.address)}${row.transactionId ? ' · '+esc(row.transactionId) : ''}</small>${host.FloorSales.resurveyMarkup(row,record.resurveySources)}`;
+          <small>${esc(row.address)}${row.transactionId ? ' · '+esc(row.transactionId) : ''}</small>${host.FloorSales.doorEvidenceMarkup(row,record.resurveySources)}`;
       };
       return `<li data-gap-support-pair><strong>${i === 0 ? '所選配對' : '配對 '+(i+1)} · ${signedDelta(delta)} 萬／坪</strong>${side(pair.lower)}${side(pair.higher)}</li>`;
     }).join('');
@@ -266,7 +266,7 @@
       <span>${esc(r.address)}</span><small>${esc(terms.join(' · '))}</small>
       ${!hasPrice(record) ? `<small>${esc(r.exclusionReason || record.price.label || '用途或價格待核')}</small>` : ''}
       ${r.transactionId ? `<small>實價登錄編號 ${esc(r.transactionId)}</small>` : ''}
-      ${r.sourceRow ? `<small>來源 ${esc(String(r.sourceRow).split(/[\\/]/).pop())}</small>` : ''}${host.FloorSales.resurveyMarkup(r,record.resurveySources)}</li>`;
+      ${r.sourceRow ? `<small>來源 ${esc(String(r.sourceRow).split(/[\\/]/).pop())}</small>` : ''}${host.FloorSales.doorEvidenceMarkup(r,record.resurveySources)}</li>`;
   }
 
   function overviewMarkup(door) {
@@ -566,7 +566,7 @@
       [baseline, target] = selected;
       const floorRows = floors.map(f => `<tr data-gap-floor="${f.n}"><th scope="row">${level(f.n)}</th><td><strong>${price(f.cents)}</strong></td><td>${f.count}</td><td>${f.from}${f.from === f.through ? '' : '<br>至 '+f.through}</td></tr>`).join('');
       const transactions = floors.flatMap(f => f.entries.map(row => ({floor:f.n, row}))).sort((a, b) => b.row.date.localeCompare(a.row.date));
-      const item = ({floor, row}) => `<li><strong>${level(floor)} · ${price(Math.round(row.unitWan * 100))} 萬／坪</strong><span>${esc(row.date)} · 移轉 ${area(row.areaPing)} 坪</span><small>${esc(row.address)}</small>${host.FloorSales.resurveyMarkup(row,options.parcelResurveySources)}</li>`;
+      const item = ({floor, row}) => `<li><strong>${level(floor)} · ${price(Math.round(row.unitWan * 100))} 萬／坪</strong><span>${esc(row.date)} · 移轉 ${area(row.areaPing)} 坪</span><small>${esc(row.address)}</small>${host.FloorSales.doorEvidenceMarkup(row,options.parcelResurveySources)}</li>`;
       const single = floors.length === 1;
       results.innerHTML = `<div class="fg-answer">${single ?
         `<strong data-gap-empty>只有 ${level(floors[0].n)}有符合條件的成交</strong><p>同組還需要另一個樓層的紀錄，才能算價差。</p>` :

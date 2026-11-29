@@ -1,16 +1,17 @@
 /* Same V5 evidence, loaded in parts. No analytics, credentials or external API. */
 (() => {
   'use strict';
-  const base = new URL('.', document.currentScript.src);
+  const script = new URL(document.currentScript.src);
+  const base = new URL('.', script);
   const inFlight = new Map();
   const loaded = new Set();
   let manifest;
   const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, '0')).join('');
-  async function fetchBytes(path) {
+  async function fetchBytes(path, cache = 'default') {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 60000);
     try {
-      const response = await fetch(new URL(path, base), { signal: controller.signal, credentials: 'omit' });
+      const response = await fetch(new URL(path, base), { signal: controller.signal, credentials: 'omit', cache });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return await response.arrayBuffer();
     } finally { clearTimeout(timeout); }
@@ -40,7 +41,7 @@
     document.getElementById('catalogLoadStatus').hidden = true;
   };
   window.CATALOG_READY = (async () => {
-    manifest = JSON.parse(new TextDecoder().decode(await fetchBytes('data-manifest.json?v=20261127-floors')));
+    manifest = JSON.parse(new TextDecoder().decode(await fetchBytes('data-manifest.json'+script.search, 'no-cache')));
     const data = await decode(manifest.summary);
     if (!manifest.catalogCount || data.communities.length !== manifest.catalogCount ||
         data.meta.asOf !== manifest.asOf || data.meta.periods.all.start !== '2012-08-01') throw new Error('資料版本不符');

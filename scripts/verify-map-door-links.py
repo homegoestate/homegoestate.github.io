@@ -32,6 +32,15 @@ def read_at(path, required):
         return {i:r for i,r in enumerate(csv.DictReader(stream),2) if i in required}
 
 
+def land_path(args, token):
+    return (args.archive_land if token.startswith('moi-history-') else args.land)/(token+('-land' if token.startswith('moi-') else '')+'.csv')
+
+
+def main_path(args, builder, name):
+    path = args.batch/'raw'/name
+    return path if path.is_file() else builder['INPUT_SALES_ROOT']/name
+
+
 def main(args):
     public = args.map
     old, current = load(args.prior), load(public/'data-manifest.json')
@@ -75,9 +84,7 @@ def main(args):
                 c = by_id[cid]
                 reg = register[p['registryId']]
                 permit_file,permit_line = p['permitSourceRow'].split('/')[-1].split(':')
-                original = args.batch/'raw'/p['sourceFile']
-                if not original.is_file():
-                    original = builder['INPUT_SALES_ROOT']/p['sourceFile']
+                original = main_path(args,builder,p['sourceFile'])
                 assert any(s.endswith('/'+p['sourceFile']+':'+str(p['sourceRow'])) for s in t['sourceRows'])
                 evidence[original].add(p['sourceRow'])
                 evidence[args.permits/permit_file].add(int(permit_line))
@@ -88,6 +95,19 @@ def main(args):
                     assert reg['address'] == c['address'] == p['registryAddress']
                     evidence[args.doors].add(p['registryPlateRow114'])
                     method['registry'] += 1
+                elif p.get('method') == 'complete-permit-site':
+                    a = p['permitAnchor']
+                    anchor = next(r for r in before[cid] if r['transactionId'] == a['transactionId'])
+                    assert a['transactionId'] != tid and not anchor.get('doorMatch')
+                    assert a['door'] in builder['master_addresses'](reg['address'],c['district'])[0]
+                    assert a['door'] != p['door']
+                    assert doors.CIVIC.fullmatch(a['door'])[1] == doors.CIVIC.fullmatch(p['door'])[1]
+                    assert any(s.endswith('/'+a['sourceFile']+':'+str(a['sourceRow'])) for s in anchor['sourceRows'])
+                    evidence[main_path(args,builder,a['sourceFile'])].add(a['sourceRow'])
+                    evidence[args.doors].add(a['officialPlateRow114'])
+                    token = a['sourceFile'].removeprefix('moi-season-').removesuffix('.csv')
+                    evidence[land_path(args, token)].update(a['landRows'])
+                    method['complete-permit-site'] += 1
                 else:
                     anchors = [r for r in before[cid] if r['transactionId'] in p['parcelAnchorIds']]
                     assert len(anchors) == len(set(p['parcelAnchorIds'])) == 2
@@ -98,7 +118,7 @@ def main(args):
                 land = None
                 if 'landSource' in p:
                     token = p['landSource']
-                    land = (args.archive_land if token.startswith('moi-history-') else args.land)/(token+('-land' if token.startswith('moi-') else '')+'.csv')
+                    land = land_path(args,token)
                     evidence[land].update(p['landRows'])
                     method['with-land-rows'] += 1
                     if p.get('resurvey'):
@@ -146,6 +166,24 @@ def main(args):
             assert any(opt[1] == expected and (not opt[3] or opt[3] == entry['村里']) for opt in doors.options(re.sub('等$','',address),d,integer))
         if land:
             lots = doors.permit_lots(c['householdEvidence'],c['district'])
+            if p.get('method') == 'complete-permit-site':
+                a = p['permitAnchor']
+                anchor_sale = originals[main_path(args,builder,a['sourceFile'])][a['sourceRow']]
+                assert anchor_sale['編號'] == a['transactionId'] and anchor_sale['建築完成年月'] == completion
+                assert anchor_sale['鄉鎮市區'] == c['district'] and anchor_sale['總樓層數'] == sale['總樓層數']
+                assert a['fullAddress'] in {o[1] for o in doors.options(anchor_sale['土地位置建物門牌'],c['district'],integer)}
+                plate = originals[args.doors][a['officialPlateRow114']]
+                assert district_codes[plate['地址-行政區域代碼']] == c['district']
+                actual = doors.parse_tail(doors.normalized(''.join(plate[k] for k in ('街路段','地區','巷','弄','號'))),c['district'],integer)
+                assert actual[:2] == (a['door'],a['fullAddress'])
+                token = a['sourceFile'].removeprefix('moi-season-').removesuffix('.csv')
+                attached = [originals[land_path(args, token)][n] for n in a['landRows']]
+                assert all(r['編號'] == a['transactionId'] for r in attached)
+                assert set((r['土地位置'],r['地號']) for r in attached) == lots
+                assert {tuple(s.split(':')) for s in p['parcels']} == lots
+                assert len(lots) == len(attached) == len(p['landRows'])
+                for raw in (sale,anchor_sale):
+                    assert int(re.fullmatch(r'土地(\d+)建物1車位\d+',raw['交易筆棟數'])[1]) == len(lots)
             for number, key in zip(p['landRows'],p['parcels'],strict=True):
                 row = originals[land][number]
                 parcel = (row['土地位置'],row['地號'])

@@ -1,0 +1,309 @@
+(() => {
+  'use strict';
+  const script = new URL(document.currentScript.src);
+  const base = new URL('door-buildings/', script);
+  const $ = id => document.getElementById(id);
+  const number = n => n.toLocaleString('zh-TW');
+  const norm = value => value.normalize('NFKC').replace(/\s/g,'').replace(/臺/g,'台')
+    .replace(/^台南[縣市]/,'').replace(/([一二三四五六七八九])段/g, (_,n) => '〇一二三四五六七八九'.indexOf(n)+'段');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function button(label, action) {
+    const node = el('button',label);
+    node.type = 'button';
+    node.onclick = action;
+    return node;
+  }
+  async function fetchData(url, digest) {
+    const response = await fetch(url,{credentials:'omit',cache:digest ? 'default' : 'no-cache'});
+    if (!response.ok) throw new Error('Door data HTTP '+response.status);
+    if (!digest) return response.json();
+    const bytes = await response.arrayBuffer();
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+      n=>n.toString(16).padStart(2,'0')).join('');
+    if (hash !== digest) throw new Error('Door data digest mismatch');
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function mount(map) {
+    let active = false, generation = 0, selection = 0;
+    let directory, loadingDirectory, records = [], focusOnLoad, lastFocus, currentGroup;
+    const pane = $('doorBrowser'), toggle = $('doorMapToggle'), select = $('doorDistrict'), query = $('doorQuery');
+    const status = $('doorMapStatus'), retry = $('doorRetry'), matches = $('doorMatches');
+    const pins = $('pins');
+    const dialog = el('dialog',undefined,'door-dialog');
+    dialog.setAttribute('aria-labelledby','doorTitle');
+    const head = el('header'), title = el('h2');
+    title.id = 'doorTitle';
+    const close = button('關閉 ×',()=>dialog.close());
+    close.setAttribute('aria-label','關閉門牌成交視窗');
+    head.append(title,close);
+    const content = el('div',undefined,'door-content');
+    dialog.append(head,content);
+    document.body.append(dialog);
+    for (const name of [...map.names].sort((a,b)=>a.localeCompare(b,'zh-TW'))) select.add(new Option(name,name));
+    const cached = new Map();
+    function loadDirectory() {
+      if (!loadingDirectory) {
+        const url = new URL('manifest.json',base);
+        url.search = script.search;
+        loadingDirectory = fetchData(url).then(data=>{
+          if (!data.districts || !data.plateSource?.url) throw new Error('Invalid door manifest');
+          directory = data;
+          return data;
+        }).catch(error=>{loadingDirectory=null;throw error;});
+      }
+      return loadingDirectory;
+    }
+    async function districtData(name) {
+      const manifest = await loadDirectory(), entry = manifest.districts[name];
+      if (!entry) return [];
+      if (cached.has(entry.file)) return cached.get(entry.file);
+      const list = await fetchData(new URL(entry.file,base),entry.sha256);
+      if (!Array.isArray(list) || list.length !== entry.count) throw new Error('Wrong door count');
+      for (const item of list) {
+        if (item.district !== name || !Number.isFinite(item.lng) || !Number.isFinite(item.lat)) throw new Error('Invalid door location');
+        item.xy = map.project([item.lng,item.lat]);
+        item.search = norm(item.door);
+      }
+      list.sort((a,b)=>b.adjacentPairs-a.adjacentPairs || b.count-a.count || a.id.localeCompare(b.id));
+      if (cached.size >= 3) cached.delete(cached.keys().next().value);
+      cached.set(entry.file,list);
+      return list;
+    }
+    function setActive(on) {
+      active = on;
+      document.body.classList.toggle('door-mode',on);
+      toggle.setAttribute('aria-pressed',String(on));
+      toggle.textContent = on ? '← 返回社區地圖' : '門牌樓層地圖 ↗';
+      pane.hidden = !on;
+      retry.hidden = true;
+    }
+    function clearEntryURL() {
+      const url = new URL(location.href);
+      if (url.searchParams.get('view') !== 'doors') return;
+      for (const key of ['view','district','door']) url.searchParams.delete(key);
+      history.replaceState(history.state,'',url);
+    }
+    function leave(repaint=true) {
+      generation++; selection++;
+      focusOnLoad = null; currentGroup = null; records = [];
+      if (dialog.open) dialog.close();
+      setActive(false);
+      clearEntryURL();
+      if (repaint) map.repaint();
+    }
+    function failure(message,again) {
+      status.textContent = message;
+      retry.hidden = false;
+      retry.onclick = again;
+    }
+    async function enter(name, id) {
+      const epoch = ++generation;
+      map.prepare();setActive(true);
+      status.textContent = '正在載入門牌地圖…';
+      query.value = '';matches.replaceChildren();records = [];focusOnLoad = null;
+      try {
+        const manifest = await loadDirectory();
+        if (!active || epoch !== generation) return;
+        if (name && !map.names.includes(name)) {
+          status.textContent = '這個連結的行政區無法辨識，請另選行政區。';
+          select.selectedIndex = -1;
+          return;
+        }
+        const first = name || map.getDistrict() || Object.keys(manifest.districts)
+          .filter(key=>map.names.includes(key)).sort((a,b)=>manifest.districts[b].count-manifest.districts[a].count)[0];
+        if (!first) throw new Error('No door district');
+        focusOnLoad = id ? {id} : {sample:true};
+        if (first === map.getDistrict()) districtChanged(first); else map.choose(first);
+      } catch {
+        if (active && epoch===generation) failure('門牌目錄讀取失敗。',()=>enter(name,id));
+      }
+    }
+    async function districtChanged(name) {
+      if (!active) return;
+      if (!name || document.body.dataset.guide !== 'price') {leave(false);return;}
+      const epoch = ++generation, focus = focusOnLoad;
+      focusOnLoad = null;
+      if (!focus) clearEntryURL();
+      records = [];currentGroup = null;
+      select.value = name;query.value = '';matches.replaceChildren();retry.hidden=true;
+      status.textContent = '正在載入'+name+'門牌…';
+      try {
+        const list = await districtData(name);
+        if (!active || epoch !== generation) return;
+        records = list;
+        showMatches();map.repaint();
+        if (focus?.id) {
+          const item = list.find(b=>b.id===focus.id);
+          if (item) showBuilding(item);
+          else status.textContent = '這個門牌未收錄於本區目前的已核對資料，請改查其他門牌。';
+        } else if (focus?.sample && list.length) {
+          map.focusPoint(list[0].xy,2.2);
+          status.textContent += ' 地圖已定位至'+list[0].door+'附近。';
+        }
+      } catch {
+        if (active && epoch === generation) failure(name+'門牌資料讀取失敗。',()=>{focusOnLoad=focus;districtChanged(name);});
+      }
+    }
+    function showMatches() {
+      const term = norm(query.value);
+      matches.replaceChildren();
+      if (!term) {
+        status.textContent = records.length ? select.value+'有 '+number(records.length)+' 個可核對門牌。點圖釘查各樓層，點數字選附近門牌。' : '本區目前沒有符合門牌與建物核對條件的圖釘。';
+        return;
+      }
+      const found = records.filter(b=>b.search.includes(term));
+      status.textContent = found.length ? '找到 '+number(found.length)+' 個門牌'+(found.length>15?'，先列 15 個，可再輸入巷弄或號碼。':'。') : '本區已核對的門牌中查無結果。';
+      for (const item of found.slice(0,15)) matches.append(buildingButton(item));
+    }
+    function caption() {
+      if (!active || !map.getDistrict()) return;
+      $('mapTitle').textContent = map.getDistrict()+'門牌樓層地圖';
+      $('mapHint').textContent = '點圖釘看各樓層成交與相鄰樓價差';
+      $('mapStatus').textContent = '';
+      $('legendText').textContent = '數字為附近門牌數';
+    }
+    function buildingButton(item) {
+      const node = button('',()=>showBuilding(item));
+      node.dataset.doorResult = item.id;
+      node.append(el('strong',item.door),el('small','地上 '+item.height+' 樓 · '+number(item.count)+' 筆成交'));
+      return node;
+    }
+    function renderPins(container, px) {
+      const groups = new Map(), cell = 56*px;
+      // Use the SVG's actual screen bounds, including any space outside the viewBox from aspect-ratio fitting.
+      const svg = $('mapSvg'), matrix = svg.getScreenCTM(), rect = svg.getBoundingClientRect();
+      if (!matrix || !px || !rect.width || !rect.height) {container.replaceChildren();return;}
+      const left = (rect.left-matrix.e)*px-cell, top = (rect.top-matrix.f)*px-cell;
+      const right = (rect.right-matrix.e)*px+cell, bottom = (rect.bottom-matrix.f)*px+cell;
+      for (const item of records) {
+        const [x,y] = item.xy;
+        if (x<left || x>right || y<top || y>bottom) continue;
+        const key = Math.floor((x-left)/cell)+'/'+Math.floor((y-top)/cell);
+        if (!groups.has(key)) groups.set(key,{items:[],x:0,y:0});
+        const group=groups.get(key);group.items.push(item);group.x+=x;group.y+=y;
+      }
+      // A cell centroid can fall on its edge. Combine neighboring tap targets that overlap.
+      const clusters=[];
+      for (const group of groups.values()) {
+        for (let i=0;i<clusters.length;) {
+          const other=clusters[i];
+          if (Math.abs(group.x/group.items.length-other.x/other.items.length)<45*px &&
+              Math.abs(group.y/group.items.length-other.y/other.items.length)<58*px) {
+            group.items.push(...other.items);group.x+=other.x;group.y+=other.y;
+            clusters.splice(i,1);i=0;
+          } else i++;
+        }
+        clusters.push(group);
+      }
+      const batch = document.createDocumentFragment();
+      for (const group of clusters) {
+        const n=group.items.length, item=group.items[0];
+        const node = document.createElementNS(svgNS,'g'), shape = document.createElementNS(svgNS,'g');
+        node.setAttribute('class','door-pin');
+        node.setAttribute('transform','translate('+group.x/n+' '+group.y/n+')');
+        node.setAttribute('tabindex','0');node.setAttribute('role','button');
+        const label = n===1 ? item.door+'，查看樓層成交' : '附近 '+n+' 個門牌，展開清單';
+        node.setAttribute('aria-label',label);node.dataset.doorCount=n;
+        if (n===1) node.dataset.doorId=item.id;
+        const tip=document.createElementNS(svgNS,'title');tip.textContent=label;
+        shape.setAttribute('class','pin-scale');shape.setAttribute('transform','scale('+px+')');
+        shape.innerHTML = n===1
+          ? '<path class="door-icon" d="M0 0C-3 -5 -14 -14 -14 -24a14 14 0 1 1 28 0C14 -14 3 -5 0 0Z"/><path d="M-6 -19v-12H6v12ZM-3 -27h2m2 0h2m-6 4h2m2 0h2" fill="none" stroke="#fff8e5" stroke-width="1.7"/>'
+          : '<circle class="door-cluster" r="18"/><text text-anchor="middle" dy=".35em">'+n+'</text>';
+        const target=document.createElementNS(svgNS,'rect');target.setAttribute('x','-22');target.setAttribute('y',n===1?'-40':'-22');target.setAttribute('width','44');target.setAttribute('height','44');target.setAttribute('fill','transparent');
+        shape.append(target);node.append(tip,shape);batch.append(node);
+        const run = ()=>{if(n===1) showBuilding(item);else showGroup(group.items);};
+        node.onclick = e=>{e.stopPropagation();if(!map.isDragging())run();};
+        node.onkeydown = e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run();}};
+      }
+      container.replaceChildren(batch);
+      container.dataset.representedCount = String(clusters.reduce((sum,g)=>sum+g.items.length,0));
+      container.dataset.clusterCount = String(clusters.filter(g=>g.items.length>1).length);
+    }
+    function openPanel(label) {
+      selection++;
+      if (!dialog.open) {
+        lastFocus = document.activeElement;
+        dialog.showModal();
+      }
+      title.textContent = label;content.replaceChildren();content.scrollTop=0;close.focus({preventScroll:true});
+      return selection;
+    }
+    function showGroup(group, page=0) {
+      currentGroup = {group,page};
+      openPanel('附近 '+number(group.length)+' 個門牌');
+      const list = el('div',undefined,'door-list');
+      for (const item of group.slice(page*15,page*15+15)) list.append(buildingButton(item));
+      content.append(list);
+      if (group.length>15) {
+        const pages=el('nav',undefined,'door-pages'), prev=button('上一頁',()=>showGroup(group,page-1)),next=button('下一頁',()=>showGroup(group,page+1));
+        prev.disabled = page===0;next.disabled = (page+1)*15>=group.length;
+        pages.append(prev,el('span',(page+1)+' / '+Math.ceil(group.length/15)),next);content.append(pages);
+      }
+    }
+    function shareLink(item) {
+      const url = new URL(location.pathname,location.origin);
+      url.searchParams.set('view','doors');url.searchParams.set('district',item.district);url.searchParams.set('door',item.id);
+      return url.href;
+    }
+    async function showBuilding(item) {
+      const epoch = openPanel(item.door);
+      map.focusPoint(item.xy,2.2);
+      const info = el('p',item.type+' · 完工 '+item.completed+' · 地上 '+item.height+' 樓。本表收錄可核對到此門牌、尚未連到具名社區的建物買賣。');
+      const source = el('a','臺南市 114 年門牌點位 · 原檔第 '+number(item.plateRow)+' 列 ↗');
+      source.href = directory.plateSource.url;source.target='_blank';source.rel='noopener';
+      const share = el('a','此門牌固定連結');share.href=shareLink(item);
+      const actions = el('div',undefined,'door-actions');
+      const copy = button('複製連結',async()=>{
+        try {await navigator.clipboard.writeText(share.href);copy.textContent='已複製連結';}
+        catch {share.focus();copy.textContent='可長按固定連結複製';}
+      });
+      actions.append(share,copy);
+      if (currentGroup) actions.append(button('回附近門牌',()=>showGroup(currentGroup.group,currentGroup.page)));
+      const table = el('section','正在核對本門牌的成交明細…','address-floors door-table');
+      content.append(info,table,actions,source,el('p','門牌點位由戶政人工標註，供位置參考。不同門牌可能屬同一棟或同一社區。樓層成交依門牌、完工日、建物型態與總樓層核對。','door-note'));
+      try {
+        const {manifest,items} = await window.MapMarketLedger.saleRowsForDistrict(item.district,directory.marketManifestSha256);
+        if (selection !== epoch || !dialog.open) return;
+        const refs=new Set(item.refs.map(pair=>pair.join('/'))), entries=[];
+        for (const {row} of items) {
+          const key=row[8]+'/'+row[9];
+          if (!refs.delete(key)) continue;
+          const id=window.AddressFloors.identify(row,item.district);
+          if (!id || row[12] || id.height!==item.height || id.completed!==item.completed ||
+              manifest.labels.types[row[2]]!==item.type) throw new Error('Inconsistent building identity');
+          const door=id.door.slice(item.district.length), expected=item.door.slice(item.district.length);
+          const prefix=door.slice(0,door.length-expected.length);
+          if (!door.endsWith(expected) || !/^(?:.{1,9}[里村])?(?:[〇零一二三四五六七八九十百0-9]+鄰)?$/u.test(prefix))
+            throw new Error('Inconsistent door address');
+          entries.push({row,level:id.level});
+        }
+        if (refs.size || entries.length!==item.count || entries.length!==item.refs.length) throw new Error('Missing door rows');
+        table.replaceChildren();
+        window.AddressFloors.renderTable(table,item,entries,manifest,true);
+      } catch {
+        if (selection === epoch && dialog.open) table.replaceChildren(el('p','無法完整讀回這個門牌的成交來源。'),button('重新載入成交',()=>showBuilding(item)));
+      }
+    }
+    toggle.onclick = ()=>{if(active)leave();else enter();};
+    select.onchange = ()=>map.choose(select.value);
+    query.oninput = showMatches;
+    query.onkeydown = e=>{if(e.key==='Enter'){e.preventDefault();query.blur();showMatches();}};
+    dialog.onclose = ()=>{
+      if (dialog.open) return;
+      selection++;currentGroup=null;clearEntryURL();
+      if (!active) return;
+      if (document.activeElement!==document.body && !dialog.contains(document.activeElement)) return;
+      const previous = lastFocus?.isConnected ? lastFocus : null;
+      (previous || pins.querySelector('.door-pin') || toggle).focus({preventScroll:true});
+    };
+    return {enter,leave,districtChanged,caption,renderPins,get active(){return active;}};
+  }
+  window.DoorMap={mount};
+})();

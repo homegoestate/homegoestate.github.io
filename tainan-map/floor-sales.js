@@ -235,6 +235,17 @@
     return { key: 'eligible', label: '納入可比統計（沿用原始可比單價）' };
   }
 
+  function doorEvidenceMarkup(row, sources) {
+    const resurvey = resurveyMarkup(row, sources);
+    const proof = row?.doorMatch;
+    const anchor = proof?.permitAnchor;
+    if (proof?.method !== 'complete-permit-site' || !anchor) return resurvey;
+    return resurvey + `<details class="parcel-resurvey" data-permit-site><summary>這筆如何核對到社區？</summary>
+      <span>本門牌與已收錄的 ${esc(anchor.door)} 同屬單棟使照 ${esc(proof.permitNumber)}，兩筆交易的土地明細均與使照完整基地相符。</span>
+      <span>本筆實價原檔 ${esc(proof.sourceFile)} 第 ${esc(proof.sourceRow)} 列。對照交易 ${esc(anchor.transactionId)}，原檔 ${esc(anchor.sourceFile)} 第 ${esc(anchor.sourceRow)} 列。</span>
+      <a href="https://plvr.land.moi.gov.tw/DownloadOpenData" target="_blank" rel="noopener">內政部原始實價資料 ↗</a></details>`;
+  }
+
   function resurveyMarkup(row, sources) {
     const proof = row?.doorMatch?.resurvey;
     if (!proof || !sources) return '';
@@ -357,7 +368,7 @@
           </dl>
           ${normalize(row.exclusionReason) ? `<p class="floor-sales__record-note"><strong>排除原因：</strong>${esc(row.exclusionReason)}</p>` : ''}
           ${normalize(row.notes) ? `<p class="floor-sales__record-note"><strong>原始備註：</strong>${esc(row.notes)}</p>` : ''}
-          ${sourceRow ? `<p class="floor-sales__source"><small>來源列：${esc(sourceRow)}</small></p>` : ''}${resurveyMarkup(row,record.resurveySources)}
+          ${sourceRow ? `<p class="floor-sales__source"><small>來源列：${esc(sourceRow)}</small></p>` : ''}${doorEvidenceMarkup(row,record.resurveySources)}
         </div>
       </details>
     </li>`;
@@ -586,5 +597,5 @@
   }
 
   host.FloorSales = Object.freeze({ version: VERSION, selectors: SELECTORS, classNames: CLASS_NAMES,
-    groupRows, groupTransactions: groupRows, addressMatches, doorOptions, floorInfo, resurveyMarkup, mount });
+    groupRows, groupTransactions: groupRows, addressMatches, doorOptions, floorInfo, resurveyMarkup, doorEvidenceMarkup, mount });
 })();

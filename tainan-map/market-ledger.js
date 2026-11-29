@@ -25,23 +25,32 @@
     return /^\d{4}-\d\d-\d\d$/.test(value) ? value.replaceAll('-', '/') :
       '交易日期待核' + (String(value || '').slice(1) ? '（原值 ' + value.slice(1) + '）' : '');
   }
-  async function responseFor(url) {
-    const response = await fetch(url, {credentials:'omit'});
+  async function responseFor(url, cache='default') {
+    const response = await fetch(url, {credentials:'omit',cache});
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return response;
   }
-  function getManifest(market) {
-    if (!cachedManifests.has(market)) {
+  const hexDigest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+    n=>n.toString(16).padStart(2,'0')).join('');
+  function getManifest(market, expectedDigest) {
+    const cacheKey = expectedDigest ? market+'/'+expectedDigest : market;
+    if (!cachedManifests.has(cacheKey)) {
       const url = new URL(directories[market] + 'manifest.json', base);
       url.search = scriptUrl.search;
-      const pending = responseFor(url).then(response => response.json()).then(data => {
+      if (expectedDigest) url.searchParams.set('sha256',expectedDigest);
+      const pending = responseFor(url,'no-cache').then(async response => {
+        if (!expectedDigest) return response.json();
+        const bytes = await response.arrayBuffer();
+        if (!crypto.subtle || await hexDigest(bytes) !== expectedDigest) throw new Error('Market manifest edition mismatch');
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }).then(data => {
         if (data.schema !== 1 || data.market !== market || !data.districts || !data.sources?.length)
           throw new Error('Invalid market manifest');
         return data;
-      }).catch(error => { cachedManifests.delete(market); throw error; });
-      cachedManifests.set(market, pending);
+      }).catch(error => { cachedManifests.delete(cacheKey); throw error; });
+      cachedManifests.set(cacheKey, pending);
     }
-    return cachedManifests.get(market);
+    return cachedManifests.get(cacheKey);
   }
   async function readPart(root, part) {
     let content;
@@ -55,8 +64,7 @@
     }
     if (content.byteLength !== part.bytes) throw new Error('Wrong shard length');
     if (crypto.subtle && part.sha256) {
-      const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', content)),
-        n => n.toString(16).padStart(2, '0')).join('');
+      const digest = await hexDigest(content);
       if (digest !== part.sha256) throw new Error('Wrong shard digest');
     }
     const data = JSON.parse(new TextDecoder().decode(content));
@@ -64,7 +72,7 @@
     return data;
   }
   function getDistrict(market, district, entry) {
-    const key = market + '/' + district;
+    const key = market + '/' + district + '/' + entry.parts.map(part=>part.sha256).join(',');
     if (!cachedDistricts.has(key)) {
       const root = new URL(directories[market], base);
       const pending = Promise.all(entry.parts.map(part => readPart(root, part))).then(parts => {
@@ -240,7 +248,13 @@
           .map(([i,n]) => manifest.labels.types[i].split('(')[0] + ' ' + number.format(n) + ' 筆');
         note.textContent = (district || '全市') + '已連到社區 ' + number.format(scope.communityRows) + ' 筆，尚未連到社區 ' +
           number.format(unmatched) + ' 筆，均可在此查詢。' + (groups.length ? '未連結案件中數量最多的類型為' + groups.join('、') + '。' : '') +
-          '原始資料含透天厝及其他建物，一筆交易也可能是同一戶再次移轉。';
+          '原始資料含透天厝及其他建物，一筆交易也可能是同一戶再次移轉。尚未歸入具名社區的成交，部分已可逐層查價。';
+        const doorLink = create('a','ledger-source-link','開啟門牌樓層地圖 ↗');
+        const doorURL = new URL('./',base);
+        doorURL.searchParams.set('view','doors');
+        if (district) doorURL.searchParams.set('district',district);
+        doorLink.href=doorURL.href;
+        note.append(' ',doorLink);
       } else note.hidden = true;
     }
     resetResults(district ? '正在載入' + district + '成交資料…' : projectAreas.length > 1 ?
@@ -356,5 +370,12 @@
     event.preventDefault();
     open(trigger.dataset);
   });
-  window.MapMarketLedger = {open};
+  async function saleRowsForDistrict(district, expectedDigest) {
+    if (!/^[a-f0-9]{64}$/.test(expectedDigest)) throw new Error('Missing market edition');
+    const manifest = await getManifest('sale',expectedDigest);
+    const entry = manifest.districts[district];
+    if (!entry) throw new Error('District missing from sale manifest');
+    return {manifest, items:await getDistrict('sale', district, entry)};
+  }
+  window.MapMarketLedger = {open, saleRowsForDistrict};
 })();

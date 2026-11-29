@@ -33,7 +33,7 @@ window.CATALOG_READY.then(()=>{
   const byDistrict = new Map(features.map(f=>[f.properties.name,[]]));
   communities.forEach(c=>{if(!byDistrict.has(c.district))byDistrict.set(c.district,[]);byDistrict.get(c.district).push(c);});
   const counts = name => name ? (byDistrict.get(name)||[]).length : communities.length;
-  let guide = null, cityController = null, buildingController = null, preferCityScene = true;
+  let guide = null, doorMap = null, cityController = null, buildingController = null, preferCityScene = true;
   function syncCityView() {
     const available = !district && !!cityController;
     const active = available && preferCityScene;
@@ -312,6 +312,7 @@ window.CATALOG_READY.then(()=>{
   }
   function showTooltip(c,e){const tip=$('mapTooltip');tip.innerHTML=`<strong>${esc(c.name)}</strong><span>${priceText(c)}</span><small>${positionLabel(c)} · ${esc(categoryLabel())} · 可比 ${num(stats(c).eligibleCount)} 筆<br>${esc(periodLabel())}</small>`;tip.hidden=false;const box=$('mapSvg').getBoundingClientRect();tip.style.left=`${Math.max(10,Math.min(e.clientX-box.left+15,box.width-235))}px`;tip.style.top=`${Math.max(85,Math.min(e.clientY-box.top-70,box.height-160))}px`;}
   function renderPins(){
+    if(doorMap?.active){doorMap.renderPins($('pins'),pixelScale());return;}
     if(!district){$('pins').innerHTML='';return;}
     const items=(byDistrict.get(district)||[]).filter(c=>located(c)&&(kind==='all'||c.kind===kind)),px=pixelScale(),cell=matchMedia('(max-width:900px)').matches?66:62,bins=new Map();
     for(const c of items){const [x,y]=positions.get(String(c.id)),sx=(x-camera[0])/px,sy=(y-camera[1])/px,key=`${Math.floor(sx/cell)}:${Math.floor(sy/cell)}`;if(!bins.has(key))bins.set(key,[]);bins.get(key).push(c);}
@@ -348,6 +349,7 @@ window.CATALOG_READY.then(()=>{
     $('periodNote').textContent=`${categoryLabel()} · ${periodLabel()}${periodInfo().start?' · '+periodInfo().start+' ～ '+periodInfo().end:''}${period==='all'?'；跨期歷史統計，非目前行情。':'；依資料快照計算，非即時房價。'} ${batchDates()}`;
     $('atlasStats').innerHTML=`<strong>${num(communities.length)}<span>筆社區名冊</span></strong><strong>37<span>行政區可切換</span></strong><strong>${num(communities.filter(located).length)}<span>筆有座標</span></strong>`;
     guideMapCaption();
+    doorMap?.caption();
   }
   function guideMapCaption(){
     if(guide?.task==='population'){
@@ -387,6 +389,7 @@ window.CATALOG_READY.then(()=>{
     guide?.rememberDistrict(name);
     clearTimeout(searchTimer);
     district=name;page=1;query='';$('search').value='';$('clearSearch').hidden=true;$('searchResults').hidden=true;category='all';
+    doorMap?.districtChanged(name);
     window.MarketPulse?.setDistrict(name);
     document.body.classList.toggle('district-focused',!!name);$('districtSelect').value=name;closeLife();if(!keepDetail)closeDetail();
     document.querySelectorAll('.district').forEach(el=>{el.classList.toggle('selected',el.dataset.name===name);el.classList.toggle('muted',!!name&&el.dataset.name!==name);el.setAttribute('aria-pressed',String(el.dataset.name===name));});
@@ -398,6 +401,7 @@ window.CATALOG_READY.then(()=>{
     else {cancelAnimationFrame(animation);camera=[0,0,1100,900];syncCamera();}
   }
   function selectCommunity(id){
+    if(doorMap?.active) doorMap.leave();
     const c=byId.get(String(id));if(!c)return;closeLife();if(district!==c.district)chooseDistrict(c.district,true);setMode('market');selected=c.id;$('searchResults').hidden=true;renderList();renderDetail();$('detail').scrollTop=0;renderPins();track('community_open',c.id);
   }
   function openMarket(districtName='', text='', market='sale'){
@@ -724,11 +728,13 @@ window.CATALOG_READY.then(()=>{
       updateSummary();
     },
     showCity(layer){
+      if(doorMap?.active) doorMap.leave();
       preferCityScene=true;
       if(district) chooseDistrict(''); else syncCityView();
       cityController?.setLayer(layer);
     },
     mapDistrict(name){
+      if(doorMap?.active) doorMap.leave();
       if(district!==name) chooseDistrict(name);
       if(!name && cityController?.getLayer()==='population')cityController.setLayer('registry');
       guideMapCaption();
@@ -740,6 +746,18 @@ window.CATALOG_READY.then(()=>{
     updateSummary();
   });
   const menu=$('atlasMenu');
+  doorMap=window.DoorMap?.mount({
+    names:districts.map(d=>d.name), project,
+    getDistrict:()=>district,
+    choose:name=>chooseDistrict(name),
+    repaint:()=>{updateSummary();renderPins();},
+    isDragging:()=>dragged,
+    focusPoint(point,width){
+      const height=width*900/1100;
+      fly([point[0]-width/2,point[1]-height/2,width,height]);
+    },
+    prepare(){closeDetail();closeLife();if(viewMode!=='market')setMode('market');}
+  });
   function closeMenu(){menu.setAttribute('aria-expanded','false');}
   menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));
   $('atlasActions').addEventListener('click',closeMenu);
@@ -768,6 +786,8 @@ window.CATALOG_READY.then(()=>{
     showEnvironment(target,entry);
   } else if (target && !entry.has('view')) {
     selectCommunity(target.id);
+  } else if (entry.get('view')==='doors' && doorMap) {
+    doorMap.enter(entry.get('district'),entry.get('door'));
   } else if (entry.get('view')==='market') {
     openMarket(entry.get('district')||'',entry.get('q')||'',entry.get('market')==='presale'?'presale':'sale');
   } else if (entry.get('layer')==='population' || entry.get('task')==='population') {
