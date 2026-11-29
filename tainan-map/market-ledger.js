@@ -299,7 +299,7 @@
     const prices = create('div','ledger-prices');
     prices.append(create('b','',row[4] == null ? '總價未提供' : amount(row[4],10000,' 萬元')),
       create('span','',row[5] == null || row[5] <= 0 ? '單價未提供' :
-        unitNumber.format(row[5] * 3.305785124 / 10000) + ' 萬元／坪'));
+        '官方登錄 '+unitNumber.format(row[5] * 3.305785124 / 10000) + ' 萬元／坪'));
     card.append(prices);
     if (sale && flag) card.append(create('p','ledger-flag',flag));
     if (sale && window.AddressFloors) {

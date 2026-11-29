@@ -85,9 +85,26 @@
     const source = sources[sale.source.index];
     if (!source?.url || !sale.source.record) throw new Error('Missing official reference');
     const link = el('a','第 '+format.format(sale.source.record)+' 列 ↗');
-    link.href=source.url;link.target='_blank';link.rel='noopener';
+    const url=new URL(source.url);
+    link.href=url.href;link.target='_blank';link.rel='noopener';
+    link.title=(url.pathname==='/DownloadHistory'?'解壓縮後開啟 ':'開啟 ')+'d_lvr_land_a.csv，第 '+sale.source.record+' 列';
     link.setAttribute('aria-label',floor(sale)+'，下載內政部'+source.label+'成交原檔，第 '+sale.source.record+' 列');
     return link;
+  }
+  function rollingSource(sale,sources) {
+    const source=sources[sale.source.index];
+    return /^moi-current-\d{8}\.csv$/.test(source.file) && new URL(source.url).pathname==='/Download';
+  }
+  function currentBatchNote(sales,sources) {
+    const notice=el('div',undefined,'buyer-caution');
+    for (const sale of sales) {
+      const source=sources[sale.source.index];
+      notice.append(el('p',floor(sale)+' · '+source.label+' · 交易編號 '+sale.serial+'。'));
+    }
+    const historic=el('a','按公告日查內政部歷史資料 ↗');
+    historic.href='https://plvr.land.moi.gov.tw/DownloadOpenData';historic.target='_blank';historic.rel='noopener';
+    notice.append(el('p','這筆資料的當期下載網址會隨公告更換。若檔案已換期，請按上述公告日期找到批次，開啟 d_lvr_land_a.csv 並核對交易編號。'),historic);
+    return notice;
   }
   function saleFacts(sale, sources) {
     const block = el('section',undefined,'buyer-record'), list = el('dl');
@@ -107,7 +124,8 @@
     add('原始備註',sale.note || '原檔空白');
     add('交易編號',sale.serial || '未載');
     const source = el('p','內政部 '+sources[sale.source.index].label+' · ');
-    source.append(officialLink(sale,sources));block.append(source);
+    const ref=officialLink(sale,sources);
+    source.append(ref,el('small','（'+ref.title+'）'));block.append(source);
     return block;
   }
   function notes(heading, entries) {
@@ -166,7 +184,9 @@
     if (pair.criteria?.length) details.append(notes('選用條件',pair.criteria));
     if (cautions.length) details.append(notes('判讀限制',cautions));
     details.append(saleFacts(first,sources),saleFacts(second,sources));
-    box.append(el('p',pair.label+' · '+statusLabel(pair.status || building.status),'buyer-kind'),lead,scope);
+    const kind=el('p',pair.label+' · '+statusLabel(pair.status || building.status),'buyer-kind');
+    if (window.BuyerLegend) kind.append(window.BuyerLegend.trigger('pairs','這組怎麼判定？'));
+    box.append(kind,lead,scope);
     const grossGap=delta(first.grossTwd,second.grossTwd), netGap=delta(first.netTwd,second.netTwd);
     if (grossGap*netGap<0) {
       const parkingGap=delta(first.parkingTwd,second.parkingTwd);
@@ -175,6 +195,8 @@
       box.append(el('p',which+'的車位價'+amount(parkingGap)+'，含車總價'+amount(grossGap)+'，扣車後房地反而'+amount(netGap)+'。','buyer-explain'));
     }
     box.append(saleTable(pair,sources));
+    const current=[first,second].filter(sale=>rollingSource(sale,sources));
+    if (current.length) box.append(currentBatchNote(current,sources));
     if ((pair.status || building.status)==='reference' || pair.daysApart===0) {
       const warning=(pair.daysApart===0 ? cautions.find(text=>/同日|同天|同一天/.test(text)) : null) || cautions[0] || building.reason;
       if (warning) box.append(el('p','判讀限制：'+warning,'buyer-caution'));
@@ -212,21 +234,52 @@
     const heading=el('div',undefined,'buyer-heading');
     heading.append(el('h3','這個門牌的成交怎麼比？'),el('span',statusLabel(building.status),'buyer-status'));
     card.append(heading);
+    if (building.status==='comparable') {
+      const strong=pairs.filter(p=>p.status==='comparable');
+      const adjacent=strong.filter(p=>p.type==='adjacent').length,repeat=strong.filter(p=>p.type==='repeat').length;
+      const scope=el('p','達到可逐筆比較的成交組：相鄰樓層 '+format.format(adjacent)+' 組、同戶歷次 '+format.format(repeat)+' 組。','buyer-scope');
+      scope.dataset.buyerStrongTypes='';card.append(scope);
+    }
+    if (window.BuyerLegend) card.append(window.BuyerLegend.trigger('pairs','門牌標籤怎麼判定？'));
+    const entry=new URLSearchParams(location.search);
+    const targetsDoor=entry.get('view')==='doors' && entry.get('district')===district && entry.get('door')===key;
+    const targetsCommunity=entry.has('community') && entry.get('comparisonDoor')===key;
+    const requested=(targetsDoor || targetsCommunity) && (entry.has('a') || entry.has('b'));
+    const start=requested ? pairs.findIndex(p=>p.first.serial===entry.get('a') && p.second.serial===entry.get('b')) : 0;
+    const missingPair=requested && start<0 ? el('p','找不到連結指定的兩筆交易。'+(pairs.length?'可重新選擇本門牌現有的成交組。':'本門牌目前沒有可選成交組。'),'buyer-caution') : null;
+    if (missingPair) card.append(missingPair);
     if (pairs.length) {
       const body=el('div');
-      const showPair=pair=>body.replaceChildren(pairBody(pair,building,sources),bookingLink(district,key,building.door,pair));
-      if (pairs.length>1) {
+      const showPair=(pair, fromPicker=false)=>{
+        if (fromPicker) missingPair?.remove();
+        body.replaceChildren(pairBody(pair,building,sources),bookingLink(district,key,building.door,pair));
+        card.dataset.pairA=pair.first.serial;card.dataset.pairB=pair.second.serial;
+        container.dispatchEvent(new CustomEvent('buyer-pair-selected',{detail:{a:pair.first.serial,b:pair.second.serial}}));
+        if (fromPicker && (targetsDoor || targetsCommunity)) {
+          const url=new URL(location.href);
+          url.searchParams.set('a',pair.first.serial);url.searchParams.set('b',pair.second.serial);
+          history.replaceState(history.state,'',url);
+        }
+      };
+      if (pairs.length>1 || start<0) {
         const label=el('label','選擇成交組','buyer-pair-picker'), select=el('select');
         select.setAttribute('aria-label','選擇成交組');select.dataset.buyerPairSelect='';
+        if (start<0) {
+          const prompt=new Option('選擇目前收錄的成交組','');
+          prompt.disabled=true;select.add(prompt);
+        }
         pairs.forEach((p,i)=>{
           const type = p.type==='repeat' ? floor(p.first)+'歷次成交' : floor(p.first)+'、'+floor(p.second);
           const title='第 '+(i+1)+' 組 · '+type+(p.type==='repeat' ? ' · '+p.first.date.slice(0,4)+'–'+p.second.date.slice(0,4) : '');
           select.add(new Option(title,String(i)));
         });
-        select.onchange=()=>showPair(pairs[Number(select.value)]);
+        select.value=start<0 ? '' : String(start);
+        select.onchange=()=>showPair(pairs[Number(select.value)],true);
         label.append(select);card.append(label);
       }
-      showPair(pairs[0]);card.append(body);
+      if (start>=0) showPair(pairs[start]);
+      else body.append(bookingLink(district,key,building.door));
+      card.append(body);
     } else {
       card.append(el('p',building.reason || '尚無符合條件的兩筆成交。','buyer-no-pair'),bookingLink(district,key,building.door));
     }

@@ -22,11 +22,13 @@ import json
 from pathlib import Path
 import re
 import shutil
+import statistics
 import unicodedata
 from zipfile import ZipFile
 import map_parcel_review
 import map_door_review
 import map_resurvey_review
+import map_transaction_notes
 
 
 def load(path):
@@ -283,6 +285,9 @@ def install_builder(batch, scratch, land_sources, additional, reviewed_doors=Non
         t = raw_transaction(row, source, date)
         if pre_completion(t) and t['eligible']:
             ctx['exclude'](t,'交易早於確定完工日期，交易階段待核')
+        t['saleTarget'] = row.get('交易標的','')
+        t['saleParts'] = row.get('交易筆棟數','')
+        map_transaction_notes.apply_note(t)
         return t
     def qualified(row, district):
         address = row.get('土地區段位置或建物區門牌')
@@ -409,13 +414,36 @@ def identify_units(community, rows, builder, single_plates):
         maxYears=s['ageYearsMax'], sampleCount=s['ageSampleCount'])
 
 
+def validate_price_input(catalog):
+    instructions = 'Run the full catalog build before --package-only.'
+    for c in catalog['communities'] + catalog['legacyCommunities']:
+        rows = c['transactions']
+        for t in rows:
+            if not {'saleTarget','saleParts'} <= t.keys():
+                raise ValueError('Stored transactions lack the original target or transfer counts. '+instructions)
+            reviewed = dict(t)
+            map_transaction_notes.apply_note(reviewed)
+            if (t['eligible'],t['unitWan']) != (reviewed['eligible'],reviewed['unitWan']):
+                raise ValueError('Price exclusions are stale for '+t['transactionId']+'. '+instructions)
+        for category,periods in c['statsByCategory'].items():
+            selected = [t for t in rows if (t['propertyUse']=='residential' if category=='all' else t['category']==category)]
+            for block in periods.values():
+                values=[t['unitWan'] for t in selected if t['eligible'] and t['date'] and block['startDate']<=t['date']<=block['endDate']]
+                mean=statistics.mean(values) if values else None
+                if (len(values),mean,mean if len(values)>=5 else None)!=(block['eligibleCount'],block['sampleMean'],block['mean']):
+                    raise ValueError('Stored category statistics are stale for '+c['id']+'. '+instructions)
+
+
 def package(args, land_refs, baseline, builder, initial_manifest):
     raw = (args.scratch/'dist/data.js').read_bytes()
     data = json.loads(raw[raw.index(b'{'):raw.rindex(b'}') + 1])
+    validate_price_input(data)
     as_of = data['meta']['asOf']
     assert baseline['asOf'] == as_of
     data['meta']['parcelSaleSources'] = land_refs
     data['meta']['unitDoorplateSource'] = {'year': 114, 'url': DOOR_URL, 'sha256': digest(args.doors.read_bytes())}
+    if map_transaction_notes.PRICE_NOTE not in data['meta']['priceRule']:
+        data['meta']['priceRule'] += map_transaction_notes.PRICE_NOTE
     survey_keys = {key for c in data['communities'] for t in c['transactions']
                    for key in t.get('doorMatch',{}).get('resurvey',{}).values()}
     if survey_keys:
@@ -503,7 +531,7 @@ def package(args, land_refs, baseline, builder, initial_manifest):
     if any((t.get('doorMatch') or {}).get('method') == 'complete-permit-site' for group in districts.values()
            for rows in group.values() for t in rows):
         suffix += '-site-parcels'
-    manifest = dict(baseline, version='V5-' + as_of.replace('-', '') + suffix,
+    manifest = dict(baseline, version='V5-' + as_of.replace('-', '') + suffix + '-' + map_transaction_notes.VERSION,
                     sourceDataSha256=digest(full), transactionCount=audit['after'],
                     summary=pack(args.map, 'catalog', data), districts={})
     review_path = args.scratch/'door-review.json'

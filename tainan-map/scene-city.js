@@ -237,6 +237,8 @@
       root.style.setProperty('--geo-swatch',({rate:'#8ff1fe',station:'#f1c5ff'})[subsidenceKind]||'#ffe181');
       const head=element('div','city-legend-head',legend);
       const title=element('strong','',head);
+      const topic=layer==='registry'?'registry':layer==='population'?'population':'ground';
+      if(window.BuyerLegend) head.append(window.BuyerLegend.trigger(topic,'圖例怎麼看？'));
       if(layer==='registry'){
         title.textContent='各區收錄社區數';
         const units=element('span','city-legend-note',head);units.textContent='色階、柱高均按名冊筆數';

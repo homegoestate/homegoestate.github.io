@@ -200,3 +200,20 @@ node scripts/site-smoke.mjs
 地圖以一般連結前往 `https://homegoestate.github.io/line-member-booking/`，用 `URLSearchParams` 將公開資料物件編碼在網址片段的 `map` 欄位。版本 `v` 為數字 1，門牌欄位為 `district`、`doorId`、`address`。相鄰樓層、同戶歷次、同層不同戶的 `kind` 分別是 `adjacent`、`repeat`、`unit`，兩筆成交 `a`、`b` 依畫面順序各含 `id`、`date`、`label`。僅帶門牌時使用 `kind=door` 並省略兩筆成交。每次切換組別或社區內門牌即重建連結。
 
 在專案根目錄執行 `node scripts/check-map-booking-link.cjs` 驗證本機地圖，加 `--public` 驗證正式地圖；兩種模式都在測試瀏覽器攔截預約頁導航、解碼使用者實際點擊的連結。預約接收端及送件另行驗證。
+
+### 小燈判定與行政區樓層實例
+
+首頁「小燈怎麼判定？」可分開查社區樣本、門牌配對、立體樓層、市況、人口及環境圖層。首頁「看各區樓層成交實例」可依區看較強、較弱與不足案例。「到門牌核對這兩筆成交」以兩個官方交易編號選定門牌比較組。[逐區查核](TAINAN_MAP_BUYER_CHECK_20261130.md)
+
+每次買賣資料更新，完成門牌與逐筆比較資料重建後，在正式候選的根目錄執行以下查核。原檔目錄須包含本期清單內的季檔和旬檔。重建會核對原檔雜湊、成交原列、每區分母與扣車單價。更換社區交易快照時要重新核算樣本燈，依實際結果更新日期與證據。
+
+```sh
+python scripts/build-district-buyer-examples.py --raw <季檔目錄> --raw <旬檔目錄>
+python scripts/build-district-buyer-examples.py --raw <季檔目錄> --raw <旬檔目錄> --check
+node scripts/check-map-community-samples.cjs
+node scripts/site-smoke.mjs
+```
+
+從專案根目錄開靜態測試站後，在 MAP_URL 指定本機地圖網址，執行 `node scripts/check-map-buyer-guide.cjs`。正式頁執行 `node scripts/check-map-buyer-guide.cjs --public`。需安裝 Playwright 的 WebKit 與 Chromium，或用 CHROME_PATH 指定 Chrome。測試涵蓋 37 區、逐筆日期、核對原列、選組傳遞與返回。
+
+下一期照常從原始季檔與旬檔重建。社區均價由 build-map-counts.py 套用 map_transaction_notes.py，另用 check-map-community-sample-sources.py 加上相同的 --raw 原檔路徑，逐列核對金額、移轉標的及排除理由。市況中位數、門牌樓層摘要及行政區兩筆實例有各自的母體；重建後一併執行全站查核。

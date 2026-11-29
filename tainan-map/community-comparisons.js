@@ -76,11 +76,24 @@
           const link = new URL(location.pathname, location.origin);
           link.searchParams.set('community', community.id);
           link.searchParams.set('comparisonDoor', key);
+          const selected=body.querySelector('[data-pair-a][data-pair-b]');
+          if (selected) {
+            link.searchParams.set('a',selected.dataset.pairA);
+            link.searchParams.set('b',selected.dataset.pairB);
+          }
           copyValue(link.href, copy, '已複製這個社區與門牌的比較連結。', '連結');
         };
         buyer.mountBuilding(body, community.district, key, b.door);
       }
-      select.onchange = show;
+      select.onchange = ()=>{
+        const url=new URL(location.href);
+        if (url.searchParams.get('community')===community.id && !url.searchParams.has('view')) {
+          url.searchParams.set('comparisonDoor',select.value);
+          url.searchParams.delete('a');url.searchParams.delete('b');
+          history.replaceState(history.state,'',url);
+        }
+        show();
+      };
       show();
     } catch {
       if (!container.isConnected) return;

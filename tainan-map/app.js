@@ -142,6 +142,23 @@ window.CATALOG_READY.then(()=>{
   const listPool = () => (query?communities:(district?byDistrict.get(district)||[]:communities)).filter(c=>matching(c)&&(kind==='all'||c.kind===kind));
   const scopePool = () => district ? byDistrict.get(district)||[] : communities;
   const coverageOf = items => ({total:items.length,located:items.filter(located).length,priced:items.filter(sufficient).length,limited:items.filter(limited).length});
+  window.BuyerLegend?.setSampleContext(button=>{
+    const ownId=button?.closest('[data-community-id]')?.dataset.communityId;
+    const c=byId.get(ownId || (button?.closest('#detail,#infoDialog') ? String(selected) : ''));
+    const ctx={category:categoryLabel(),period:periodInfo().label,start:periodInfo().start,end:periodInfo().end,summary:[]};
+    if(c) {
+      const s=stats(c);
+      ctx.name=c.name;
+      ctx.summary.push('門牌匹配 '+num(s.count)+' 筆，其中 '+num(s.eligibleCount)+' 筆可計入均價。'+priceText(c)+'。');
+      if (s.latestDate) ctx.summary.push('此條件最新匹配成交日 '+s.latestDate+'。');
+      ctx.showRows=()=>{if(String(selected)!==String(c.id))selectCommunity(c.id);showTransactions(c);};
+    } else {
+      const cov=coverageOf(scopePool());
+      ctx.name=(district||'全市')+'全部社區名冊';
+      ctx.summary.push('共 '+num(cov.total)+' 個社區。達 5 筆 '+num(cov.priced)+' 個，1–4 筆 '+num(cov.limited)+' 個，其餘 '+num(cov.total-cov.priced-cov.limited)+' 個無可顯示均價。');
+    }
+    return ctx;
+  });
   const addressFor=c=>c.address?(/^(臺|台)南市/.test(c.address)?c.address:'臺南市'+c.address):'';
   function queryActions(c){return `<div class="row-actions"><a class="official-lvr-link" href="${OFFICIAL_LVR}" target="_blank" rel="noopener noreferrer" title="開啟官方查詢首頁，再貼上門牌搜尋">實價登錄 ↗</a><button class="copy-address" data-copy-id="${esc(c.id)}" ${c.address?'':'disabled'}>複製門牌</button><span class="copy-status" aria-live="polite"></span></div>`;}
   async function copyValue(value,button,message,description){
@@ -453,6 +470,7 @@ window.CATALOG_READY.then(()=>{
       evidence.focus({preventScroll:true});
       evidence.scrollIntoView({block:'start'});
     };
+    if(window.BuyerLegend) $('detail').querySelector('.metric').prepend(window.BuyerLegend.trigger('samples','成交樣本怎麼判定？'));
     $('floorSales').onclick=()=>showFloorSales(c);
     $('detail').querySelector('.address').insertAdjacentHTML('afterend','<button type="button" class="gap-entry" id="openFloorGaps" aria-haspopup="dialog">比較樓層價差 <span aria-hidden="true">→</span></button>');
     $('openFloorGaps').insertAdjacentHTML('afterend','<button type="button" id="nearMarket" class="market-near" aria-haspopup="dialog">另查附近公開成交 ↗</button>');
@@ -611,6 +629,30 @@ window.CATALOG_READY.then(()=>{
     shown.forEach((row,i)=>{
       const proof=window.FloorSales?.resurveyMarkup(row,meta.parcelResurveySources);
       if(proof)tableRows[i]?.lastElementChild?.insertAdjacentHTML('beforeend',proof);
+      const cell=tableRows[i]?.lastElementChild;
+      if (row.parkingMode==='無車位' && /車位欄為零|結構化無車位/.test(row.exclusionReason)) {
+        const parkingText=[...tableRows[i].cells[6].childNodes].find(n=>n.nodeType===Node.TEXT_NODE && n.textContent==='無車位');
+        if(parkingText) parkingText.textContent='原欄登記無車位，與成交備註不一致';
+      }
+      if(row.saleTarget && tableRows[i]?.cells[4]) {
+        const target=document.createElement('small');
+        target.className='transaction-target';
+        target.textContent='移轉標的：'+row.saleTarget+(row.saleTarget==='建物'?'（只移轉建物）':'');
+        tableRows[i].cells[4].append(document.createElement('br'),target);
+      }
+      const original=(row.sourceRow || '').split(/[\\/]/).pop().match(/^([^:]+\.csv):(\d+)$/);
+      if(cell && original) {
+        const file=meta.sources?.find(s=>s.file===original[1] && s.usedForStatistics!==false);
+        const current=file?.file.match(/^moi-current-(\d{4})(\d{2})(\d{2})\.csv$/);
+        if(current) {
+          const issue=current.slice(1).join('-'),note=document.createElement('p');
+          note.className='transaction-current-source';
+          note.textContent=issue+' 公告快照，第 '+num(original[2])+' 列。當期下載網址會換檔。若已更新，請到官方批次首頁依公告日查找，再核對交易編號。';
+          cell.append(note);
+          cell.insertAdjacentHTML('beforeend',link(file.url,'內政部當期 CSV（隨期更新）')+link('https://plvr.land.moi.gov.tw/DownloadOpenData','官方批次首頁'));
+        } else if(file) cell.insertAdjacentHTML('beforeend','<br>'+link(file.url,'官方批次原檔 · 第 '+num(original[2])+' 列'));
+        if(row.transactionId) cell.append(document.createElement('br'),document.createTextNode('交易編號 '+row.transactionId));
+      }
     });
   }
   function showCompare(){
@@ -753,6 +795,14 @@ window.CATALOG_READY.then(()=>{
     updateSummary();
   });
   const menu=$('atlasMenu');
+  if(window.BuyerLegend) {
+    const legend=$('legendText'),button=window.BuyerLegend.trigger('registry','圖例怎麼看？');
+    legend.after(button);
+    button.addEventListener('click',()=>{
+      button.dataset.buyerLegend=doorMap?.active?'doors':viewMode==='life'||guide?.task==='story'?'life':district?'samples':'registry';
+    });
+    $('sampleCoverageNote').after(window.BuyerLegend.trigger('samples','成交樣本怎麼判定？'));
+  }
   doorMap=window.DoorMap?.mount({
     names:districts.map(d=>d.name), project,
     getDistrict:()=>district,
@@ -795,6 +845,8 @@ window.CATALOG_READY.then(()=>{
     selectCommunity(target.id);
   } else if (entry.get('view')==='doors' && doorMap) {
     doorMap.enter(entry.get('district'),entry.get('door'));
+  } else if (entry.get('view')==='legend') {
+    window.BuyerLegend?.open(entry.get('topic') || entry.get('symbol') || 'samples',$('buyerLegendGuide'));
   } else if (entry.get('view')==='market') {
     openMarket(entry.get('district')||'',entry.get('q')||'',entry.get('market')==='presale'?'presale':'sale');
   } else if (entry.get('layer')==='population' || entry.get('task')==='population') {

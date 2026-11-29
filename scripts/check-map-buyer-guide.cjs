@@ -1,0 +1,174 @@
+// Run against a local static server or use --public. No form is submitted.
+// Optional: MAP_URL, PLAYWRIGHT_MODULE, PLAYWRIGHT_BROWSERS_PATH, CHROME_PATH, EVIDENCE_DIR.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const {chromium, webkit, devices} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const guide = require('../tainan-map/buyer-examples.json');
+const publicRun = process.argv.includes('--public');
+const base = publicRun ? 'https://homegoestate.github.io/tainan-map/' : process.env.MAP_URL || 'http://127.0.0.1:8000/tainan-map/';
+const evidence = process.env.EVIDENCE_DIR;
+
+async function fits(panel) {
+  assert(await panel.evaluate(node => node.scrollWidth <= node.clientWidth + 1), 'Panel overflows');
+}
+async function visit(page, url) {
+  await page.goto(url, {waitUntil:'domcontentloaded'});
+  await page.locator('body:not(.catalog-loading)').waitFor();
+}
+async function run(page, profile) {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await visit(page,base);
+  await page.locator('#buyerLegendGuide').click();
+  const legend = page.locator('#buyerLegendDialog[open]');
+  const chooser = legend.locator('select');
+  const topics = await chooser.locator('option').evaluateAll(nodes => nodes.map(n => n.value));
+  for (const topic of topics) {
+    await chooser.selectOption(topic);
+    const body = legend.locator('#buyerLegendBody[data-topic="' + topic + '"]');
+    assert((await body.innerText()).length > 65, topic);
+    assert(await body.locator('[data-legend-source]').count() > 0, topic + ' sources');
+    await fits(body); await fits(legend);
+  }
+  await legend.locator('[data-legend-close]').click();
+  await page.locator('#openDistrictBuyerExamples').click();
+  const dialog = page.locator('#districtBuyerExamples[open]');
+  const picker = dialog.locator('#buyerExampleDistrict');
+  await picker.waitFor();
+  const links = dialog.locator('[data-example-district]');
+  assert.equal(await links.count(), 37);
+  for (const district of guide.districts) {
+    await picker.selectOption(district.district);
+    assert.equal(new URL(page.url()).searchParams.get('district'), district.district);
+    for (const tier of ['strong','weak','insufficient']) {
+      const card = dialog.locator('[data-example-tier="' + tier + '"]');
+      const ex = district[tier];
+      await fits(card);
+      const source = card.locator('[data-example-source]');
+      if (!ex) {
+        assert.equal(await source.count(), 0);
+        assert((await card.innerText()).includes(district.absent[tier]));
+        continue;
+      }
+      assert((await card.innerText()).includes(ex.address));
+      const href = new URL(await card.locator('[data-example-open-door]').getAttribute('href'),base);
+      for (const [k,v] of new URL(ex.url,base).searchParams) assert.equal(href.searchParams.get(k),v);
+      const raw = tier === 'insufficient' ? [ex.source] : [ex.first.source,ex.second.source];
+      assert.equal(await source.count(), raw.length);
+      for (let i=0; i<raw.length; i++) {
+        assert.equal(await source.nth(i).getAttribute('href'), raw[i].url);
+        assert((await source.nth(i).innerText()).replaceAll(',','').includes(String(raw[i].record)));
+      }
+      if (tier !== 'insufficient') {
+        assert.deepEqual(await card.locator('time').evaluateAll(nodes => nodes.map(n=>n.dateTime)),[ex.first.date,ex.second.date]);
+      }
+    }
+  }
+  await picker.selectOption('安平區');
+  const district = guide.districts.find(d => d.district === '安平區');
+  await dialog.locator('[data-buyer-legend="pairs"]').click();
+  await legend.waitFor(); assert.equal(await chooser.inputValue(),'pairs');
+  await legend.locator('[data-legend-close]').click();
+  for (const tier of ['strong','weak','insufficient']) {
+    const ex = district[tier];
+    const item = dialog.locator('[data-example-tier="' + tier + '"]');
+    if (tier === 'strong') {
+      if (evidence) {
+        await item.evaluate(node=>node.scrollIntoView({block:'start'}));
+        await page.screenshot({path:path.join(evidence,profile + '-example.png')});
+      }
+      await item.locator('summary').click();
+      assert((await item.innerText()).includes(ex.criteria[0]));
+      if ((publicRun || process.argv.includes('--read-official')) && profile==='chromium-390') {
+        const source = ex.first.source;
+        const raw = require('../tainan-map/market-ledger/manifest.json').sources.find(s=>s.url===source.url);
+        assert(raw, 'Official source missing from ledger');
+        const [request] = await Promise.all([
+          page.context().waitForEvent('request', req=>req.url()===source.url),
+          item.locator('[data-example-source]').first().click()
+        ]);
+        assert.equal(request.method(),'GET');
+        const response = await page.request.get(request.url(),{timeout:45000});
+        assert(response.ok(),source.url);
+        const bytes = await response.body();
+        if (raw.member || source.url.includes('DownloadHistory')) {
+          assert.equal(bytes.readUInt32LE(0),0x04034b50);
+        } else {
+          assert.equal(createHash('sha256').update(bytes).digest('hex'), raw.sha256);
+          assert(bytes.toString('utf8').includes(ex.first.serial));
+        }
+        await response.dispose();
+        for (const tab of page.context().pages()) if (tab!==page) await tab.close();
+      }
+    }
+    await item.locator('[data-example-open-door]').click();
+    const door = page.locator('.door-dialog[open]');
+    const booking = door.locator('[data-buyer-booking]');
+    await booking.waitFor();
+    const ctx = JSON.parse(new URLSearchParams(new URL(await booking.getAttribute('href')).hash.slice(1)).get('map'));
+    assert.equal(ctx.doorId,ex.doorId);
+    if (tier === 'insufficient') assert.equal(ctx.kind,'door');
+    else {
+      assert.deepEqual([ctx.a.id,ctx.b.id],[ex.first.serial,ex.second.serial]);
+      const records = door.locator('.buyer-evidence');
+      await records.locator('summary').click();
+      const contents = await records.innerText();
+      assert(contents.includes(ex.first.serial) && contents.includes(ex.second.serial));
+      assert.equal(await records.locator('.buyer-record a').first().getAttribute('href'), ex.first.source.url);
+      await fits(door);
+    }
+    await page.goBack({waitUntil:'domcontentloaded'});
+    await dialog.waitFor(); assert.equal(await picker.inputValue(),'安平區');
+  }
+  await dialog.getByRole('button',{name:'關閉各區樓層成交實例'}).click();
+  await visit(page, new URL('?view=examples&district=龍崎區',base).href);
+  await picker.waitFor(); assert.equal(await picker.inputValue(),'龍崎區');
+  const longqi = guide.districts.find(d=>d.district==='龍崎區');
+  assert.equal(await dialog.locator('[data-example-tier="strong"] [data-example-source]').count(),longqi.strong ? 2 : 0);
+  await fits(dialog);
+  await visit(page, new URL('?view=legend&topic=pairs',base).href);
+  await legend.waitFor(); assert.equal(await chooser.inputValue(),'pairs');
+  await legend.locator('[data-legend-close]').click();
+  const manifest = require('../tainan-map/data-manifest.json');
+  const catalog = require('../tainan-map/'+manifest.summary.json);
+  const corrections = [
+    ['community-3195','103S3.csv:231','二親等'],
+    ['community-1554','107S3.csv:4597','二親等'],
+    ['community-registry-1314','RPUNMLMJJILGFHD38DA','120萬元']
+  ];
+  for (const [id,source,note] of corrections) {
+    const community = catalog.communities.find(c=>c.id===id);
+    await visit(page,new URL('?community='+id,base).href);
+    await page.locator('#detail .metric [data-buyer-legend]').click();
+    const scope = await legend.locator('[data-legend-sample-context]').innerText();
+    assert(scope.includes(community.name));
+    assert(scope.includes(community.stats.eligibleCount+' 筆可計入均價'), scope);
+    await legend.locator('[data-legend-transactions]').click();
+    const record = page.locator('#infoDialog[open] tbody tr').filter({hasText:source});
+    await record.waitFor();
+    assert((await record.innerText()).includes('未納入'));
+    assert((await record.innerText()).includes(note));
+    const originalLink = record.locator('a[href^="https://plvr.land.moi.gov.tw/Download"]');
+    assert(await originalLink.count() > 0, source);
+  }
+  assert.deepEqual(errors,[]);
+  return {profile, districts:37, tiersChecked:111, topics, doorPaths:3, excludedOriginals:corrections.length, errors};
+}
+
+(async () => {
+  if (evidence) fs.mkdirSync(evidence,{recursive:true});
+  for (const [engine,width,device] of [[webkit,320,devices['iPhone SE']],[chromium,390,devices['Pixel 5']],[chromium,1280,{}]]) {
+    const profile = engine.name()+'-'+width;
+    if (process.env.PROFILE && process.env.PROFILE !== profile) continue;
+    const browser = await engine.launch(engine === chromium ? {executablePath:process.env.CHROME_PATH} : {});
+    try {
+      const page = await browser.newPage({...device,viewport:{width,height:width===320?568:860}});
+      page.setDefaultTimeout(15000);
+      const summary = await run(page,profile);
+      console.log(JSON.stringify(summary));
+      if (evidence) fs.writeFileSync(path.join(evidence,profile+'.json'),JSON.stringify({...summary,url:base,at:new Date().toISOString()}));
+    } finally { await browser.close(); }
+  }
+})().catch(error=>{console.error(error); process.exitCode=1;});

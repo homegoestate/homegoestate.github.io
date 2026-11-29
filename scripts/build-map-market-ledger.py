@@ -14,13 +14,13 @@ import re
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
+from map_transaction_notes import note_reason, relationship_phrase
 
 
 SOURCE_HOME = 'https://plvr.land.moi.gov.tw/DownloadOpenData'
 TARGETS = {'建物', '房地(土地+建物)', '房地(土地+建物)+車位'}
 OTHER_TARGETS = {'土地', '車位'}
 NOTE_KEYWORDS = (
-    ('特殊關係', r'親友|員工|共有人|特殊關係'),
     ('預售或分件登記', r'預售|分件登記|分次登記'),
     ('增建或未登記', r'增建|加蓋|外推|夾層|未登記建物'),
     ('持分或部分移轉', r'持分|部分移轉|部分面積'),
@@ -59,6 +59,8 @@ def building_evidence(row, contract_date, latest):
         reason = '車位價或面積未能拆分'
     elif int(count[1]) == 0 and (row['車位類別'].strip() not in ('', '無', '無車位') or parking_price or parking_area):
         reason = '車位欄位不一致'
+    elif row['交易標的'] == '建物' or row['交易筆棟數'].startswith('土地0建物'):
+        reason = '僅建物或土地筆數為零，無法比較一般房地單價'
     else:
         reason = '採計住宅單價'
     return levels, completed, reason
@@ -127,10 +129,16 @@ def number(raw):
     return float(raw) if '.' in raw else int(raw)
 
 
-def note_flag(note):
+def note_flag(note, zero_car=False):
     if not note.strip():
         return '原檔無備註'
     tags = [name for name, rule in NOTE_RULES if rule.search(note)]
+    if relationship_phrase(note):
+        tags.insert(0, '特殊關係')
+    elif zero_car:
+        reason = note_reason(note, '無車位')
+        if '車位欄為零' in reason or '結構化無車位' in reason:
+            tags.append('備註載車位、申報零車位，扣車單價待核')
     return '備註關鍵詞：' + '、'.join(tags) if tags else '有其他備註，請見原檔'
 
 
@@ -149,6 +157,13 @@ def build(args):
     mapped, community_version = community_refs(public)
     seen, sources, grouped, totals = {}, [], defaultdict(list), Counter()
     labels = {'types': {}, 'flags': {}, 'floorPrice': {}}
+    # Flag IDs are stored in every immutable district shard. Preserve their
+    # established positions when refining a keyword rule or adding a new tag.
+    previous = public / 'market-ledger' / 'manifest.json'
+    if previous.exists():
+        previous_labels = json.loads(previous.read_bytes())['labels']
+        for key in ('flags','floorPrice'):
+            labels[key] = {value:index for index,value in enumerate(previous_labels[key])}
     special_cache = {}
     last = date.fromisoformat(args.batch_date)
     unknown = '行政區未載'
@@ -179,9 +194,10 @@ def build(args):
                 use = row['建物型態'] or '型態未載'
                 use_idx = labels['types'].setdefault(use, len(labels['types']))
                 note = row['備註']
-                if note not in special_cache:
-                    special_cache[note] = note_flag(note)
-                flag = special_cache[note]
+                key=(note, row['交易筆棟數'].endswith('車位0'))
+                if key not in special_cache:
+                    special_cache[key] = note_flag(*key)
+                flag = special_cache[key]
                 flag_idx = labels['flags'].setdefault(flag, len(labels['flags']))
                 mapped_serial = mapped.get((name, line))
                 if mapped_serial and mapped_serial != serial:

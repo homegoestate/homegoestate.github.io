@@ -102,6 +102,7 @@
       el('.geo-drawing').innerHTML=makeMap(c,layer,kind,scope,esc);
       const key=fault?'公告活動斷層敏感區':kind==='station'?'固定測站':kind==='cumulative'?'累積下陷量（公分）':'速率（公分／年）';
       el('.geo-key').innerHTML='<span><i class="'+(fault?'':kind==='station'?'geo-station':'geo-subs-line')+'"></i>'+key+'</span>'+(point?'<span><i class="geo-symbol"></i>'+esc(c.name)+(approx(c)?'（推估）':'')+'</span>':'<span>社區位置待補</span>')+'<output class="geo-point-info" aria-live="polite"></output>';
+      if(window.BuyerLegend) el('.geo-key').append(window.BuyerLegend.trigger('ground','地質圖例怎麼看？'));
       for(const target of root.querySelectorAll('[data-geo-feature]')){
         const pick=()=>{el('.geo-point-info').textContent=target.getAttribute('aria-label');};
         target.onclick=pick;target.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}};

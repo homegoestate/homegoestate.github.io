@@ -32,24 +32,31 @@
     source.href=original.url;source.target='_blank';source.rel='noopener';
     add(main,'成交總價',amount(row[4]));
     add(main,'交易標的',[row[15],parts].filter(Boolean).join(' · ') || '未載');
+    const priceConflict=ledger.labels.flags[row[7]].includes('備註載車位、申報零車位');
     const priceKnown=mode==='separate' || mode==='priceOnly', areaKnown=mode==='separate' || mode==='areaOnly';
     let parking='未完整分列，無法拆算';
-    if (mode==='none') parking='無車位';
+    if (priceConflict) parking='車位欄為零，備註另載車位，扣車面積與房地單價待核。';
+    else if (mode==='none') parking='無車位';
     else if (priceKnown) parking=amount(row[13])+(areaKnown?' · '+measure(row[14]):' · 面積未分列');
     else if (areaKnown) parking='價款未分列 · '+measure(row[14]);
     add(main,'車位',parking);
-    const net=mode==='none' ? row[4] : priceKnown ? row[4]-row[13] : null;
+    const net=priceConflict ? null : mode==='none' ? row[4] : priceKnown ? row[4]-row[13] : null;
     add(main,'扣車總價',net>0 ? amount(net) : '無法拆算');
     block.append(main,source);
+    if (new URL(original.url).pathname==='/Download') {
+      const historic=el('a','按公告日查內政部歷史資料 ↗');
+      historic.href='https://plvr.land.moi.gov.tw/DownloadOpenData';historic.target='_blank';historic.rel='noopener';
+      block.append(el('p','當期檔會更新。請核對 '+original.label+' 與交易編號 '+serial+'。'),historic);
+    }
     const details=el('details',undefined,'buyer-history-proof'), facts=el('dl');
     details.append(el('summary','看這筆的面積、備註與篩選結果'),facts);
     add(facts,'建物型態',ledger.labels.types[row[2]] || '未載');
     add(facts,'移轉面積',measure(row[6]));
     if (mode!=='none') add(facts,'車位登載',[Number.isInteger(parkingCount)?parkingCount+' 個':'數量未載',parkingType || '類別未載'].join(' · '));
-    const netArea=mode==='none' ? row[6] : areaKnown ? row[6]-row[14] : null;
+    const netArea=priceConflict ? null : mode==='none' ? row[6] : areaKnown ? row[6]-row[14] : null;
     add(facts,'扣車面積',netArea>0 ? measure(netArea) : '無法拆算');
     const unitVerified=net>0 && netArea>0 && row[5]>0 && Math.abs(net/netArea-row[5])<=.50001;
-    add(facts,'扣車單價',unitVerified ? (row[5]/.3025/10000).toFixed(2)+' 萬／坪' : '無法核對');
+    add(facts,row[15]==='建物' ? '僅建物扣車單價' : '扣車單價',unitVerified ? (row[5]/.3025/10000).toFixed(2)+' 萬／坪' : '無法核對');
     add(facts,'原始備註',note || '原檔空白');
     add(facts,'交易編號',serial || '未載');
     add(facts,'能否配對',reason===0 ? '通過單筆條件，仍需另一筆符合配對規則。' : manifest.auditReasons[reason]);

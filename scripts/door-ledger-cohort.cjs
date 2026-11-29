@@ -24,18 +24,20 @@ function rows(part) {
   return result;
 }
 for (const [district, districtData] of Object.entries(manifest.districts)) {
-  const owned = new Set();
+  const current = new Map();
   for (const part of active.districts[district].parts) {
-    for (const row of rows(part)) if (row[12]) owned.add(row[8]+':'+row[9]);
+    for (const row of rows(part)) current.set(row[8]+':'+row[9],row);
   }
   for (const part of districtData.parts) {
     for (const row of rows(part)) {
       if (row[12]) continue;
       const building = AddressFloors.identify(row, district);
       if (!building) continue;
-      const claimed = owned.has(row[8]+':'+row[9]);
+      const latest = current.get(row[8]+':'+row[9]);
+      if (!latest?.[16] || latest[5]!==row[5]) throw new Error('Cohort evidence differs from current source');
+      const claimed = Boolean(latest[12]);
       const use = manifest.labels.types[row[2]];
-      const priceRule = manifest.labels.floorPrice[row[16][2]];
+      const priceRule = active.labels.floorPrice[latest[16][2]];
       const item = [district, row[8], row[9], row[1], row[3], row[0], row[16][0],
         building.level, building.height, building.completed, use, claimed, priceRule, row[5], building.door];
       process.stdout.write(JSON.stringify(item)+'\n');

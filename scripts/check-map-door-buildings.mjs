@@ -33,7 +33,12 @@ export function checkDoorBuildings(root) {
     assert.equal(markers.length, entry.count);
     const sourceRows = new Map();
     for (const part of market.districts[district].parts) {
-      for (const row of json('market-ledger/'+part.file)) sourceRows.set(row[8]+':'+row[9],row);
+      for (const row of json('market-ledger/'+part.file)) {
+        if(row[16] && market.labels.floorPrice[row[16][2]]==='採計住宅單價') {
+          assert(['房地(土地+建物)','房地(土地+建物)+車位'].includes(row[15]), district+' 非房地標的不應採計樓層價格');
+        }
+        sourceRows.set(row[8]+':'+row[9],row);
+      }
     }
     let districtRows = 0;
     for (const item of markers) {

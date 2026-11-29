@@ -88,7 +88,7 @@
     function clearEntryURL() {
       const url = new URL(location.href);
       if (url.searchParams.get('view') !== 'doors') return;
-      for (const key of ['view','district','door']) url.searchParams.delete(key);
+      for (const key of ['view','district','door','a','b']) url.searchParams.delete(key);
       history.replaceState(history.state,'',url);
     }
     function leave(repaint=true) {
@@ -307,28 +307,47 @@
       url.searchParams.set('view','doors');url.searchParams.set('district',item.district);url.searchParams.set('door',item.id);
       return url.href;
     }
-    function shareActions(item) {
+    function shareActions(item, comparison) {
       const share = el('a','此門牌固定連結');share.href=shareLink(item);
       const actions = el('div',undefined,'door-actions');
       const copy = button('複製連結',async()=>{
         try {await navigator.clipboard.writeText(share.href);copy.textContent='已複製連結';}
         catch {share.focus();copy.textContent='可長按固定連結複製';}
       });
+      comparison.addEventListener('buyer-pair-selected',event=>{
+        const url=new URL(shareLink(item));
+        url.searchParams.set('a',event.detail.a);url.searchParams.set('b',event.detail.b);
+        share.href=url.href;share.textContent='此成交組固定連結';copy.textContent='複製連結';
+      });
       actions.append(share,copy);
+      const districtExamples=new URL(location.pathname,location.origin);
+      districtExamples.search=new URLSearchParams({view:'examples',district:item.district});
+      const back=el('a','看'+item.district+'的樓層成交實例');back.href=districtExamples.href;
+      const from=document.referrer ? new URL(document.referrer) : null;
+      if (from?.origin===location.origin && from.pathname===location.pathname &&
+          from.searchParams.get('view')==='examples' && from.searchParams.get('district')===item.district) {
+        back.onclick=event=>{
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length<2) return;
+          event.preventDefault();history.back();
+        };
+      }
+      actions.append(back);
       if (currentGroup) actions.append(button('回附近門牌',()=>showGroup(currentGroup.group,currentGroup.page)));
       return actions;
     }
     function mountComparison(item) {
       const slot=el('div',undefined,'buyer-comparison-slot');
       content.append(slot);buyers.mountBuilding(slot,item.district,item.id,item.door);
+      return slot;
     }
     function showLedgerBuilding(item) {
-      openPanel(item.door);mountComparison(item);
+      openPanel(item.door);
+      const comparison=mountComparison(item);
       const building=index.buildings[item.id];
       const positionNote=building.origin==='community' ? '可對照具名社區內的門牌，沒有這一棟的獨立圖釘。' : '成交地址可辨識，尚無可對照的門牌點位。';
       const identity=[building.buildingType,building.completed ? '完工 '+building.completed : '',building.height ? '地上 '+building.height+' 樓' : ''].filter(Boolean);
       content.append(el('p',[...identity,positionNote].join(' · '),'door-note'));
-      const actions=shareActions(item);
+      const actions=shareActions(item,comparison);
       const lookup=new URL(location.pathname,location.origin);
       lookup.searchParams.set('view','market');lookup.searchParams.set('district',item.district);
       lookup.searchParams.set('q',item.door.replace(item.district,''));
@@ -342,14 +361,14 @@
     async function showBuilding(item) {
       const epoch = openPanel(item.door);
       map.focusPoint(item.xy,highlightedDoor===item.id ? .8 : 2.2);
-      mountComparison(item);
+      const comparison=mountComparison(item);
       const info = el('p',item.type+' · 完工 '+item.completed+' · 地上 '+item.height+' 樓。下表依期間計算每層的中位單價，可展開核對各筆成交。');
       const source = el('a','臺南市 114 年門牌點位 · 原檔第 '+number(item.plateRow)+' 列 ↗');
       source.href = directory.plateSource.url;source.target='_blank';source.rel='noopener';
       const stats=el('details',undefined,'buyer-floor-stats');
       stats.append(el('summary','各樓層成交明細與中位單價'));
       const table = el('section','正在核對本門牌的成交明細…','address-floors door-table');
-      stats.append(info,table);content.append(stats,shareActions(item),source,el('p','門牌點位由戶政人工標註，供位置參考。不同門牌可能屬同一棟或同一社區。樓層成交依門牌、完工日、建物型態與總樓層核對。','door-note'));
+      stats.append(info,table);content.append(stats,shareActions(item,comparison),source,el('p','門牌點位由戶政人工標註，供位置參考。不同門牌可能屬同一棟或同一社區。樓層成交依門牌、完工日、建物型態與總樓層核對。','door-note'));
       try {
         const {manifest,items} = await window.MapMarketLedger.saleRowsForDistrict(item.district,directory.marketManifestSha256);
         if (selection !== epoch || !dialog.open) return;

@@ -78,7 +78,7 @@
       period.add(new Option('全部期間','all')); period.add(new Option('近 3 年','3y'));
       const table = element('div', undefined, 'address-floor-table');
       const info = element('p', undefined, 'address-floor-caption');
-      const note = element('p', '0 筆表示此期間收錄的成交中沒有該層紀錄。單價採用途明確、無備註且車位價格可區分的住宅。價差是本層中位數減相鄰樓層中位數；樓層成交的時點、面積及格局可能不同。');
+      const note = element('p', '0 筆表示此期間收錄的成交中沒有該層紀錄。單價採土地與單一住宅合併移轉、用途明確、無備註且車位價可區分的成交。各樓層時點、面積及格局可能不同，價差按本層中位數減相鄰樓層中位數計算。');
       panel.append(title, period, info, table, note);
       function render() {
         const start = new Date(manifest.latestBatch + 'T00:00:00Z');

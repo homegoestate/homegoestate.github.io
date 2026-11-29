@@ -142,7 +142,7 @@
     note('建物移轉依登記月計棟，涵蓋各類建物。全市值加總 37 區，資料發布於 ' + data.transferPublished + '。', '市府各區買賣統計 ↗', data.transferCatalog);
     note('住宅價格指數採市府公布的全市數值與變動率，本期發布於 ' + data.index.published + '。', '市府住宅價格公告 ↗', data.index.url);
     note('買賣 A 依契約月統計房地及僅建物案件。預售 B 按契約月及案件編號統計，排除含部分或全部解約註記的案件。同一住宅可能先後辦理預售簽約和買賣登記，兩欄分別計算。本批買賣登記日 ' + a1 + ' 至 ' + a2 + '，預售契約日 ' + b1 + ' 至 ' + b2 + '。', '內政部實價公告 ↗', data.moiUrl);
-    sources.append(text('p', '單價樣本取主要用途為住家用、無交易備註、面積及價格為正的房地交易。含車位須有獨立的車位價格與面積。以原檔每平方公尺單價換算每坪後取中位數，每個市場及類型至少 ' + data.minN + ' 筆才顯示價格。'));
+    sources.append(text('p', '單價樣本取主要用途為住家用、土地移轉至少一筆、無交易備註且面積及價格為正的房地交易。含車位須有獨立的車位價格與面積。依原檔每平方公尺單價換算每坪後取中位數，每個市場及類型至少 ' + data.minN + ' 筆才顯示價格。'));
     const archive = text('p', '核對日期 ' + data.checkedOn + '。歷史來源可查 ');
     archive.append(link('買賣 A 來源清單', 'market-ledger/manifest.json'), '、', link('預售 B 來源清單', 'presale-ledger/manifest.json'), '、', link('本期市府 37 區原表', 'market-pulse/transfers-' + data.transferPeriods[1] + '.json'), '、', link('內政部該旬公告摘錄', 'market-pulse/moi-release.txt'), '。');
     sources.append(archive);

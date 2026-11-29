@@ -171,6 +171,8 @@ def sample(row):
     target = row['交易標的']
     if not group or target not in HOUSE_TARGETS or row['主要用途'] != '住家用' or row['備註'].strip():
         return None
+    if not re.match(r'土地[1-9]\d*建物',row.get('交易筆棟數','')):
+        return None
     def number(key):
         return float(row[key] or 0)
     total, area = number('總價元'), number('建物移轉總面積平方公尺')

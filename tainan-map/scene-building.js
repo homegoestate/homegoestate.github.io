@@ -90,6 +90,7 @@
     $('.bscene-note').textContent = floors
       ? '以等樓高繪製量體，窗格僅供辨識樓層。實際外觀、棟向與周邊遮蔽須現場查證。'
       : (separated ? '總層數未確認，僅列已揭露樓層。樓板等距分開，間距、窗格和棟向均為示意。' : '總層數待取得，成交樓層依原始紀錄呈現。');
+    if(window.BuyerLegend) $('.bscene-note').prepend(window.BuyerLegend.trigger('building','樓層綠點怎麼看？'));
     select.add(new Option(levels.length ? '選擇樓層' : '沒有可選樓層', ''));
     for (const n of [...levels].reverse()) {
       const suffix = observations.has(n) ? (floors && (n > floors || n < 0) ? '・僅見紀錄' : '・有紀錄') : '';

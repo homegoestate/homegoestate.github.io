@@ -4,9 +4,11 @@ import { resolve, dirname, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
+import { execFileSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import { checkDoorBuildings } from "./check-map-door-buildings.mjs";
 import { checkBuyerComparisons } from "./check-buyer-comparisons.mjs";
+import { checkDistrictExamples } from "./check-district-buyer-examples.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const files = [
@@ -287,6 +289,8 @@ for (const [folder,market] of [['market-ledger','sale'],['presale-ledger','presa
 const marketPulse = JSON.parse(read('tainan-map/market-pulse/summary.json'));
 checkDoorBuildings(root);
 console.log('Verified buyer comparison inventory and transaction references:', checkBuyerComparisons(root));
+console.log('Verified district examples against the full inventory:', checkDistrictExamples(root));
+execFileSync(process.execPath, [resolve(root, 'scripts/check-map-community-samples.cjs')], {stdio:'inherit'});
 assert.equal(Object.keys(marketPulse.areas).length,38);
 const allCity = marketPulse.areas['全市'];
 for(const phase of ['sale','presale']){
