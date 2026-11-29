@@ -15,7 +15,7 @@ export function checkDoorBuildings(root) {
   const market = json('market-ledger/manifest.json');
   assert.equal(index.schema, 1);
   assert.equal(index.marketManifestSha256, sha(bytes('market-ledger/manifest.json')));
-  assert.equal(index.catalogManifestSha256, sha(bytes('data-manifest.json')));
+  assert.equal(index.catalogManifestSha256, sha(bytes('data-manifest.json').toString('utf8').replaceAll('\r\n','\n')));
   assert.equal(index.boundarySha256, sha(bytes('district-boundaries.js')));
   assert.equal(index.officialARows, market.count);
   assert.equal(index.asOf, market.latestBatch);

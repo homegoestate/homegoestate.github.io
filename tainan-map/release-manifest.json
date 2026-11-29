@@ -1,7 +1,7 @@
 {
   "version": "official-tainan-map-verified-doors-20261129",
-  "preparedAt": "2026-11-29T14:08:22.897926+00:00",
-  "baselineCommit": "09b0f58d0ca044ee45c22776f1aefb96366ef62d",
+  "preparedAt": "2026-11-29T14:11:08.530959+00:00",
+  "baselineCommit": "ca2c8066c50e058a7fcb0cd6af43fa0ef3e555e9",
   "publicVisitorCountEnabled": false,
   "dataSnapshot": "2026-11-22",
   "files": {
@@ -34,8 +34,8 @@
       "sha256": "86a39c36e8756dfa85054c2cd49768134a4c2c2a6a89d1671a6b2878c4647efb"
     },
     "scripts/build-map-door-buildings.py": {
-      "bytes": 28128,
-      "sha256": "b0685126d9abf1529ec79b4d8fbf042f51031e0a4ebe48753b8d5bb159bfe6df"
+      "bytes": 28152,
+      "sha256": "ed09c6eefdff72ee6050a33f6451c5715edb39ca6c016519c5d3be3e58fc6ef3"
     },
     "scripts/build-map-market-ledger.py": {
       "bytes": 14211,
@@ -62,8 +62,8 @@
       "sha256": "798a7d8267481fa65eb0bfc1d6c3c7c0acb0416add764adb6b9eff0fdf496171"
     },
     "scripts/check-map-door-buildings.mjs": {
-      "bytes": 5569,
-      "sha256": "cd044a68c7706652647c2d74bdf5e5bfed711e5749626b9daecf9c929fe12b10"
+      "bytes": 5610,
+      "sha256": "ee3e0a06ac675aa27a4fafc8c4b8b23827a9d1c31c2bd06bd7a9f9da5caf6b01"
     },
     "scripts/discover-map-permit-sites.py": {
       "bytes": 8134,
@@ -555,7 +555,7 @@
     },
     "tainan-map/door-buildings/manifest.json": {
       "bytes": 7770,
-      "sha256": "b67d383c4b9c808d2aca60f8e782e5d5f0491e280d6b5d8a574a36a522ac911b"
+      "sha256": "c15da160b10f4b3167fd3fedbeea277eb2886e1a3f3dbc10a661480e33faa92c"
     },
     "tainan-map/door-map.css": {
       "bytes": 3926,

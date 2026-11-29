@@ -541,7 +541,7 @@ def run(args):
                         cohortIdentities=len({(s.cohort_door, s.signature) for s in sales}),
                         officialARows=market['count'], cohortUnlinkedARows=market['unlinkedRows'],
                         cohortManifestSha256=cohort_digest, cohortManifestFile=snapshot,
-                        marketManifestSha256=sha(active_market_bytes), catalogManifestSha256=sha(catalog_bytes),
+                        marketManifestSha256=sha(active_market_bytes), catalogManifestSha256=sha(catalog_bytes.replace(b'\r\n', b'\n')),
                         boundarySha256=sha(bounds_file.read_bytes()), plateSource={**plate_source, 'dataset': DATASET,
                         'downloadUrl':plate_source['url'].replace('/Resource/', '/File/DirectDownload/')
                                       + '?fileName=' + quote('114年臺南市門牌坐標資料'),
