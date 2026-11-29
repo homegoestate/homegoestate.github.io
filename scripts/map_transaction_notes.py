@@ -24,19 +24,97 @@ RELATION = re.compile(
     r'|(?:母親|父親|兒子|女兒|兄長|妹妹|姊姊|弟弟|哥哥)'+ACTION+r'(?:予|給|於)?(?:母親|父親|兒子|女兒|兄長|妹妹|姊姊|弟弟|哥哥)'
     r'|(?:母女|母子|父子|父女)關係[’\'，,、 ]*有申報贈與稅'
     r'|(?:其他)?特殊關係(?:人|間)?(?:之)?交易')
-NEGATED = re.compile(r'(?:並非|並無|並不是|未涉及|不屬於?|不具|沒有|不是|非屬|非|無)(?:為|任何|買賣雙方之?|買賣雙方)?$')
+DEGREE = r'[一二兩三四五六七八九十\d]+(?:親等|等親)'
+# Include the short words used by the older catalog importer. The full
+# expression comes first so all members of the official checkbox stay together.
+RELATION_MENTION = re.compile(RELATION.pattern + '|' + FAMILY + r'|特殊關係|員工|共有人')
+QUALIFIERS = rf'(?:該|任何|為|有|屬於?|與|交易雙方|買賣雙方|{DEGREE}(?:以內|以外|內)?|的|之)*'
+UNCONFIRMED_BEFORE = re.compile(
+    r'(?:並非|非屬|非|並無|無|沒有|不是|不屬於?|不具有?|未具|不涉及|未涉及|不包含|'
+    r'不包括|誤勾選?|誤填為?|誤列為?|勾選錯誤為?|尚未確認|無法確認|未能確認|假設|倘若?|若為?|如果|是否|疑似)'
+    + QUALIFIERS + r'[\s「『"]*$')
+UNCONFIRMED_AFTER = re.compile(
+    r'^[\s」』"]*(?:的?選項|一欄|欄位)?(?:[係為屬]|乃|係屬)?'
+    r'(?:誤勾|勾錯|誤填|誤植|誤選|登載錯誤|有誤|待核[實對]?|尚待確認|待查證|待確認|尚未確認)')
+RETRACTED_CHECKBOX = re.compile(
+    r'(?:(?:前述|前項|上項|該項|該欄位?|原申報項目|原(?:先)?|實際|經查|係屬|為|係)*(?:誤勾選?|勾錯|誤填|誤選)'
+    r'(?:本欄|此項|該項|該欄位?)?|(?:實際上?|查明|經查|後確認|更正|應為)'
+    r'(?:雙方|本案|為|係|屬|是)*(?:一般|普通)(?:買賣|交易))')
+FAMILY_DENIAL = re.compile(
+    r'^(?:(?:經查|查明|實際上?|後確認|更正為?|雙方|買賣雙方|交易雙方|彼此|間)+)?'
+    r'(?:並無|並非|非屬|並不具|無|沒有|不具|非|不涉及|未涉及)(?:任何|有|為|屬)?'
+    r'(親屬|血親|親友|特殊關係|關係人|員工|共有人)')
 
 
 def text(note):
     return unicodedata.normalize('NFKC',note or '').strip()
 
 
+def denied_by_correction(mention, following):
+    """A correction applies to its own assertion, not a different relationship."""
+    if RETRACTED_CHECKBOX.fullmatch(following):
+        return True
+    denial = FAMILY_DENIAL.search(following)
+    if not denial:
+        return False
+    kind = denial[1]
+    if kind in ('特殊關係', '關係人'):
+        return True
+    if kind in ('共有人', '員工'):
+        return kind in mention
+    return not re.search(r'共有人|員工|關係企業|關係戶|關聯方', mention)
+
+
+def relationship_context(note):
+    """Mask disclaimed mentions only; preserve affirmative clauses and other conditions."""
+    value = text(note)
+    if not re.search(r'非|不|未|無|沒|誤|錯|否|以外|更正|若|倘|假設|疑似|待|一般|普通', value):
+        return value
+    clauses = list(re.finditer(r'[^,，。;；!！?？\r\n]+', value))
+    result = list(value)
+    for i, clause in enumerate(clauses):
+        part = clause[0]
+        following = clauses[i + 1][0].strip() if i + 1 < len(clauses) else ''
+        previous_end = None
+        for m in RELATION_MENTION.finditer(part):
+            before, after = part[:m.start()].rstrip(), part[m.end():].lstrip()
+            # A degree limit alone proves nothing. A separately stated 親友交易
+            # can still be affirmative (108S3 record 86).
+            outside = '以外' in m[0] or (re.search(DEGREE + r'$', m[0]) and after.startswith('以外'))
+            continued = previous_end is not None and re.fullmatch(r'\s*(?:、|或|及|與|以及)\s*', part[previous_end:m.start()])
+            if (outside or continued or UNCONFIRMED_BEFORE.search(before) or UNCONFIRMED_AFTER.search(after)
+                    or denied_by_correction(m[0], following)):
+                start, end = clause.start()+m.start(), clause.start()+m.end()
+                result[start:end] = ' ' * (end-start)
+                previous_end = m.end()
+            else:
+                previous_end = None
+    return ''.join(result)
+
+
 def relationship_phrase(note):
-    normalized = text(note)
-    for match in RELATION.finditer(normalized):
-        if not NEGATED.search(normalized[max(0,match.start()-15):match.start()]):
-            return match[0]
-    return ''
+    match = RELATION.search(relationship_context(note))
+    return match[0] if match else ''
+
+
+def catalog_special_match(pattern, note):
+    """Use the catalog's existing keyword order while skipping disclaimed relation words."""
+    match = pattern.search(note)
+    if match and match[0] in ('親友','員工','共有人','特殊關係'):
+        return pattern.search(relationship_context(note))
+    return match
+
+
+def check_stored_relationship(transaction):
+    """A removed exclusion cannot restore a price without replaying the original row."""
+    reasons = transaction['exclusionReason'].split('；')
+    for reason in reasons:
+        label, _, hit = reason.partition('：')
+        if label == '原備註明載特殊關係交易' or (
+                label == '特殊交易註記' and hit in ('親友','員工','共有人','特殊關係')):
+            if hit and hit not in relationship_context(transaction['notes']):
+                raise ValueError('Superseded relationship exclusion for '+transaction['transactionId']+
+                                 '. Rebuild the community catalog from the original transaction rows.')
 
 
 def car_statements(value):

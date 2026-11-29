@@ -217,3 +217,5 @@ node scripts/site-smoke.mjs
 從專案根目錄開靜態測試站後，在 MAP_URL 指定本機地圖網址，執行 `node scripts/check-map-buyer-guide.cjs`。正式頁執行 `node scripts/check-map-buyer-guide.cjs --public`。需安裝 Playwright 的 WebKit 與 Chromium，或用 CHROME_PATH 指定 Chrome。測試涵蓋 37 區、逐筆日期、核對原列、選組傳遞與返回。
 
 下一期照常從原始季檔與旬檔重建。社區均價由 build-map-counts.py 套用 map_transaction_notes.py，另用 check-map-community-sample-sources.py 加上相同的 --raw 原檔路徑，逐列核對金額、移轉標的及排除理由。市況中位數、門牌樓層摘要及行政區兩筆實例有各自的母體；重建後一併執行全站查核。
+
+每次更新前執行 `python -B scripts/test-map-transaction-notes.py`，正式的網站檢查流程也會執行。社區均價與市場備註標籤都按原句判讀。明載「不涉及親屬間買賣」、勾選後更正為無親屬關係，或只說「二親等以外買賣」時，保留原文；另有獨立肯定的親友交易、增建或其他特殊條件時，保留該項依據。批次社區建置會在價款排除前先處理這些語意。若沿用的舊快取含已撤回的關係判定，請從該筆的原始批次重建。

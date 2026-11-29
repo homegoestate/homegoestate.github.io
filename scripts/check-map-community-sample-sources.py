@@ -71,6 +71,7 @@ negative_meanings = {
     ('110S3',1901): ('附贈家電',r'親屬|特殊關係|申報贈與'),
     ('110S4',3388): ('承租停車位',r'基地租用|基地權利不同'),
     ('113S4',3256): ('使用權車位',r'基地租用|基地權利不同'),
+    ('114S4',6290): ('變更第三人直系親屬',r'特殊關係|特殊交易註記：親友'),
 }
 negative_meanings={(f'moi-season-{q}.csv',n):v for (q,n),v in negative_meanings.items()}
 
@@ -86,10 +87,88 @@ def notes_assert_car_price(note):
     return False
 
 
+# Independently reviewed affirmative clauses from the source CSVs, including
+# the stock disclosure and the observed typo 交昜. An unrecognized sentence
+# does not establish an eligibility expectation in this audit.
+CHECKBOX = re.compile(r'親友、員工(?:、共有人)?或其他特殊關係間之交易')
+REVIEWED_RELATION = re.compile(
+    r'(?:' + CHECKBOX.pattern + r'|親友、?特殊關係間之交易|'
+    r'[123一二三](?:親等|等親)(?:間關係之|間親屬之|間實際|間特殊|間的|間之|間)?(?:交易|移轉|買賣|交昜)|'
+    r'(?:直系)?親屬間?(?:買賣(?:移轉)?|轉讓)|親友(?:關係)?(?:間之|間)?(?:買賣|交易)|'
+    r'(?:兄弟|姊妹|姊弟)(?:間關係之|間)(?:買賣|交易)|姑[侄姪]關係買賣|'
+    r'兒子移轉母親|母女關係[’\']有申報贈與稅|'
+    r'(?:共有人|員工|關係人)間(?:之)?(?:買賣|交易))'
+)
+ASSERTION_PREFIX = re.compile(r'^(?:但|惟|另有|另|經查|實際|確定|確實|本案|本件|本買賣案件|原因:|係屬|屬|係|為)+')
+RETRACTION = re.compile(r'誤勾|錯勾|勾選錯誤|誤植|'
+                        r'(?:不涉及|未涉及|非屬|不具|無|非)(?:任何)?'
+                        r'(?:親屬|親友|特殊關係|關係人|共有人|員工|[一二三四\d]+(?:親等|等親))|'
+                        r'(?:親等|等親)以外|(?:是否|尚待|無法)確認')
+
+# Some MOI notes concatenate the affirmative checkbox after the price, parking
+# description or other free text without punctuation. These endings were read
+# in the original rows. Do not split arbitrary prose or hypothetical checkboxes.
+CHECKBOX_PREFIX_END = re.compile(
+    r'(?:^1\.|\d+(?:萬?元(?:整|正|!)?|萬|%|號|日|人)|車位編號:\d+|'
+    r'買賣|間之交易|視同贈與|已申報贈與稅|共有人取得|各項費用|與賣方無關|權狀|'
+    r'無法拆分|買方負擔|買方繳納|賣清|增值稅|土地價款|萬元價金|車位未計價|'
+    r'一車使用|之家(?:所有|土地)?|租賃使用|土地承租權|市場攤位|公共設施|'
+    r'有地下室|有電梯|(?:朋友|姊妹|姊弟|母女|母子)關係|表外甥|固定車位|'
+    r'定期抽籤|承受所有貸款|分管同意書約定|總價合併|協力廠商|為租客|協議未果)$'
+)
+CHECKBOX_CAVEAT = re.compile(r'誤|錯|更正|否認|假設|如果|倘|若|是否|待查|待核|疑似|範例|選項|'
+                             r'不涉及|未涉及|不(?:是|屬|具)|無親屬|非親屬')
+REVIEWED_COMPOSITE_CLAUSES = {
+    '本案於113年2月6日親屬間轉讓', '親友間買賣陽台外推', '親友間買賣二等親',
+    '親友間買賣:與大姑關係', '二等親買賣案件', '二親等間買賣其中柒拾萬元正國稅局申報無償免除債務',
+    '此買賣為二親等買賣當中買賣價金105萬為未支付價金向國稅區申報贈與',
+}
+
+
+def reviewed_assertion(clause):
+    if clause in REVIEWED_COMPOSITE_CLAUSES:
+        return clause
+    affirmative = ASSERTION_PREFIX.sub('', clause)
+    if REVIEWED_RELATION.fullmatch(affirmative):
+        return affirmative
+    checkbox = CHECKBOX.search(clause)
+    if checkbox:
+        prefix, suffix = clause[:checkbox.start()], clause[checkbox.end():]
+        if ((not prefix or CHECKBOX_PREFIX_END.search(prefix)) and not CHECKBOX_CAVEAT.search(prefix)
+                and (not suffix or REVIEWED_RELATION.fullmatch(suffix))):
+            return checkbox[0]
+    return ''
+
+
+def reviewed_party(clause):
+    if '親友、員工' in clause:
+        return '原檔關係類勾選'
+    for party in ('共有人', '員工', '關係人'):
+        if party in clause:
+            return party
+    return '親屬' if re.search(r'親|兄弟|姊[妹弟]|姑[侄姪]|母[女親]', clause) else ''
+
+
+def has_reviewed_relationship(note):
+    # Only a complete affirmative clause counts. A correction can follow the
+    # checkbox text; after a retraction require a separate affirmative clause.
+    confirmed = set()
+    last_party = ''
+    for clause in re.split(r'[。;,\n]', note):
+        if RETRACTION.search(clause):
+            confirmed.discard(reviewed_party(clause) or last_party)
+            confirmed.discard('原檔關係類勾選')
+        affirmative = reviewed_assertion(clause)
+        if affirmative:
+            last_party = reviewed_party(affirmative)
+            confirmed.add(last_party)
+    return bool(confirmed)
+
+
 def independent_exclusions(note):
     normalized = re.sub(r'\s+', '', unicodedata.normalize('NFKC', note))
     categories = []
-    if re.search(r'(?:親屬|親等|等親|親友|兄弟間|姊弟間|姊妹間|母女關係|姑[侄姪]關係|兒子移轉母親)', normalized) and not re.search(r'(?:並非|非屬|並無|無|非)(?:為)?(?:親屬|親友|特殊關係|[一二三四\d]親等)',normalized):
+    if has_reviewed_relationship(normalized):
         categories.append('親屬或關係交易')
     if re.search(r'急售|急於變現', normalized):
         categories.append('急售或變現')
@@ -104,6 +183,28 @@ def independent_exclusions(note):
     if '眷村改建配售' in normalized or '受民情風俗因素影響' in normalized:
         categories.append('配售或明載特殊交易條件')
     return categories
+
+
+def check_relationship_controls():
+    label = '親屬或關係交易'
+    for note in (
+        '本案不涉及親屬間買賣。', '原申報項目誤勾親屬間買賣，實際無親屬關係。',
+        '非二親等以內關係人間交易。', '二親等以外買賣', '若為親屬間買賣，應據實登錄。',
+        '親屬間買賣；該項誤勾，實際無親屬關係。', '是否親屬間買賣仍待確認。',
+        '親屬間買賣。更正：經查本案不涉及親屬間買賣。',
+        '原權利人114.5.9變更第三人直系親屬預售屋、或土地及建物分件登記案件；',
+        '範例：建物價格270萬元親友、員工、共有人或其他特殊關係間之交易；',
+    ):
+        assert label not in independent_exclusions(note), note
+    for note in (
+        '二等親間實際買賣，有支付價款', '本買賣案件係屬三親等間特殊交易，其交易價格可能異於市場正常交易價格。',
+        '親友、員工、共有人或其他特殊關係間之交易；', '親屬間買賣誤勾，實際為共有人間交易。',
+        '非關係人間交易；另有二親等間買賣。', '共有人間交易，非親屬間買賣。',
+        '共有人間交易；原申報誤勾親屬間買賣，實際無親屬關係。',
+        '有電梯親友、員工或其他特殊關係間之交易。', '二等親買賣案件',
+    ):
+        assert label in independent_exclusions(note), note
+    assert independent_exclusions('本案不涉及親屬間買賣，賣方急於變現。') == ['急售或變現']
 
 
 def check(root, raw_dirs):
@@ -189,6 +290,7 @@ if __name__ == '__main__':
     parser.add_argument('--raw', action='append', type=Path, required=True)
     parser.add_argument('--report',type=Path)
     args = parser.parse_args()
+    check_relationship_controls()
     for note in ('車位價格：0萬','若另購車位價格：120萬','沒有購買車位，車位價格：120萬','不含車位價格：120萬'):
         assert not notes_assert_car_price(note), note
     assert notes_assert_car_price('總價含1個法定空地停車位，車位價格:120萬元。')

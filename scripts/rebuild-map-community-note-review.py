@@ -14,7 +14,7 @@ import statistics
 from collections import Counter,defaultdict
 from pathlib import Path
 
-from map_transaction_notes import apply_note, PRICE_NOTE, VERSION
+from map_transaction_notes import apply_note, check_stored_relationship, PRICE_NOTE, VERSION
 
 
 def read(path):
@@ -102,6 +102,7 @@ def check_sources(groups,sources,paths):
                     car_price=float(row['車位總價元'] or 0)
                     check(math.isclose(unit,(gross-car_price)/(area-parking)*3.305785/10000,rel_tol=1e-12),
                           'Stored unit price differs from original '+name+':'+str(line))
+                check_stored_relationship(t)
                 reasons=apply_note(t)
                 counts['sourceRows']+=1
                 if reasons:

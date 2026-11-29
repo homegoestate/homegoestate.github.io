@@ -263,6 +263,7 @@ def install_builder(batch, scratch, land_sources, additional, reviewed_doors=Non
     old_id = "            if not master_id and not is_supported_property(row):"
     old_tx = "            transactions_by_fingerprint[fingerprint] = tx"
     replacements = {
+        'special = SPECIAL.search(notes)': 'special = catalog_special_match(SPECIAL, notes)',
         old_key: "            key = sale_door(row, district)",
         old_id: """            parcel_id, parcel_ref = parcel_match(path.name, row, key, master_id)
             master_id = master_id or parcel_id
@@ -277,7 +278,8 @@ def install_builder(batch, scratch, land_sources, additional, reviewed_doors=Non
         if source.count(before) != 1:
             raise ValueError('Reviewed builder has changed at ' + before)
         source = source.replace(before, after)
-    ctx = {'__file__': str(scratch / 'build_catalog.py'), '__name__': 'map_counts_builder'}
+    ctx = {'__file__': str(scratch / 'build_catalog.py'), '__name__': 'map_counts_builder',
+           'catalog_special_match': map_transaction_notes.catalog_special_match}
     exec(compile(source, str(batch / 'build_catalog.py'), 'exec'), ctx)
     original_unit = ctx['unit_identity']
     raw_transaction = ctx['transaction']
@@ -421,6 +423,7 @@ def validate_price_input(catalog):
         for t in rows:
             if not {'saleTarget','saleParts'} <= t.keys():
                 raise ValueError('Stored transactions lack the original target or transfer counts. '+instructions)
+            map_transaction_notes.check_stored_relationship(t)
             reviewed = dict(t)
             map_transaction_notes.apply_note(reviewed)
             if (t['eligible'],t['unitWan']) != (reviewed['eligible'],reviewed['unitWan']):
