@@ -1,7 +1,7 @@
 {
-  "version": "official-tainan-map-consult-booking-20261129",
-  "preparedAt": "2026-11-29T15:35:40.221716+00:00",
-  "baselineCommit": "210443360ad50424fcf705e19b4946555988fed4",
+  "version": "official-tainan-map-consult-booking-20261129-search",
+  "preparedAt": "2026-11-29T15:43:55.177333+00:00",
+  "baselineCommit": "8e26744b7737007e4a1ca63a2a18188d5c343ce6",
   "publicVisitorCountEnabled": false,
   "dataSnapshot": "2026-11-22",
   "files": {
@@ -74,8 +74,8 @@
       "sha256": "87c1ed6f44c0c0e01a8856dd5cff7280cf01c9a2836f82f195afc58e5da0e978"
     },
     "scripts/check-map-booking-link.cjs": {
-      "bytes": 14386,
-      "sha256": "f74cb770d109a02ca93eb96e6b6b489ff12df6b0aba1b41518472129004245dc"
+      "bytes": 14998,
+      "sha256": "d1354a235144706fdb73988e8aae7f8ac97c6018a70b101cc6c3d589b1327b86"
     },
     "scripts/check-map-door-buildings.mjs": {
       "bytes": 5610,
@@ -1594,8 +1594,8 @@
       "sha256": "7700489413e2d3fb8f6d8317a6d77ae88446d0a4b36462c47bca409934cef847"
     },
     "tainan-map/door-map.js": {
-      "bytes": 22569,
-      "sha256": "1b8d311cc48c4506f1389d431e7a91d25945b10ec26e432fc48e367ca4443955"
+      "bytes": 22753,
+      "sha256": "02e738d96794ba0eaec5ce6c10349f2b7dc927eecdfc2c97a53cab2cd8d410b7"
     },
     "tainan-map/environment-fault.js": {
       "bytes": 62205,
@@ -1650,8 +1650,8 @@
       "sha256": "68b8dfc87f5fa0ad8c3ffc52a74dcc58152e9147d5cbab525ab4e00e7c01b6de"
     },
     "tainan-map/index.html": {
-      "bytes": 16368,
-      "sha256": "43b7b20a3af619cc3aa1e6d50d2904514ab1b51bcc0cc19feeb3d66a4e02dbd3"
+      "bytes": 16375,
+      "sha256": "df602a85b31f9adf9facfb3a3a46f5b1ed58009f83180c13b2eda4c873716241"
     },
     "tainan-map/life-data.js": {
       "bytes": 138647,

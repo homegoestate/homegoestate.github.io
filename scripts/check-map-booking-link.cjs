@@ -220,10 +220,24 @@ async function run(browser, base, layout) {
 
     phase = 'raw history';
     await page.goto(base, {waitUntil:'domcontentloaded'});
+    // Hold the first door index until the buyer has entered the address, as
+    // happens on a slower mobile connection. Release before reading results.
+    let releaseIndex;
+    const waitingForInput = new Promise(resolve => { releaseIndex = resolve; });
+    const doorIndex = '**/door-buildings/manifest.json*';
+    await page.route(doorIndex, async route => {
+      await waitingForInput;
+      await route.continue();
+    });
     await page.locator('#doorComparableBrowse').click();
-    await page.locator('#doorBuyerFilter').selectOption('historyOnly');
-    await page.locator('#doorQuery').fill(area.buildings[historyId].door.slice(district.length));
+    const typed = area.buildings[historyId].door.slice(district.length);
+    try {
+      await page.locator('#doorBuyerFilter').selectOption('historyOnly');
+      await page.locator('#doorQuery').fill(typed);
+    } finally { releaseIndex(); }
     await page.locator('#doorMatches [data-door-result="' + historyId + '"]').click();
+    assert.equal(await page.locator('#doorQuery').inputValue(), typed);
+    await page.unroute(doorIndex);
     const history = card.locator('.buyer-history');
     await history.locator('summary').first().click();
     await history.locator('.buyer-history-sale').first().waitFor();

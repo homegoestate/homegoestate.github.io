@@ -135,7 +135,11 @@
       if (!focus) clearEntryURL();
       records = [];listed=[];index=null;page=0;currentGroup = null;inventoryLoading=true;
       highlightedDoor=focus?.locate ? focus.id : null;
-      select.value = name;query.value = '';matches.replaceChildren();retry.hidden=true;
+      select.value = name;
+      // enter() already cleared the previous search before revealing the input.
+      // Keep anything the buyer typed while waiting for the door directory.
+      if (!focus) query.value = '';
+      matches.replaceChildren();retry.hidden=true;
       status.textContent = '正在載入'+name+'門牌…';
       try {
         const inventory=buyers.getDistrict(name).catch(()=>null);
