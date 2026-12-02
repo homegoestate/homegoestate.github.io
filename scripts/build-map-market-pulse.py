@@ -250,7 +250,12 @@ def build(args):
     # Last month for which the B announcement has reached the last calendar day.
     end = date.fromisoformat(notice['presale'][1])
     period = end.isoformat()[:7] if (end+timedelta(days=1)).day == 1 else prev_month(end.isoformat()[:7])
-    periods = sorted({period, prev_month(period), end.isoformat()[:7], notice['published'][:7]})
+    # The first release in a month can contain registrations through the
+    # previous month. Include each covered month, even across a year boundary.
+    latest = max(notice['sale'][1], notice['presale'][1])[:7]
+    periods = [latest]
+    while periods[0] > prev_month(period):
+        periods.insert(0, prev_month(periods[0]))
     districts = list(transfers[1])
     data = {district: {'transfers': [month[district] for month in transfers]} for district in districts}
     sha = {}

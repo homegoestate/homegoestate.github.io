@@ -168,7 +168,9 @@ GitHub Pages 來源為 `main` 的根目錄。保留原官網服務、文件、�
 
 每旬可用 `scripts/discover-map-permit-sites.py --help` 的參數，從當期 A 與同批土地附件尋找上述已驗證使照的新成交。歷史複查以 `--source` 指定季檔，`--land` 可指定多個土地附件目錄。候選清單包含來源列、地號與樓戶門牌，覆核通過才將交易編號加入 `scripts/permit-site-cases.json`，並重建具名統計。
 
-跨到新公告時，先準備該期已驗證的原始來源清單與同一期別的 V5 基線，保留前版取得的主表與土地附件。各旬現行檔按日期留存主表查驗檔 `official-current-YYYYMMDD-verify.csv`。轉入官方封存後以同日 ZIP 或上次發布的兩檔雜湊核對，按交易編號跟隨實際來源列，重新比對土地；遇官方修訂或撤回，先確認該筆處置。使用與當期相符的基線完成上述重驗。
+跨到新公告時，保留上一版正式地圖、主表及土地附件，以新一期核實的來源清單、統計期間及全新暫存目錄重建。建置會先算本期直接歸戶與地號歸戶，再以其餘含建物買賣重查門牌。因此，上期快照的日期與原始分母須照實保留。
+
+各旬現行檔按日期留存主表查驗檔 `official-current-YYYYMMDD-verify.csv`。同日封存中僅移轉編號改變時，逐筆核對交易編號、其餘全部主檔欄位、核准的兩版列指紋，以及申報宗數與兩份土地附件的每一宗。通過後才能沿用同一門牌或地號佐證，並保留兩版真實列號。標的、價款、面積等內容遭修訂或整筆退出時，按封存原列另行核對。
 
 ```text
 python scripts/build-map-door-buildings.py --map tainan-map --plates <市府臺南門牌坐標CSV> --raw <內政部季檔目錄> --raw <旬檔目錄> --output <候選門牌分片目錄> --audit <工作目錄/門牌逐筆核對.csv>
@@ -219,3 +221,5 @@ node scripts/site-smoke.mjs
 下一期照常從原始季檔與旬檔重建。社區均價由 build-map-counts.py 套用 map_transaction_notes.py，另用 check-map-community-sample-sources.py 加上相同的 --raw 原檔路徑，逐列核對金額、移轉標的及排除理由。市況中位數、門牌樓層摘要及行政區兩筆實例有各自的母體；重建後一併執行全站查核。
 
 每次更新前執行 `python -B scripts/test-map-transaction-notes.py`，正式的網站檢查流程也會執行。社區均價與市場備註標籤都按原句判讀。明載「不涉及親屬間買賣」、勾選後更正為無親屬關係，或只說「二親等以外買賣」時，保留原文；另有獨立肯定的親友交易、增建或其他特殊條件時，保留該項依據。批次社區建置會在價款排除前先處理這些語意。若沿用的舊快取含已撤回的關係判定，請從該筆的原始批次重建。
+
+更新社區快照時，以 `check-map-community-sample-sources.py --raw <原檔目錄> --report <原列核查.json>` 檢查逐筆資料，再執行 `node scripts/check-map-community-samples.cjs <統計核查.json> <原列核查.json>`。第二個步驟會驗明兩份報告對應同一快照，產生買方在小燈旁讀到的本期核對筆數。同步更新[逐區查核結果](TAINAN_MAP_BUYER_CHECK.md)，並以新版原始列測試手機成交明細。

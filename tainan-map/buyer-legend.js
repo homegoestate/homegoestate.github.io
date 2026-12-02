@@ -8,7 +8,7 @@
   };
   const fmt = n => Number(n).toLocaleString('zh-TW');
   const rawData = 'https://plvr.land.moi.gov.tw/DownloadOpenData';
-  const auditReport = 'https://github.com/homegoestate/homegoestate.github.io/blob/main/docs/TAINAN_MAP_BUYER_CHECK_20261130.md';
+  const auditReport = 'https://github.com/homegoestate/homegoestate.github.io/blob/main/docs/TAINAN_MAP_BUYER_CHECK.md';
   const node = (tag,text,cls) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent=text;
@@ -76,10 +76,11 @@
     paragraph('期間從資料快照往前算。歷史均價涵蓋不同市況。要查某一樓的成交，請看門牌明細內兩筆的日期、面積、車位與原始登錄。');
     heading('準確性可以驗到哪裡？');
     paragraph('可以重算成交筆數、每筆扣車單價和算術平均，再核對燈色。本站沒有用獨立樣本校準估價誤差或預測命中率。5 筆門檻只決定怎麼顯示，沒有對應的準確率。');
-    if (window.CATALOG_MANIFEST?.summary.sha256==='c74f879fcd3bd123c936efba7f97fd1c6f47343b4a8a9e3b9f060c62a93b8bc5') {
-      line('這一版已核對什麼？','2026-11-22 社區快照修正後，逐一對照 63 個內政部原檔、49,029 筆成交的交易編號、移轉標的及備註。13,198 筆可計價成交另用原檔價款和面積重算扣車單價。');
-      paragraph('將 3,807 個社區按 9 種成交類型、3 個期間重算，共 102,789 格，匹配筆數、可比筆數及顯示均價均相符。舊版列入均價的特殊條件與待核交易共移除 883 筆，明細可查。修正後有 57 個「社區 × 類型 × 期間」由青綠點變為灰綠點。');
-      links(source('讀 2026/11/30 這一期的查核結果',auditReport),source('原檔及正負對照核查程式','https://github.com/homegoestate/homegoestate.github.io/blob/main/scripts/check-map-community-sample-sources.py'),source('社區統計與燈號核算程式','https://github.com/homegoestate/homegoestate.github.io/blob/main/scripts/check-map-community-samples.cjs'));
+    const audit = window.BuyerSampleAudit;
+    if (audit && audit.catalogSha256 === window.CATALOG_MANIFEST?.summary.sha256) {
+      line('這一版已核對什麼？',audit.asOf+' 快照共收錄 '+fmt(audit.transactions)+' 筆社區成交。逐筆對照 '+fmt(audit.sourceFiles)+' 份內政部原檔的交易編號、移轉標的與備註，其中 '+fmt(audit.priced)+' 筆另以原始價款和面積重算每坪單價。');
+      paragraph('全市 '+fmt(audit.communities)+' 個展示社區，按成交類型和期間核算 '+fmt(audit.periodCategories)+' 組筆數與均價。可在社區明細查看哪些成交納入計價，以及其餘成交的排除原因。');
+      links(source('讀本期查核結果',auditReport),source('原檔及正負對照核查程式','https://github.com/homegoestate/homegoestate.github.io/blob/main/scripts/check-map-community-sample-sources.py'),source('社區統計與燈號核算程式','https://github.com/homegoestate/homegoestate.github.io/blob/main/scripts/check-map-community-samples.cjs'));
     }
     links(source('內政部實價登錄查詢','https://lvr.land.moi.gov.tw/'),source('內政部成交原檔',rawData));
   }
@@ -98,7 +99,7 @@
     heading('兩筆都要過的條件');
     paragraph('交易標的為房地且只有一棟建物，明載住家用途、地上單一樓層、完工後成交、原備註空白。兩筆的格局、隔間、車位數與類型皆相同。先從總價及面積扣掉車位，再核對官方單價。');
     paragraph('點成交日期下方「第幾列」可開原檔，依交易編號對照。即使兩筆同日、同戶尾，也無法從空白備註確認買賣雙方獨立、棟向或裝潢相同。這一組的差額只描述這兩筆。');
-    links(source('內政部買賣原檔',rawData),source('讀 2026/11/30 這一期的查核結果',auditReport));
+    links(source('內政部買賣原檔',rawData),source('讀本期查核結果',auditReport));
     const examples=node('p'),link=node('a','看各行政區實際成交與不足原因 →');
     link.href='?view=examples';link.target='_blank';link.rel='noopener';link.dataset.legendExamples='';
     examples.append(link);body.append(examples);

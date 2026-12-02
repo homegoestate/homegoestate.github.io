@@ -1,16 +1,16 @@
 window.LIFE_DATA = {
   "meta": {
-    "checkedAt": "2026-11-22",
-    "assembledAt": "2026-11-22",
-    "version": "tainan-life-20261122",
+    "checkedAt": "2026-12-02",
+    "assembledAt": "2026-12-02",
+    "version": "tainan-life-20261202-events-review",
     "sourceDatePolicy": "本日為彙整日；每則sourceCheckedAt才是來源查核日。沿用快照不等於今日重新核實。",
     "coordinatePolicy": "未填未查證座標；不可把區中心冒充景點位置。",
     "eventPolicy": "日期過期轉為歷史；查詢入口不計入已確認場次；報名期與活動期分開。",
     "counts": {
-      "total": 182,
-      "content": 145,
+      "total": 188,
+      "content": 151,
       "directories": 37,
-      "events": 18
+      "events": 24
     },
     "districts": [
       {
@@ -161,7 +161,9 @@ window.LIFE_DATA = {
         "id": "longqi",
         "name": "龍崎區"
       }
-    ]
+    ],
+    "candidateBaseVersion": "tainan-life-20261122",
+    "candidateNote": "2026-12-02 活動候選；正式合併前須依 audit.json 重跑來源與瀏覽器驗收。"
   },
   "items": [
     {
@@ -2884,6 +2886,121 @@ window.LIFE_DATA = {
       "sourceCheckedAt": "2026-11-01",
       "importedAt": "2026-11-01",
       "kind": "place"
+    },
+    {
+      "id": "life-west-central-xmas-2026",
+      "district": "中西區",
+      "districtId": "west-central",
+      "category": "events",
+      "title": "2026台南聖誕燈節・運河河樂展區",
+      "summary": "主題聖誕燈飾展示期為2026年11月27日至2027年1月3日，每日17:30–22:30。場址為中西區環河街廣八廣場及河樂廣場西側；12月6日有聖誕市集、點燈晚會，活動頁另列12月24日報佳音。",
+      "sourceUrl": "https://www.twtainan.net/zh-tw/event/activitydetail/7632/",
+      "sourceLabel": "臺南市政府觀光旅遊局｜2026台南聖誕燈節",
+      "verifiedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-02",
+      "importedAt": "2026-12-02",
+      "kind": "event",
+      "startDate": "2026-11-27",
+      "endDate": "2027-01-03",
+      "dateLabel": "主題燈飾展示期",
+      "venue": "中西區環河街廣八廣場及河樂廣場西側",
+      "caution": "2026年12月6日點燈活動另有道路管制；活動彙整頁提醒仍以各主辦單位最新公告為準。"
+    },
+    {
+      "id": "life-xinying-xmas-2026",
+      "district": "新營區",
+      "districtId": "xinying",
+      "category": "events",
+      "title": "2026台南聖誕燈節・新營展區",
+      "summary": "主題聖誕燈飾展示期為2026年11月27日至2027年1月3日，每日17:30–22:30。場址包含新營文化中心暨綠川廊帶、新營火車站前圓環、新營鐵道地景公園入口廣場、大涼生態公園；12月12日有市集、點燈晚會，12月25日另列闖關、市集及報佳音晚會。",
+      "sourceUrl": "https://www.twtainan.net/zh-tw/event/activitydetail/7632/",
+      "sourceLabel": "臺南市政府觀光旅遊局｜2026台南聖誕燈節",
+      "verifiedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-02",
+      "importedAt": "2026-12-02",
+      "kind": "event",
+      "startDate": "2026-11-27",
+      "endDate": "2027-01-03",
+      "dateLabel": "主題燈飾展示期",
+      "venue": "新營文化中心暨綠川廊帶、新營火車站前圓環、新營鐵道地景公園入口廣場、大涼生態公園",
+      "caution": "此筆與中西區筆屬同一官方聖誕燈節系列的區域紀錄，不應在全市活動總數重複計算。"
+    },
+    {
+      "id": "life-anping-nandao-2026",
+      "district": "安平區",
+      "districtId": "anping",
+      "category": "events",
+      "title": "2026臺南南島文化節《南島食光，用味道走進文化》",
+      "summary": "南島文化節安排於2026年12月19日至20日15:00–20:00，場址為臺南市安平區安億路公有停車場（近Tabe 札哈木樂原），集結原住民族美食與文創市集。原訂10月24日至25日，市府原民會公告因颱風延期至本日期。",
+      "sourceUrl": "https://www.twtainan.net/zh-tw/event/activitydetail/8099/",
+      "sourceLabel": "臺南市政府觀光旅遊局｜南島文化節活動頁（日期以最新公告為準）",
+      "verifiedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-02",
+      "importedAt": "2026-12-02",
+      "kind": "event",
+      "startDate": "2026-12-19",
+      "endDate": "2026-12-20",
+      "dateLabel": "活動日期",
+      "venue": "臺南市安平區安億路公有停車場（近Tabe 札哈木樂原）",
+      "caution": "活動頁明載活動時間以主辦單位最新公告為主；日期異動依市府原民會延期公告核對。",
+      "originalSourceUrl": "https://web.tainan.gov.tw/Nation/News_Content.aspx?n=933&s=8842874"
+    },
+    {
+      "id": "life-anping-chef-2026",
+      "district": "安平區",
+      "districtId": "anping",
+      "category": "events",
+      "title": "2026臺南總舖師四季辦桌・冬季場",
+      "summary": "冬季場於2026年12月13日中午12時舉行，11時開放報到，地點為安平區漁光島月牙灣南堤停車場；官方頁列出報名、票券及交通資訊。",
+      "sourceUrl": "https://www.twtainan.net/zh-tw/event/activitydetail/8154/",
+      "sourceLabel": "臺南市政府觀光旅遊局｜總舖師四季辦桌冬季場",
+      "verifiedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-02",
+      "importedAt": "2026-12-02",
+      "kind": "event",
+      "startDate": "2026-12-13",
+      "endDate": "2026-12-13",
+      "dateLabel": "活動日期",
+      "venue": "漁光島月牙灣南堤停車場（安平區漁光里漁光路）",
+      "caution": "此為需票券／報名的單日活動；前往前應再核對主辦頁的票券與交通說明。"
+    },
+    {
+      "id": "life-madou-tax-2026",
+      "district": "麻豆區",
+      "districtId": "madou",
+      "category": "events",
+      "title": "稅月好時光．幸福遊臺南－閃耀雲端",
+      "summary": "臺南市政府財政稅務局租稅宣導活動於2026年12月5日9:00–12:00，在麻豆區曾文市政願景園區致遠樓1樓前廣場舉行，包含闖關、抽獎、表演、美食市集及兒童遊戲。",
+      "sourceUrl": "https://www.twtainan.net/zh-tw/event/activitydetail/8171/",
+      "sourceLabel": "臺南市政府觀光旅遊局｜稅月好時光・閃耀雲端",
+      "verifiedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-02",
+      "importedAt": "2026-12-02",
+      "kind": "event",
+      "startDate": "2026-12-05",
+      "endDate": "2026-12-05",
+      "dateLabel": "活動日期",
+      "venue": "曾文市政願景園區致遠樓1樓前廣場（麻豆區南勢里168號）",
+      "caution": "活動頁明載活動時間以主辦單位最新公告為主；兌換品數量有限。"
+    },
+    {
+      "id": "life-longqi-sky-mountain-2027",
+      "district": "龍崎區",
+      "districtId": "longqi",
+      "category": "events",
+      "title": "2027龍崎光節：空山祭《山息共鳴》",
+      "summary": "展期為2026年12月19日至2027年2月14日，主辦單位為臺南市政府文化局；場址為臺南市龍崎區虎形山公園（崎頂里新市子49號），夜間開放與休展日依官方售票頁，前往前應先核對場次及接駁資訊。",
+      "sourceUrl": "https://www.opentix.life/event/2119633545334366208",
+      "sourceLabel": "OPENTIX兩廳院文化生活｜臺南市政府文化局主辦活動頁",
+      "verifiedAt": "2026-12-02",
+      "sourceCheckedAt": "2026-12-02",
+      "importedAt": "2026-12-02",
+      "kind": "event",
+      "startDate": "2026-12-19",
+      "endDate": "2027-02-14",
+      "dateLabel": "展覽展期",
+      "venue": "臺南市龍崎區虎形山公園（崎頂里新市子49號）",
+      "caution": "官方頁列為售票展覽，週一至週三、除夕等休展；戶外山區場域可能因天候停展，實際入場、票券及接駁以主辦單位最新公告為準。"
     }
   ]
 };

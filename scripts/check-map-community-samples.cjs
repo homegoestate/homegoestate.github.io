@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 // Recompute the community pin's matched counts, eligible counts and displayed unit averages.
-// node scripts/check-map-community-samples.cjs [optional-report.json]
+// node scripts/check-map-community-samples.cjs [optional-report.json] [verified-originals-report.json]
 const base=path.join(__dirname,'../tainan-map');
 const load=file=>JSON.parse(fs.readFileSync(path.join(base,file),'utf8'));
 const manifest=load('data-manifest.json'),catalog=load(manifest.summary.json);
@@ -60,3 +60,16 @@ if(process.argv[2]) fs.writeFileSync(process.argv[2],JSON.stringify(stats,null,2
 console.log(stats);
 assert.equal(stats.problems,0);
 assert.equal(stats.withoutTransactionShard,0);
+if (process.argv[3]) {
+  const raw = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+  assert.equal(raw.catalogSha256, manifest.summary.sha256);
+  assert.equal(raw.asOf, manifest.asOf);
+  assert.equal(raw.problems, 0);
+  assert.equal(raw.counts.linkedCommunityRows, manifest.transactionCount);
+  assert(raw.files > 0 && raw.counts.pricedRows <= manifest.transactionCount);
+  const summary = {catalogSha256:raw.catalogSha256, asOf:raw.asOf, sourceFiles:raw.files,
+    transactions:raw.counts.linkedCommunityRows, priced:raw.counts.pricedRows,
+    communities:stats.communities, periodCategories:stats.periodCategories};
+  fs.writeFileSync(path.join(base, 'buyer-sample-audit.js'),
+    'window.BuyerSampleAudit = '+JSON.stringify(summary)+';\n');
+}

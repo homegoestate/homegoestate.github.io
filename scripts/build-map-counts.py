@@ -16,6 +16,7 @@ catalog build. The public manifest is written after the verified new assets.
 import argparse
 from collections import Counter, defaultdict
 import csv
+import filecmp
 import gzip
 import hashlib
 import json
@@ -40,7 +41,7 @@ def digest(content):
 
 
 def save(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
+    path.write_bytes(json.dumps(value, ensure_ascii=False, indent=2).encode('utf-8'))
 
 
 # The current/opening project count requires an independent first-party source.
@@ -202,10 +203,11 @@ def read_land(land_dir, batch_date, batch, builder, archives, scratch, prior_met
 
 
 def identical_current_rows(additional, files, sources, builder, batch):
-    # The reviewed builder sees the saved current version before its same-day
-    # archive. Attach archive evidence to that first occurrence only when the
-    # entire normalized sale row is identical in both versions.
+    # The builder keeps the first occurrence, which is the saved current file.
+    # An archived transfer-number revision needs the same reviewed fingerprint
+    # equivalence as the builder, plus independently identical land records.
     attachments = {main.name:land for _,main,land in sources}
+    equivalents = load(batch/'acquisition/equivalence.json')
     for token, original, archive_land in sources:
         if not token.startswith('moi-history-'):
             continue
@@ -232,14 +234,30 @@ def identical_current_rows(additional, files, sources, builder, batch):
                         grouped[item['編號']].append(tuple(sorted(item.items())))
                 land_versions.append(grouped)
         for tid, rows in current.items():
-            if len(rows) == len(archived[tid]) == 1 and rows[0] == archived[tid][0][1]:
-                row = rows[0]
-                door = builder['sale_door'](row, row['鄉鎮市區'])
-                cid, ref = builder['parcel_match'](original.name, row, door, None)
-                if cid:
-                    if land_versions and sorted(land_versions[0][tid]) != sorted(land_versions[1][tid]):
-                        raise ValueError('Land attachments changed between current and archive: '+tid)
-                    additional.setdefault(current_name, {})[tid] = (cid, {**ref, 'archiveMainRow': archived[tid][0][0]})
+            if len(rows) != 1 or len(archived[tid]) != 1:
+                continue
+            row = rows[0]
+            archive_line, archive_row = archived[tid][0]
+            revised = row != archive_row
+            if revised:
+                changed = {key for key in row.keys() | archive_row.keys() if row.get(key) != archive_row.get(key)}
+                if changed != {'移轉編號'} or equivalents.get(builder['digest'](archive_row)) != builder['digest'](row):
+                    continue
+            door = builder['sale_door'](archive_row, archive_row['鄉鎮市區'])
+            cid, ref = builder['parcel_match'](original.name, archive_row, door, None)
+            if not cid:
+                continue
+            if land_versions and sorted(land_versions[0][tid]) != sorted(land_versions[1][tid]):
+                raise ValueError('Land attachments changed between current and archive: '+tid)
+            if revised:
+                count = re.fullmatch(r'土地(\d+)建物\d+車位\d+', row['交易筆棟數'])
+                if not land_versions or not count or len(land_versions[0][tid]) != int(count[1]):
+                    raise ValueError('Incomplete land attachments for revised current transaction: '+tid)
+                builder['reviewed_current_doors'].setdefault(tid, {})[builder['digest'](row)] = ref['door']
+            linked = additional.setdefault(current_name, {})
+            if tid in linked and linked[tid][0] != cid:
+                raise ValueError('Community differs between current and archive: '+tid)
+            linked[tid] = (cid, {**ref, 'archiveMainRow': archive_line})
 
 
 def pre_completion(t):
@@ -256,8 +274,17 @@ def install_builder(batch, scratch, land_sources, additional, reviewed_doors=Non
     """Apply narrow hooks to the reviewed source version, and fail on drift."""
     for folder in ('raw', 'registry', 'acquisition'):
         dest = scratch / folder
+        src = batch / folder
         if not dest.exists():
-            shutil.copytree(batch / folder, dest)
+            shutil.copytree(src, dest)
+        else:
+            wanted = {p.relative_to(src) for p in src.rglob('*') if p.is_file()}
+            stored = {p.relative_to(dest) for p in dest.rglob('*') if p.is_file()}
+            if wanted != stored:
+                raise ValueError(f'Scratch inputs differ from batch at {folder}/{min(wanted ^ stored)}. Use fresh scratch.')
+            for path in sorted(wanted):
+                if not filecmp.cmp(src/path, dest/path, shallow=False):
+                    raise ValueError(f'Scratch inputs differ from batch at {folder}/{path}. Use fresh scratch.')
     source = (batch / 'build_catalog.py').read_text(encoding='utf-8')
     old_key = "            key = one_address(row.get('土地區段位置或建物區門牌'), district)"
     old_id = "            if not master_id and not is_supported_property(row):"
@@ -294,10 +321,17 @@ def install_builder(batch, scratch, land_sources, additional, reviewed_doors=Non
     def qualified(row, district):
         address = row.get('土地區段位置或建物區門牌')
         return relative_address(address, district, ctx['DISTRICTS'])
+    reviewed_current_doors = {}
     def sale_door(row, district):
-        checked = (reviewed_doors or {}).get(row.get('編號'))
-        if checked and ctx['digest'](row) == checked[0]:
-            return checked[1]
+        tid = row.get('編號')
+        checked = (reviewed_doors or {}).get(tid)
+        revisions = reviewed_current_doors.get(tid, {})
+        if checked or revisions:
+            fingerprint = ctx['digest'](row)
+            if checked and fingerprint == checked[0]:
+                return checked[1]
+            if fingerprint in revisions:
+                return revisions[fingerprint]
         return ctx['one_address'](qualified(row, district), district)
     def unit_identity(row):
         return original_unit({**row, '土地區段位置或建物區門牌': qualified(row, row.get('鄉鎮市區', ''))})
@@ -317,7 +351,8 @@ def install_builder(batch, scratch, land_sources, additional, reviewed_doors=Non
         if row.get('建築完成年月') != case['rocDate'] or (owner and owner != cid):
             return None, None
         return cid, {'season': source_name.removeprefix('moi-season-').removesuffix('.csv'), 'landRow': line, 'parcel': case['section'] + str(int(case['parcel'][:4])) + '-' + str(int(case['parcel'][4:])), 'door': door}
-    ctx.update(sale_door=sale_door, parcel_match=parcel_match, unit_identity=unit_identity, transaction=transaction)
+    ctx.update(sale_door=sale_door, parcel_match=parcel_match, unit_identity=unit_identity, transaction=transaction,
+               reviewed_current_doors=reviewed_current_doors)
     return ctx
 
 
@@ -442,7 +477,8 @@ def package(args, land_refs, baseline, builder, initial_manifest):
     data = json.loads(raw[raw.index(b'{'):raw.rindex(b'}') + 1])
     validate_price_input(data)
     as_of = data['meta']['asOf']
-    assert baseline['asOf'] == as_of
+    if as_of != builder['AS_OF'].isoformat() or as_of < baseline['asOf']:
+        raise ValueError('Catalog dates do not match the reviewed batch or predate the published catalog')
     data['meta']['parcelSaleSources'] = land_refs
     data['meta']['unitDoorplateSource'] = {'year': 114, 'url': DOOR_URL, 'sha256': digest(args.doors.read_bytes())}
     if map_transaction_notes.PRICE_NOTE not in data['meta']['priceRule']:
@@ -534,7 +570,7 @@ def package(args, land_refs, baseline, builder, initial_manifest):
     if any((t.get('doorMatch') or {}).get('method') == 'complete-permit-site' for group in districts.values()
            for rows in group.values() for t in rows):
         suffix += '-site-parcels'
-    manifest = dict(baseline, version='V5-' + as_of.replace('-', '') + suffix + '-' + map_transaction_notes.VERSION,
+    manifest = dict(baseline, asOf=as_of, version='V5-' + as_of.replace('-', '') + suffix + '-' + map_transaction_notes.VERSION,
                     sourceDataSha256=digest(full), transactionCount=audit['after'],
                     summary=pack(args.map, 'catalog', data), districts={})
     review_path = args.scratch/'door-review.json'
@@ -572,7 +608,8 @@ def main():
     builder = install_builder(args.batch.resolve(), args.scratch.resolve(), files, additional, reviewed_doors)
     archive_dir = args.archives or args.batch.parent
     baseline_catalog = load(args.map/base['summary']['json'])
-    reviewed_files, urls, sources = read_land(args.land, base['asOf'], args.batch, builder, archive_dir, args.scratch,baseline_catalog['meta'])
+    as_of = builder['AS_OF'].isoformat()
+    reviewed_files, urls, sources = read_land(args.land, as_of, args.batch, builder, archive_dir, args.scratch,baseline_catalog['meta'])
     files.update(reviewed_files)
     for token, previous in baseline_catalog['meta'].get('parcelSaleSources', {}).items():
         if token not in urls or any(urls[token].get(k) != v for k, v in previous.items()):
@@ -584,6 +621,19 @@ def main():
         catalog = baseline_catalog['communities']
         groups = [load(args.map/e['json']) for e in base['districts'].values()]
         additional.update(map_parcel_review.screen(args.permits,catalog,builder,relative_address,sources,args.doors,groups,CASES))
+        if as_of != base['asOf']:
+            # A new batch can contain ordinary exact matches and parcel links.
+            # Resolve those from the new raw files before counting residual
+            # door candidates. Keep the prior registered permit anchors for
+            # determining the same-site evidence of the reviewed communities.
+            identical_current_rows(additional, files, sources, builder, args.batch)
+            builder['main']()
+            joined = (args.scratch / 'dist/data.js').read_bytes()
+            current = json.loads(joined[joined.index(b'{'):joined.rindex(b'}')+1])
+            if current['meta']['asOf'] != as_of:
+                raise ValueError('Base matches did not come from the requested snapshot')
+            groups = [{c['id']:c['transactions'] for c in current['communities']}]
+            del current, joined
         if baseline_catalog['meta'].get('parcelResurveySources') and not args.resurvey:
             raise ValueError('The published links require their verified municipal --resurvey CSVs')
         resurvey = map_resurvey_review.checked(args.resurvey)

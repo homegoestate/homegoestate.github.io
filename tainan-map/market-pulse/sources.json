@@ -1,5 +1,5 @@
 {
-  "verifiedOn": "2026-11-27",
+  "verifiedOn": "2026-12-02",
   "transferCatalog": "https://data.tainan.gov.tw/DataSet/Detail/55f76dc4-c38c-4d59-858a-fbfce428a0c4",
   "transfers": [
     {"period": "2026-09", "published": "2026-10-29", "id": "d3fc746d-4e54-49f8-b45f-6a48269cd67e"},
@@ -13,6 +13,6 @@
   },
   "announcement": {
     "url": "https://lvr.land.moi.gov.tw/R11/jsp/index.jsp",
-    "published": "2026-11-21"
+    "published": "2026-12-01"
   }
 }

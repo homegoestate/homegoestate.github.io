@@ -241,7 +241,7 @@ async function run(browser, base, layout) {
     const history = card.locator('.buyer-history');
     await history.locator('summary').first().click();
     await history.locator('.buyer-history-sale').first().waitFor();
-    assert.equal(await history.locator('.buyer-history-sale').count(), area.buildings[historyId].historyCount);
+    assert.equal(await history.locator('.buyer-history-sale').count(), Math.min(5, area.buildings[historyId].historyCount));
     const raw = await inspectLink(card, historyId);
     results.push(raw);
     buttons.push(await follow(page, card, raw, layout, 'raw-history'));
