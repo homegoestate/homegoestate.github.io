@@ -17,10 +17,34 @@ async function visit(page, url) {
   await page.goto(url, {waitUntil:'domcontentloaded'});
   await page.locator('body:not(.catalog-loading)').waitFor();
 }
+async function checkHomeDoor(page) {
+  const doorId = 'door-b3a7b10c75452ee6', query = '建平七街560號';
+  await page.getByRole('button', {name:'試查'+query, exact:true}).click();
+  const result = page.locator('#searchResults [data-first-door="'+doorId+'"]');
+  assert.match(await result.innerText(), /安平區建平七街560號/);
+  await result.click();
+  const door = page.locator('.door-dialog[open]');
+  const sources = door.locator('.buyer-values a.buyer-date-source');
+  await sources.nth(1).waitFor();
+  const rows = await sources.evaluateAll(links=>links.map(a=>({date:a.querySelector('time').dateTime, row:a.querySelector('small').textContent, url:a.href})));
+  assert.equal(rows.length, 2);
+  for (const sale of rows) {
+    assert.match(sale.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(sale.row, /第 [\d,]+ 列/);
+    assert.equal(new URL(sale.url).origin, 'https://plvr.land.moi.gov.tw');
+  }
+  await door.getByRole('button', {name:/回到搜尋結果/}).click();
+  await result.locator(':scope:focus').waitFor();
+  assert.equal(await page.locator('#search').inputValue(), query);
+  await page.getByRole('button', {name:'清除搜尋'}).click();
+  return {query, doorId, rows};
+}
 async function run(page, profile) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await visit(page,base);
+  const homeDoor = await checkHomeDoor(page);
+  await page.locator('#priceTools > summary').click();
   await page.locator('#buyerLegendGuide').click();
   const legend = page.locator('#buyerLegendDialog[open]');
   const chooser = legend.locator('select');
@@ -154,7 +178,7 @@ async function run(page, profile) {
     assert(await originalLink.count() > 0, source);
   }
   assert.deepEqual(errors,[]);
-  return {profile, districts:37, tiersChecked:111, topics, doorPaths:3, excludedOriginals:corrections.length, errors};
+  return {profile, homeDoor, districts:37, tiersChecked:111, topics, doorPaths:3, excludedOriginals:corrections.length, errors};
 }
 
 (async () => {

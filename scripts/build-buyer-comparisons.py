@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from map_door_review import DISTRICTS, normalized, options, parse_tail
+from build_address_search import build as build_address_search
 
 
 MAP = Path(__file__).resolve().parents[1] / 'tainan-map'
@@ -646,6 +647,7 @@ def build(args):
                            '同戶歷次需同完整戶尾及樓層、日期不同、扣車面積差不超過0.1%；同層不同戶需不同明載戶尾且90天內，僅供單價參考。',
                            '每一組達條件的成交均收錄。優先列示建平三組、證據較充分及相鄰樓層，再依時距、面積差及成交日期排序。'])
     emit(manifest)
+    build_address_search(output, args.check)
     if args.check:
         require({p.name for p in output.iterdir() if p.suffix in ('.json','.csv')} == checked_paths,
                 'Unexpected stale comparison assets')

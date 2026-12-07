@@ -33,6 +33,7 @@
     let active = false, generation = 0, selection = 0;
     let directory, loadingDirectory, records = [], focusOnLoad, lastFocus, currentGroup, highlightedDoor;
     let index, inventoryLoading=false, listed=[], page=0;
+    let previousSearch = '', searchOrigin = null, dialogOrigin = null;
     const pane = $('doorBrowser'), toggle = $('doorMapToggle'), select = $('doorDistrict'), query = $('doorQuery');
     const filter=$('doorBuyerFilter'), buyers=window.BuyerComparisons;
     const status = $('doorMapStatus'), retry = $('doorRetry'), matches = $('doorMatches');
@@ -81,7 +82,7 @@
       active = on;
       document.body.classList.toggle('door-mode',on);
       toggle.setAttribute('aria-pressed',String(on));
-      toggle.textContent = on ? '← 返回社區地圖' : '門牌樓層地圖 ↗';
+      toggle.textContent = on ? '← 返回社區地圖' : '依行政區找門牌';
       pane.hidden = !on;
       retry.hidden = true;
     }
@@ -93,6 +94,7 @@
     }
     function leave(repaint=true) {
       generation++; selection++;
+      searchOrigin = null; dialogOrigin = null; previousSearch = '';
       focusOnLoad = null; currentGroup = null; records = [];listed=[];index=null;highlightedDoor=null;
       if (dialog.open) dialog.close();
       setActive(false);
@@ -106,6 +108,9 @@
     }
     async function enter(name, id, options={}) {
       const epoch = ++generation;
+      previousSearch = map.getSearch();
+      searchOrigin = options.fromSearch && id ? {name,id,text:previousSearch} : null;
+      dialogOrigin = null;
       map.prepare();setActive(true);
       filter.value=options.filter || 'all';
       status.textContent = '正在載入門牌地圖…';
@@ -132,7 +137,7 @@
       if (!name || document.body.dataset.guide !== 'price') {leave(false);return;}
       const epoch = ++generation, focus = focusOnLoad;
       focusOnLoad = null;
-      if (!focus) clearEntryURL();
+      if (!focus) {searchOrigin = null; dialogOrigin = null; clearEntryURL();}
       records = [];listed=[];index=null;page=0;currentGroup = null;inventoryLoading=true;
       highlightedDoor=focus?.locate ? focus.id : null;
       select.value = name;
@@ -281,8 +286,11 @@
       container.dataset.representedCount = String(clusters.reduce((sum,g)=>sum+g.items.length,0));
       container.dataset.clusterCount = String(clusters.filter(g=>g.items.length>1).length);
     }
-    function openPanel(label) {
+    function openPanel(label, id) {
       selection++;
+      dialogOrigin = searchOrigin?.id === id && id ? searchOrigin : null;
+      close.textContent = dialogOrigin ? '回搜尋 ×' : '回地圖 ×';
+      close.setAttribute('aria-label', dialogOrigin ? '關閉門牌成交並回到搜尋結果' : '關閉門牌成交視窗');
       if (!dialog.open) {
         lastFocus = document.activeElement;
         dialog.showModal();
@@ -341,7 +349,7 @@
       return slot;
     }
     function showLedgerBuilding(item) {
-      openPanel(item.door);
+      openPanel(item.door,item.id);
       const comparison=mountComparison(item);
       const building=index.buildings[item.id];
       const positionNote=building.origin==='community' ? '可對照具名社區內的門牌，沒有這一棟的獨立圖釘。' : '成交地址可辨識，尚無可對照的門牌點位。';
@@ -359,7 +367,7 @@
       content.append(actions);
     }
     async function showBuilding(item) {
-      const epoch = openPanel(item.door);
+      const epoch = openPanel(item.door,item.id);
       map.focusPoint(item.xy,highlightedDoor===item.id ? .8 : 2.2);
       const comparison=mountComparison(item);
       const info = el('p',item.type+' · 完工 '+item.completed+' · 地上 '+item.height+' 樓。下表依期間計算每層的中位單價，可展開核對各筆成交。');
@@ -393,6 +401,12 @@
       }
     }
     toggle.onclick = ()=>{if(active)leave();else enter();};
+    const backToLookup = $('backToLookup');
+    if (backToLookup) backToLookup.onclick = () => {
+      const text = previousSearch, origin = searchOrigin;
+      leave();
+      map.showLookup(text,origin);
+    };
     $('doorComparableBrowse').onclick=()=>enter(map.getDistrict() || '安平區',null,{filter:'comparable'});
     $('doorPairLocate').onclick=()=>enter('安平區','door-b3a7b10c75452ee6',{locate:true});
     select.onchange = ()=>map.choose(select.value);
@@ -403,6 +417,12 @@
       if (dialog.open) return;
       selection++;currentGroup=null;clearEntryURL();
       if (!active) return;
+      if (dialogOrigin && dialogOrigin === searchOrigin) {
+        const origin = dialogOrigin;
+        leave();
+        map.showLookup(origin.text,origin);
+        return;
+      }
       if (document.activeElement!==document.body && !dialog.contains(document.activeElement)) return;
       const previous = lastFocus?.isConnected ? lastFocus : null;
       (previous || pins.querySelector('.door-pin') || toggle).focus({preventScroll:true});

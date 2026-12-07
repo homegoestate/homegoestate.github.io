@@ -50,6 +50,7 @@ window.CATALOG_READY.then(()=>{
   const directoryCount = name => lifeItems.filter(i=>(!name||i.district===name)&&i.kind==='event-directory').length;
   let district='', selected=null, category='all', marketCategory='all', viewMode='market', period='all', kind='all', query='', page=1, sort='price';
   let compared=[], camera=[0,0,1100,900], animation=0, drag=null, dragged=false, searchTimer, renderTimer;
+  let composingSearch = false;
   const PAGE_SIZE=matchMedia('(max-width:900px)').matches?16:40, TX_PAGE_SIZE=40;
   const emptyStats={count:0,eligibleCount:0,mean:null,median:null,min:null,max:null,latestDate:null};
   // Read audited period statistics; never calculate from the paginated UI subset.
@@ -675,7 +676,15 @@ window.CATALOG_READY.then(()=>{
     openDialog('名冊的範圍，行情的依據',`<div class="method-intro"><strong>${num(communities.length)} 筆社區名冊 · 37 個行政區可查</strong><p>這是依目前取得來源整理的社區名冊，不是全市完整建築普查。低樓社區、用途待核及缺少行情的項目都保留；未收錄不代表不存在。</p></div><h3>資料覆蓋與缺口</h3><p>工務局清冊原始 ${valid(raw)?num(raw):'未提供'} 列，具名稱 ${num(cov.officialRegistryCount)} 列；核對重複後主目錄 ${num(communities.length)} 筆。<br>另保留舊圖台待核 ${num(legacyCommunities.length)} 筆，獨立查詢，不混入主目錄或行情統計。<br>清冊下載頁更新 ${esc(meta.registrySnapshot?.publishedAt||'2026-09-04')}；檔名標示資料截至 ${esc(meta.registrySnapshot?.fileAsOf||'2026-05-01')}。本次整理日期不表示清冊涵蓋當日全部建物。<br>可定位 ${num(current.located)} 筆；待補座標 ${num(current.total-current.located)} 筆。<br>${esc(periodLabel())}有可比行情 ${num(current.priced)} 筆（至少 5 筆可比成交）；另有 ${num(current.limited)} 筆名冊提供 1–4 筆少量成交參考，${num(current.total-current.priced-current.limited)} 筆名冊在此期間與類型下沒有可比成交。</p>${matchingCoverageText()}<p>未匹配資料不任意攤派給鄰近社區。名冊不是交易全量，交易配對也不等於社區全部棟別。</p><h3>交易批次與日期</h3><p>快照基準：${esc(meta.asOf||'未提供')}<br>${esc(batchDates())}<br>這批台南原始檔的最新交易日：${esc(latestBatch?.maxTransactionDate||'未提供')}<br>名冊住宅成交明細的最新交易日：${esc(latestMatched)}（含未納入均價的交易）。歷史統計從 ${esc(BASELINE)} 起算。<br>統計來源：${esc(meta.statisticalSource||'內政部公開實價資料')}<br>目前統計期別：${esc(periodLabel())}，${esc(periodInfo().start||'來源最早成交')} ～ ${esc(periodInfo().end||meta.asOf||'未提供')}。</p>${Array.isArray(meta.batches)?'<ul>'+meta.batches.map(b=>'<li>'+esc(typeof b==='string'?b:(b.label||b.file||JSON.stringify(b)))+'</li>').join('')+'</ul>':''}<h3>成交類型、時間與排序</h3><p>目前視角：${esc(categoryLabel())}；${esc(periodLabel())}，${esc(periodInfo().start)} ～ ${esc(periodInfo().end)}。主清單、聚合清單、明細與比較共用同一分類與期別。</p><p>全部住宅僅納入用途可確認為住宅的成交，包含格局未揭露的住宅，不混入店面；套房依官方套房型態辨識，1 房不直接當套房。其餘住宅按官方房數分為 1、2、3、4、5 房以上；「用途／格局待核」保留不確定資料並顯示原始用途。顯示與統計下限固定 101/08/01（2012-08-01），更早或無法解析日期者不混入本期統計。</p><p>均價由高到低、成交樣本屋齡由低到高、使照戶數與已揭露成交戶別由多到少；缺值一律置後，同值依名稱、行政區與來源識別碼穩定排序。使照戶數依官方使用執照登載資料，非現況普查；成交戶別按本類型、期間的完整門牌去重。部分案件另用 114 年市府門牌表與逐筆地號核對，明細會標明來源。歷年各用途成交按官方交易編號去重，含住宅、店面與用途待核。</p><h3>怎麼計算均價</h3><ol><li>依行政區、正式名冊門牌比對。交易只填街路時使用該筆官方行政區欄。已核對使照的個案可逐筆以交易編號連到土地明細，並驗證單一地號、建物、完工日及總樓層。</li><li>主值是可比成交單價的算術平均；中位數作輔助。均價不是總價合計除以總坪數。</li><li>車位缺漏、特殊交易及其他排除原因保留於逐筆明細；1–4 筆真實可比成交另標「少量成交均價」，樣本少，僅供個案參考；0 筆才顯示「資料不足，不推估」。少量參考不計入可比行情數。</li><li>近 12／36 月採固定快照日期往前計算；101/08/01 起歷史混合不同市況，明示非當期行情。</li></ol><h3>每個行政區都可以查</h3><div class="table-scroll"><table><thead><tr><th>行政區</th><th>名冊</th><th>可定位</th><th>至少 5 筆</th><th>1–4 筆</th><th>無可比成交</th></tr></thead><tbody>${districtTable}</tbody></table></div><h3>地圖與建築圖示</h3><p>37 區的範圍取自內政部「鄉鎮市區界線」，採 Taiwan Atlas 的簡化圖形。圖形供區域探索，地籍界址請以測量成果為準。${link('https://data.gov.tw/dataset/7441','內政部區界資料')}${link('https://cdn.jsdelivr.net/npm/taiwan-atlas@2020.9.20/towns-10t.json','對照圖檔')}<br>北向上投影，以 cos(23°) 校正經度比例。區塊顏色表示名冊數量密度，與房價無關。社區依圖台或門牌座標標示；採主門牌或鄰近門牌推估的位置會在資訊卡註明。建築依 1–5、6–14、15 樓以上示意不同輪廓；缺樓層採中性圖示，不代表實測外型、實際高度或社區範圍。聚合數字包含全部對應名冊，點選可分頁查看全部。</p><h3>生活內容與回饋</h3><p>${lifeCount()} 則地方內容及 ${directoryCount()} 個官方活動查詢入口，各篇附來源與查閱日期。官方活動入口不代表當期有活動；未有可信座標者不猜測位置。可使用社區或內容的「補充／回報」提供修正。</p><h3>來源與逐批日期區間</h3><p class="help">以下為來源批次原始日期範圍，可能含已排除的異常日期；不等同本產品可比統計範圍。</p><div class="table-scroll"><table><thead><tr><th>來源批次</th><th>原始最早日期</th><th>原始最新日期</th><th>用途</th></tr></thead><tbody>${(meta.sources||[]).map(s=>`<tr><td>${link(s.url,s.label||s.url)}</td><td>${esc(s.dateMin||'—')}</td><td>${esc(s.dateMax||'—')}</td><td>${s.usedForStatistics===true?'實價統計':s.usedForStatistics===false?'留存來源審計':'名冊來源'}</td></tr>`).join('')}</tbody></table></div><h3>使用紀錄</h3><p>此公開版本不啟用訪客事件收集，也不顯示累積人數。回饋可複製或下載，再由使用者自行前往安心城正式回饋入口送出。</p><p class="help">這是可查證的資料快照，非即時行情、銀行鑑價或估價報告；個別交易仍須核對原始申報與物件條件。</p>`);
   };
   $('closeDialog').onclick=()=>$('infoDialog').close();$('infoDialog').onclick=e=>{if(e.target===$('infoDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}};
-  function updateSearch(){
+  const addressSearch = window.AddressSearch?.mount({
+    districts: [...byDistrict.keys()],
+    normalize: text => normSearch(text).replace(/[零〇一二兩三四五六七八九十]+(?=[街路號])/g, part => String(cnNum(part))),
+    openDoor(name, id) {
+      doorMap.enter(name, id, {fromSearch:true});
+    }
+  });
+  function updateSearch(options){
+    if (document.body.dataset.guide !== 'price') return;
     query=$('search').value.trim().toLocaleLowerCase();
     queryTerms=query.split(/\s+/).map(t=>normSearch(t).replace(/^台南市?/, '')).filter(Boolean);
     page=1;
@@ -687,15 +696,47 @@ window.CATALOG_READY.then(()=>{
     const matches=listPool().sort(compareCommunities);
     const life=lifeItems.filter(c=>(c.title+' '+c.district+' '+c.summary).toLocaleLowerCase().includes(query));
     box.innerHTML=matches.slice(0,3).map(c=>`<button type="button" data-quick-community="${esc(c.id)}"><strong>${esc(c.name)}</strong><small>${esc(c.district)} →</small></button>`).join('')+
-      (matches.length?`<a href="#communityList">看全部 ${num(matches.length)} 個符合社區 ↓</a>`:'<p>社區名冊找不到這個名稱，可繼續查官方成交。</p>')+
+      (matches.length?`<a href="#communityList">看全部 ${num(matches.length)} 個符合社區 ↓</a>`:'<p class="community-no-match">社區名冊找不到這個名稱，可繼續查官方成交。</p>')+
       '<div class="search-official"><button type="button" id="searchMarket">查路段買賣成交 →</button><button type="button" id="searchPresale">找預售建案成交 →</button></div>'+
       life.slice(0,2).map(c=>`<button type="button" data-life="${esc(c.id)}">生活 · ${esc(c.title)}</button>`).join('');
     box.querySelectorAll('[data-quick-community]').forEach(b=>b.onclick=()=>selectCommunity(b.dataset.quickCommunity));
     $('searchMarket').onclick=()=>openMarket('',$('search').value.trim());
     $('searchPresale').onclick=()=>openMarket('',$('search').value.trim(),'presale');
     box.querySelectorAll('[data-life]').forEach(b=>b.onclick=()=>openLife(b.dataset.life));
+    if (addressSearch) {
+      const results = document.createElement('section');
+      box.prepend(results);
+      addressSearch.render(results, $('search').value.trim(), options);
+      if (!results.childElementCount) results.remove();
+    }
   }
-  $('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(updateSearch,100);};$('search').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(searchTimer);updateSearch();$('search').blur();}if(e.key==='Escape')$('searchResults').hidden=true;};$('clearSearch').onclick=()=>{$('search').value='';updateSearch();};
+  function scheduleSearch() {
+    clearTimeout(searchTimer);
+    $('searchResults').hidden = true;
+    if (composingSearch) return;
+    if ($('search').value.trim()) searchTimer=setTimeout(updateSearch,160);
+    else updateSearch();
+  }
+  $('search').oncompositionstart=()=>{composingSearch=true;clearTimeout(searchTimer);$('searchResults').hidden=true;};
+  $('search').oncompositionend=()=>{composingSearch=false;scheduleSearch();};
+  $('search').oninput=scheduleSearch;
+  $('search').addEventListener('search',()=>{if (!$('search').value) scheduleSearch();});
+  $('search').onkeydown=e=>{
+    if (e.isComposing || composingSearch || e.keyCode === 229) return;
+    if (e.key==='Enter') {e.preventDefault();runFirstSearch($('search').value,true);}
+    if (e.key==='Escape') {clearTimeout(searchTimer);$('searchResults').hidden=true;}
+  };
+  $('clearSearch').onclick=()=>{clearTimeout(searchTimer);$('search').value='';updateSearch();$('search').focus();};
+  function runFirstSearch(text, focusResults = false, origin = null) {
+    clearTimeout(searchTimer);
+    $('search').value=text;
+    updateSearch({submit:true,origin});
+    const focus = focusResults && text ? $('searchResults') : $('search');
+    if (focusResults) focus.tabIndex = -1;
+    focus.focus({preventScroll:true});
+    focus.scrollIntoView({block:'nearest'});
+  }
+  if ($('tryDoorSearch')) $('tryDoorSearch').onclick=()=>runFirstSearch('建平七街560號', true);
   $('periodSelect').onchange=e=>applyMarketFilter('period',e.target.value);$('categorySelect').onchange=e=>applyMarketFilter('category',e.target.value);
   $('kindSelect').onchange=e=>{kind=e.target.value;page=1;renderList();renderPins();};$('sortSelect').onchange=e=>applyMarketFilter('sort',e.target.value);$('sortSelect').querySelector('[value="households"]').disabled=!householdAvailable;
   [...districts].sort((a,b)=>a.name.localeCompare(b.name,'zh-TW')).forEach(d=>{const option=document.createElement('option');option.value=d.name;option.textContent=`${d.name} · 名冊 ${num(counts(d.name))}`;$('districtSelect').append(option);});
@@ -775,6 +816,7 @@ window.CATALOG_READY.then(()=>{
       if(!keepLayer && cityController?.getLayer()!=='registry') cityController?.setLayer('registry');
       if(viewMode!=='market') setMode('market');
       updateSummary();
+      if ($('search').value.trim()) updateSearch();
     },
     showCity(layer){
       if(doorMap?.active) doorMap.leave();
@@ -805,6 +847,8 @@ window.CATALOG_READY.then(()=>{
   }
   doorMap=window.DoorMap?.mount({
     names:districts.map(d=>d.name), project,
+    getSearch:()=>$('search').value,
+    showLookup:(text,origin)=>runFirstSearch(text,Boolean(text),origin),
     getDistrict:()=>district,
     choose:name=>chooseDistrict(name),
     repaint:()=>{updateSummary();renderPins();},

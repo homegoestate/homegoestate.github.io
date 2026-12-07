@@ -87,7 +87,14 @@ async function inspectLink(card, id, pair, failedLoad = false) {
     const dates = await card.locator('table time').evaluateAll(nodes => nodes.map(n => n.dateTime));
     assert.deepEqual(dates, [contract.a.date, contract.b.date]);
     const columns = await card.locator('table thead th').allTextContents();
-    assert.deepEqual(columns.slice(1, 3).map(s => s.replace(/\s+/g, '')), [contract.a, contract.b].map(s => s.label.replace(/\s+/g, '')));
+    const floorLabels = [contract.a, contract.b].map(s => s.label.replace(/\s+/g, ''));
+    if (pair.type === 'repeat') {
+      assert.deepEqual(columns.slice(1, 3), ['前一次', '後一次']);
+      assert.equal(floorLabels[0], floorLabels[1]);
+      assert((await card.locator('.buyer-conclusion').innerText()).replace(/\s+/g, '').includes(floorLabels[0]));
+    } else {
+      assert.deepEqual(columns.slice(1, 3).map(s => s.replace(/\s+/g, '')), floorLabels);
+    }
   } else if (!failedLoad) {
     await card.locator('.buyer-no-pair').waitFor();
     assert.equal(await card.locator('.buyer-values').count(), 0);
@@ -169,6 +176,7 @@ async function run(browser, base, layout) {
   const results = [], buttons = [];
   try {
     await page.goto(base, {waitUntil:'domcontentloaded'});
+    await page.locator('#priceTools > summary').click();
     await page.locator('#doorPairLocate').click();
     const pin = page.locator('#pins .door-pin-highlight');
     await pin.waitFor();
@@ -229,6 +237,7 @@ async function run(browser, base, layout) {
       await waitingForInput;
       await route.continue();
     });
+    await page.locator('#priceTools > summary').click();
     await page.locator('#doorComparableBrowse').click();
     const typed = area.buildings[historyId].door.slice(district.length);
     try {

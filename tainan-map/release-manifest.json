@@ -1,13 +1,13 @@
 {
-  "version": "official-tainan-map-20261201-batch",
-  "preparedAt": "2026-12-02T01:05:10.432197+00:00",
-  "baselineCommit": "9bd377a04cba6addb7a413981272393fbe0deca8",
+  "version": "official-tainan-map-20261207-first-use",
+  "preparedAt": "2026-12-07T07:58:42.099569+00:00",
+  "baselineCommit": "1dbd8fb9a895a52d8a6380178fdb0be287b71383",
   "publicVisitorCountEnabled": false,
   "dataSnapshot": "2026-12-02",
   "files": {
     ".github/workflows/site-smoke.yml": {
-      "bytes": 740,
-      "sha256": "eaeb3f934e463464ffb7d4c3eeff95c2933b3f07ac9f2a9d265de7bb1b97690f"
+      "bytes": 955,
+      "sha256": "32755aa5912d0ac0241cdc6d901c7fe57349cbc0e2816515867cd79e7a5832cf"
     },
     "app.js": {
       "bytes": 4485,
@@ -34,8 +34,8 @@
       "sha256": "4dc87fdd4a92c275add977b7c353701227865e8daa0cae1969c1e3f7317cb91f"
     },
     "scripts/build-buyer-comparisons.py": {
-      "bytes": 37290,
-      "sha256": "0ea896a680894ce75846569036a0d41b9f0d4bce25ec9901356a162a9c1b0d01"
+      "bytes": 37398,
+      "sha256": "d2f83ccc411fb313822729bfc149cc0b3c27b8a623bf46eac3524f777fec2d6a"
     },
     "scripts/build-community-comparison-input.cjs": {
       "bytes": 9112,
@@ -81,6 +81,10 @@
       "bytes": 8136,
       "sha256": "798a7d8267481fa65eb0bfc1d6c3c7c0acb0416add764adb6b9eff0fdf496171"
     },
+    "scripts/build_address_search.py": {
+      "bytes": 3374,
+      "sha256": "e21e2653da9b0faf54b4453e02218d95446a89b16d9191ad4f4a7947eb37225c"
+    },
     "scripts/check-buyer-comparisons.mjs": {
       "bytes": 8082,
       "sha256": "87c1ed6f44c0c0e01a8856dd5cff7280cf01c9a2836f82f195afc58e5da0e978"
@@ -90,12 +94,12 @@
       "sha256": "c85b55905e82253b78084ef6663dbd8eb2f5a02c26f0204f627e6589fe7471ac"
     },
     "scripts/check-map-booking-link.cjs": {
-      "bytes": 15011,
-      "sha256": "81782e143917171cd0c413c8caa98e75b7a39bbadc8749c1490b7c85fa9ca52b"
+      "bytes": 15456,
+      "sha256": "53d065b7a0060c6536f0df8f68abee951ae174640056c724a507b7be2171daa3"
     },
     "scripts/check-map-buyer-guide.cjs": {
-      "bytes": 9456,
-      "sha256": "12d9a91624a4f7ef6b100c9168a39a96e78ac078ba905488a63b3fbe0c227739"
+      "bytes": 10770,
+      "sha256": "c7f68d8a7cf40baf50b602152587b63b14b56556d8f633aee92d951632c1ca8e"
     },
     "scripts/check-map-community-sample-sources.py": {
       "bytes": 17612,
@@ -177,13 +181,17 @@
       "bytes": 9433,
       "sha256": "44b1e393ed9b59068a15c25accec2c38d38b903c676be4b8a0b5e5ae5b2c1fb1"
     },
+    "tainan-map/address-search.js": {
+      "bytes": 8365,
+      "sha256": "4e10161a7ed6662703c32ebc21e6dd557c526ea26811be91b36d448a470a89d3"
+    },
     "tainan-map/analytics-client.js": {
       "bytes": 188,
       "sha256": "adab7061008edb5a40399ad0ec86b4c94e9dc722363f97486115019d982e734a"
     },
     "tainan-map/app.js": {
-      "bytes": 108512,
-      "sha256": "cb138bf8349d16b0f69c847bb855084618c49d62b87439a8c3ad1770fea9a001"
+      "bytes": 110449,
+      "sha256": "dc9e87a2abe68fd1aba766e2802eee87f0a89577b2ed11b955a46637f487da05"
     },
     "tainan-map/atlas-guide.css": {
       "bytes": 7457,
@@ -206,8 +214,8 @@
       "sha256": "7058ec4f7b4259e3ce0604ef1d218a50020980085e3ce3ecb9103cff018ef62f"
     },
     "tainan-map/buyer-comparison-ui.js": {
-      "bytes": 19260,
-      "sha256": "f5df77e9e28c43dee77a33d52baff726499b463ccbd05f7f1426fe96718fe833"
+      "bytes": 19537,
+      "sha256": "62b7f58c60bcbad4a6b545f8f8d518d477661e7811789c885b5df067b9d42926"
     },
     "tainan-map/buyer-comparisons/a01-4962fc530e5f.json": {
       "bytes": 85159,
@@ -504,6 +512,266 @@
     "tainan-map/buyer-comparisons/a37-c3c56f9ca30b.json.gz": {
       "bytes": 337,
       "sha256": "bf8098eff047785dc317ebef995a2e14f964a2d7693e28281d9b2201a197c80e"
+    },
+    "tainan-map/buyer-comparisons/address-search/h00-7391da6bd4b4.json": {
+      "bytes": 23659,
+      "sha256": "7391da6bd4b4d33be74e8799549c9cc9f25c980a3f0b3c7315277e005146f58c"
+    },
+    "tainan-map/buyer-comparisons/address-search/h01-9e1d5d1683de.json": {
+      "bytes": 345608,
+      "sha256": "9e1d5d1683de33413a313954fd65a69a627b20bd9c7ca49cd9e16825d6361a8b"
+    },
+    "tainan-map/buyer-comparisons/address-search/h02-cadc468cb7c4.json": {
+      "bytes": 298136,
+      "sha256": "cadc468cb7c41c93e349789978f6240f153e2c52d7d5968ca0198eb7d4a2eeb0"
+    },
+    "tainan-map/buyer-comparisons/address-search/h03-b6dec34e2ec0.json": {
+      "bytes": 276716,
+      "sha256": "b6dec34e2ec063d08e11b479f4c3e6eecbe5830a851501d3ae0e72faf60b0a15"
+    },
+    "tainan-map/buyer-comparisons/address-search/h04-462cc9f04e6f.json": {
+      "bytes": 123615,
+      "sha256": "462cc9f04e6fa6f663adc2a963e09daa5a56dd90f668426d5a45fb0bc5747fbd"
+    },
+    "tainan-map/buyer-comparisons/address-search/h05-3639b2c51ab3.json": {
+      "bytes": 215891,
+      "sha256": "3639b2c51ab371e82a41ba91cb19775048ca1fb56bff148746dd9da8b9040a77"
+    },
+    "tainan-map/buyer-comparisons/address-search/h06-79755c09f641.json": {
+      "bytes": 212711,
+      "sha256": "79755c09f641e4e7f17bba325746d47f27f21077347bf88e56eeb68f64f6f2af"
+    },
+    "tainan-map/buyer-comparisons/address-search/h07-5ba0d742d3a9.json": {
+      "bytes": 194879,
+      "sha256": "5ba0d742d3a97f64fcd9597e5c47af90582b4a3d9e8765b0827f70b14cc3020f"
+    },
+    "tainan-map/buyer-comparisons/address-search/h08-33f5b6465962.json": {
+      "bytes": 195590,
+      "sha256": "33f5b64659629fdabee369e0deb77634b413f39439657a5abb3d84c5d6ab3c94"
+    },
+    "tainan-map/buyer-comparisons/address-search/h09-df921d84130a.json": {
+      "bytes": 172443,
+      "sha256": "df921d84130ad21fe3ca33a5e2670ef3228bb8ba67909768c3a158ae938c05d3"
+    },
+    "tainan-map/buyer-comparisons/address-search/h10-210f49badf55.json": {
+      "bytes": 169710,
+      "sha256": "210f49badf552abbab8707048a8ccd72116b567d8052d1e5d2fa17d72542f502"
+    },
+    "tainan-map/buyer-comparisons/address-search/h11-2be9baa95cb6.json": {
+      "bytes": 162139,
+      "sha256": "2be9baa95cb645c0a68e2cfd8bec4bbb63a4209884708f288d2f7647957f2a00"
+    },
+    "tainan-map/buyer-comparisons/address-search/h12-dab429d5a3e9.json": {
+      "bytes": 167586,
+      "sha256": "dab429d5a3e97c9106b46e862f8814e65796922ddea2f057619c7b133adf9487"
+    },
+    "tainan-map/buyer-comparisons/address-search/h13-4c37f8c9c515.json": {
+      "bytes": 139411,
+      "sha256": "4c37f8c9c5153d4405428571bb62cabd818f530c56742ea823cbccf0a6f96b0c"
+    },
+    "tainan-map/buyer-comparisons/address-search/h14-ba9c0e89160e.json": {
+      "bytes": 70891,
+      "sha256": "ba9c0e89160eb68e909cd7f0f181b63ef3d02273900761c684cbaec3310a2458"
+    },
+    "tainan-map/buyer-comparisons/address-search/h15-64ab6bc8e1dd.json": {
+      "bytes": 131360,
+      "sha256": "64ab6bc8e1dd2802a7b2220624497150d75fca50364829b635d718f0edaee1f3"
+    },
+    "tainan-map/buyer-comparisons/address-search/h16-58a8a75df4fb.json": {
+      "bytes": 145180,
+      "sha256": "58a8a75df4fbc2a27238d9c356735c562555662a34e0e9c930910d3c666eca5f"
+    },
+    "tainan-map/buyer-comparisons/address-search/h17-0c02f7c70976.json": {
+      "bytes": 121116,
+      "sha256": "0c02f7c70976cf5b8de705e44cbb7965e572d398de3b920cc5af747e933bb3fb"
+    },
+    "tainan-map/buyer-comparisons/address-search/h18-c9dc22d8d2bb.json": {
+      "bytes": 130197,
+      "sha256": "c9dc22d8d2bb824b7c80a4297a564948ecc988704ce3e83ff6e94b506ccedb38"
+    },
+    "tainan-map/buyer-comparisons/address-search/h19-de08572fbe22.json": {
+      "bytes": 111031,
+      "sha256": "de08572fbe22f34704c02fcc21af04d71f15c74b310e3c2c154890bd7173c9cf"
+    },
+    "tainan-map/buyer-comparisons/address-search/h20-3c776ab470ef.json": {
+      "bytes": 110944,
+      "sha256": "3c776ab470efc58b114a272e8f32f3e937122db70323ce0f355510ca90cc4d85"
+    },
+    "tainan-map/buyer-comparisons/address-search/h21-37d500287c75.json": {
+      "bytes": 99803,
+      "sha256": "37d500287c7546c16478b12016a2216a2d752ea63cdf37a2d58b968d07c93f58"
+    },
+    "tainan-map/buyer-comparisons/address-search/h22-bf73c7fad814.json": {
+      "bytes": 112555,
+      "sha256": "bf73c7fad8140c5cfeb5aa9ef4df44e6c6dc798a0ad02ee26f2a9ce41827a639"
+    },
+    "tainan-map/buyer-comparisons/address-search/h23-cf7de8882ef5.json": {
+      "bytes": 88513,
+      "sha256": "cf7de8882ef5530874633014d1959c2b02b28b9e3ace7e003ca453b7c407b95e"
+    },
+    "tainan-map/buyer-comparisons/address-search/h24-553dd7ea9b9c.json": {
+      "bytes": 53224,
+      "sha256": "553dd7ea9b9c5720e711902a420b9f9f6b3dd270664bea5796cd7cdee676cf59"
+    },
+    "tainan-map/buyer-comparisons/address-search/h25-dbc44b1ffe34.json": {
+      "bytes": 86766,
+      "sha256": "dbc44b1ffe34c3c1873b6348ca9640d482ef4a38db086701078a258c5fe4caa2"
+    },
+    "tainan-map/buyer-comparisons/address-search/h26-c10ccd4faa63.json": {
+      "bytes": 98802,
+      "sha256": "c10ccd4faa6371ecd6043f7462b9030ecfa6c3d0e9f838ec329fbe2987e5515d"
+    },
+    "tainan-map/buyer-comparisons/address-search/h27-545e932d22b9.json": {
+      "bytes": 80438,
+      "sha256": "545e932d22b96b636d3406bfb67549531282a89502430a70baec4db77eae8781"
+    },
+    "tainan-map/buyer-comparisons/address-search/h28-6e022ffc7d2c.json": {
+      "bytes": 90665,
+      "sha256": "6e022ffc7d2cf2c916dcd49af06488833b62e2abce9d4c41a0893e259b352378"
+    },
+    "tainan-map/buyer-comparisons/address-search/h29-499a1efc227e.json": {
+      "bytes": 74824,
+      "sha256": "499a1efc227e4c547c09ad6192f579b89596c035138336f0431b2b9ef9551813"
+    },
+    "tainan-map/buyer-comparisons/address-search/h30-e5e15181aafc.json": {
+      "bytes": 81265,
+      "sha256": "e5e15181aafca1adffcccbf0c291c8537378811c80d3505d65aaa2435964d6fd"
+    },
+    "tainan-map/buyer-comparisons/address-search/h31-49bf3b1dd4b1.json": {
+      "bytes": 70565,
+      "sha256": "49bf3b1dd4b1305c2680c99f8f281a2e1017fc77829c1da7a63231469d0e4dbb"
+    },
+    "tainan-map/buyer-comparisons/address-search/h32-455e2b1296eb.json": {
+      "bytes": 80657,
+      "sha256": "455e2b1296ebc3925c1a7255eae5faf60c72f052805cf5655fbf04d23d5502a4"
+    },
+    "tainan-map/buyer-comparisons/address-search/h33-5534c597ad75.json": {
+      "bytes": 65618,
+      "sha256": "5534c597ad75a58e821743f9d39a9453554b39a912c3c1d7a19ed8a92233afc5"
+    },
+    "tainan-map/buyer-comparisons/address-search/h34-958e327c61a6.json": {
+      "bytes": 42108,
+      "sha256": "958e327c61a61d56069817bd556cf3f4ad1966552a14ffbe37cbbd36d2d32d97"
+    },
+    "tainan-map/buyer-comparisons/address-search/h35-48a385d72cb4.json": {
+      "bytes": 62308,
+      "sha256": "48a385d72cb40f57f759f062297c7531b6d005a77419274bd94aee069b6b95ff"
+    },
+    "tainan-map/buyer-comparisons/address-search/h36-64019d349de2.json": {
+      "bytes": 70826,
+      "sha256": "64019d349de2b12dccea9573d3ece8a0fdb15a2c8d34314180ac25e852408e74"
+    },
+    "tainan-map/buyer-comparisons/address-search/h37-ba631163bd5b.json": {
+      "bytes": 57466,
+      "sha256": "ba631163bd5b5bba67dca1053b69dc101aeb3ee8e53d7e21c696198a540f2b4d"
+    },
+    "tainan-map/buyer-comparisons/address-search/h38-d9787ba5a94e.json": {
+      "bytes": 67402,
+      "sha256": "d9787ba5a94ea2956480d5cb5b3de2969dfc27310128737026b21705f7658ddd"
+    },
+    "tainan-map/buyer-comparisons/address-search/h39-b25dd78f597b.json": {
+      "bytes": 53441,
+      "sha256": "b25dd78f597bdc4895a947000764dcad3d5d5206cf14d38c2a98de7281fcec2a"
+    },
+    "tainan-map/buyer-comparisons/address-search/h40-175c61876655.json": {
+      "bytes": 52387,
+      "sha256": "175c618766552bbe4d5d1197eb1716130e6c191929336a0202faf27894159401"
+    },
+    "tainan-map/buyer-comparisons/address-search/h41-57710fb3393b.json": {
+      "bytes": 48690,
+      "sha256": "57710fb3393bc2541c3a414c6154b80a43ccfd5d8d2a240c90dcb7361e4fc4e1"
+    },
+    "tainan-map/buyer-comparisons/address-search/h42-aeb4222fc933.json": {
+      "bytes": 54140,
+      "sha256": "aeb4222fc9338c685c8d9a34da895adf56ff89a4c0e0938983e47a932af36e8a"
+    },
+    "tainan-map/buyer-comparisons/address-search/h43-4f35ac09865b.json": {
+      "bytes": 45973,
+      "sha256": "4f35ac09865ba11d404e03f9a9cd15bc13d963a2008310a4c063672aeb8114ac"
+    },
+    "tainan-map/buyer-comparisons/address-search/h44-f6f61b28003e.json": {
+      "bytes": 28053,
+      "sha256": "f6f61b28003e7dc68cd20839bf94cfcdea4a9143f25b3327d8bc9c32bcc4016b"
+    },
+    "tainan-map/buyer-comparisons/address-search/h45-1aaf18125d12.json": {
+      "bytes": 42939,
+      "sha256": "1aaf18125d120f213a9701f684736b85dfbfd4797a766509bc981161bbae0cb2"
+    },
+    "tainan-map/buyer-comparisons/address-search/h46-b615207c59ac.json": {
+      "bytes": 47439,
+      "sha256": "b615207c59ac84db7fda27c9777ea7b2e70960ef22f2f93b772d4a5d35e02fda"
+    },
+    "tainan-map/buyer-comparisons/address-search/h47-495889b3d9a9.json": {
+      "bytes": 39674,
+      "sha256": "495889b3d9a925ed929930e780dc184cf2655bf88f866f3233c035ec79221a8b"
+    },
+    "tainan-map/buyer-comparisons/address-search/h48-fab9d7711429.json": {
+      "bytes": 40710,
+      "sha256": "fab9d771142961280a55174025c63247a974ec2b53f2c59d314adab3930eacbd"
+    },
+    "tainan-map/buyer-comparisons/address-search/h49-a8e6b5710661.json": {
+      "bytes": 37889,
+      "sha256": "a8e6b5710661e81815ecf28b0b7240e2b1cca8bc86405679bf953132ad5181f2"
+    },
+    "tainan-map/buyer-comparisons/address-search/h50-7a157142f399.json": {
+      "bytes": 44472,
+      "sha256": "7a157142f39900f4d45b816d603219b7eb29b4061d8a142910aec34d2e9ac40f"
+    },
+    "tainan-map/buyer-comparisons/address-search/h51-df8d67c79a92.json": {
+      "bytes": 42308,
+      "sha256": "df8d67c79a92d072a99dff713c3bf88c75ab23c54c66ea55e445ffa3216ce26c"
+    },
+    "tainan-map/buyer-comparisons/address-search/h52-9b2f516fe41d.json": {
+      "bytes": 48990,
+      "sha256": "9b2f516fe41dd5c4a4f5695e333ce41c47127e6ea5b6ae4ba433f26b1c60545d"
+    },
+    "tainan-map/buyer-comparisons/address-search/h53-d9ff0f1e09f2.json": {
+      "bytes": 41911,
+      "sha256": "d9ff0f1e09f2921c6ab99258b0b75e91619ea268c982cfa7fdbae876450e82a1"
+    },
+    "tainan-map/buyer-comparisons/address-search/h54-aa97d3abce5a.json": {
+      "bytes": 27647,
+      "sha256": "aa97d3abce5a11b42d2b678b5df7f6269e80621af4f69260affdd249866e721f"
+    },
+    "tainan-map/buyer-comparisons/address-search/h55-ce9afdada28a.json": {
+      "bytes": 38848,
+      "sha256": "ce9afdada28ac2e158292b9ce2ba880f7245729c3a613d657a6b8ac05d8f501a"
+    },
+    "tainan-map/buyer-comparisons/address-search/h56-c937060e3982.json": {
+      "bytes": 44116,
+      "sha256": "c937060e3982735fc4ae56e176e3964300e219d52229165487c0186ea9053f76"
+    },
+    "tainan-map/buyer-comparisons/address-search/h57-1b8e0966710e.json": {
+      "bytes": 36180,
+      "sha256": "1b8e0966710e7715ac593af07637112431cccd89de13a1838bf39b64d2e5f513"
+    },
+    "tainan-map/buyer-comparisons/address-search/h58-de7c0e38fb72.json": {
+      "bytes": 42259,
+      "sha256": "de7c0e38fb7206da8c5282a74a34ccb69be9a973150d742e8fb0643133c9057a"
+    },
+    "tainan-map/buyer-comparisons/address-search/h59-a32a02072b88.json": {
+      "bytes": 36022,
+      "sha256": "a32a02072b8852e7a3e3fc3769eb78979e5058e6d69f038dc8cae77ddae898b8"
+    },
+    "tainan-map/buyer-comparisons/address-search/h60-516d5c725927.json": {
+      "bytes": 38133,
+      "sha256": "516d5c725927affceb593c0bd03470e9c039f4256cde4119e053d405bcfa9aa9"
+    },
+    "tainan-map/buyer-comparisons/address-search/h61-2b1e4750b712.json": {
+      "bytes": 36293,
+      "sha256": "2b1e4750b7125fa07ad3fc65a5984d20803df856e6576c7a7aaf01b284487aa2"
+    },
+    "tainan-map/buyer-comparisons/address-search/h62-ea010a048cfe.json": {
+      "bytes": 39002,
+      "sha256": "ea010a048cfe3a63233a1a630528148e06e19698d002d597b90ca861345078ab"
+    },
+    "tainan-map/buyer-comparisons/address-search/h63-841e412298bf.json": {
+      "bytes": 35619,
+      "sha256": "841e412298bfb7a3053442fe8f04d9aff1dc07882983560783590e9244e74477"
+    },
+    "tainan-map/buyer-comparisons/address-search/manifest.json": {
+      "bytes": 9940,
+      "sha256": "2c6f190595408359f6b41b6e967d2b4d907a3fc02db048a00413c0fa492b98c5"
     },
     "tainan-map/buyer-comparisons/c01-581159210332.csv": {
       "bytes": 228677,
@@ -1910,8 +2178,8 @@
       "sha256": "7700489413e2d3fb8f6d8317a6d77ae88446d0a4b36462c47bca409934cef847"
     },
     "tainan-map/door-map.js": {
-      "bytes": 23935,
-      "sha256": "165e9bc36d55cd3ef212d4a032643a4f730deb8f1867e29da9396441700cb7d1"
+      "bytes": 24959,
+      "sha256": "24bc01ab7d0e68ca5752d84d078fce84880cb1c3b8c3e2edb6d663adff3a349d"
     },
     "tainan-map/environment-fault.js": {
       "bytes": 62205,
@@ -1945,6 +2213,10 @@
       "bytes": 7079,
       "sha256": "6613481239dc83e0a5fece376a318c889df5c31284adefebdc4282d60a6f2db1"
     },
+    "tainan-map/first-use.css": {
+      "bytes": 2486,
+      "sha256": "25c38f29d77784ccf4923af42ab2370fd7f23725db994590dc0e5965dca16f97"
+    },
     "tainan-map/floor-gaps.css": {
       "bytes": 7656,
       "sha256": "b500eab1c41492e675c2d2f109c5b2a4422768a137f027f54fb8496dfdde86a3"
@@ -1966,8 +2238,8 @@
       "sha256": "68b8dfc87f5fa0ad8c3ffc52a74dcc58152e9147d5cbab525ab4e00e7c01b6de"
     },
     "tainan-map/index.html": {
-      "bytes": 16925,
-      "sha256": "fd104aa6fc786f00346c95ca4b21b1d2dea62101877d56c13cd658e26d5f3faa"
+      "bytes": 17395,
+      "sha256": "5864d39a1ab8c14a917eb04b3dafab47040cc12bb7ad9ef41138b2e8db700e3b"
     },
     "tainan-map/life-data.js": {
       "bytes": 145548,

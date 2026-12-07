@@ -1,0 +1,65 @@
+.price-prompt {
+  font-size: 18px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.explorer .search-box, .district-focused .explorer .search-box {
+  margin-block: 0;
+  border-color: #6b907e;
+}
+.explorer .search-box input {min-width: 0; font-size: 16px;}
+#search::-webkit-search-cancel-button {display: none;}
+.explorer .search-box button {min-width: 44px; min-height: 44px;}
+.lookup-example {display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; margin-bottom: 8px; color: #466155; font-size: 14px;}
+.lookup-example button, #backToLookup {
+  min-height: 44px;
+  padding: 2px 3px;
+  border: 0;
+  background: transparent;
+  color: #205c44;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#backToLookup {margin-bottom: 6px;}
+.price-tools {margin-bottom: 12px; border-block: 1px solid #ccdbce; color: #294c3d;}
+.price-tools > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 2px;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.price-tools > summary small {margin-inline-start: 5px; font-size: 12px; font-weight: 450; color: #4d685a;}
+.price-tools .door-entry, .price-tools .market-entries {margin: 0 0 8px;}
+.price-tools .door-entry {gap: 6px;}
+.price-tools .door-entry button {font-size: 14px;}
+.price-tools .market-entries .studio-sample {width: auto;}
+.first-door-hits {min-width: 0;}
+.first-door-hits button {min-height: 44px; max-width: 100%; overflow-wrap: anywhere;}
+.first-door-hits [data-first-door] {
+  padding: 10px 12px;
+  border: 1px solid #b4cdbb;
+  border-inline-start: 3px solid #297054;
+  color: #1c4936;
+  font-size: 15px;
+}
+.first-door-hits [data-first-door] small {font-size: 13px; color: #38614c;}
+.first-door-hits select {min-height: 44px; font-size: 16px;}
+.search-results:has([data-first-door]) > .community-no-match {display: none;}
+.explorer :is(.lookup-example,.price-tools,.first-door-hits) :focus-visible, #backToLookup:focus-visible {
+  outline: 2px solid #216448;
+  outline-offset: 2px;
+}
+body:not([data-guide="price"]) :is(.lookup-example,.price-tools),
+body.door-mode :is(.lookup-example,.price-tools),
+.explorer > .search-results:not([hidden]) + .lookup-example {display: none;}
+@media (max-width: 900px) {
+  .lookup-example, .price-tools {order: -2; margin-inline: max(16px,calc((100vw - 660px)/2));}
+  .lookup-example {margin-bottom: 3px;}
+  .price-tools {margin-bottom: 10px;}
+  .explorer > .district-nav {order: 0; margin-top: 16px;}
+}

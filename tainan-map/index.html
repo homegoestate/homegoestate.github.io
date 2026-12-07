@@ -11,14 +11,16 @@
 <link rel="stylesheet" href="door-map.css?v=20261129-consult">
 <link rel="stylesheet" href="buyer-legend.css?v=20261130">
 <link rel="stylesheet" href="district-buyer-examples.css?v=20261130">
+<link rel="stylesheet" href="first-use.css?v=20261207">
 <script src="buyer-sample-audit.js?v=20261202" defer></script>
 <script src="buyer-legend.js?v=20261202" defer></script>
 <script src="district-buyer-examples.js?v=20261202" defer></script>
-<script src="buyer-comparison-ui.js?v=20261130-guide" defer></script>
+<script src="buyer-comparison-ui.js?v=20261207" defer></script>
 <script src="buyer-history.js?v=20261130-guide" defer></script>
 <script src="buyer-coverage.js?v=20261202" defer></script>
 <script src="community-comparisons.js?v=20261202" defer></script>
-<script src="door-map.js?v=20261202" defer></script>
+<script src="door-map.js?v=20261207" defer></script>
+<script src="address-search.js?v=20261207" defer></script>
 </head>
 <body class="catalog-loading" data-guide="price"><div id="catalogLoadStatus" class="catalog-load-status" role="status" aria-live="polite"><strong>正在開啟台南房產地圖</strong><p>先載入社區名冊與均價；點開社區後，再下載該區成交明細。</p><button id="catalogRetry" type="button" hidden>重新載入</button><a href="../index.html">回官網首頁</a></div><noscript><p>互動地圖需要啟用 JavaScript。<a href="https://lvr.land.moi.gov.tw/">也可前往內政部實價登錄查詢。</a></p></noscript>
 <header class="masthead">
@@ -29,27 +31,33 @@
 <aside class="explorer">
 <div class="guide-heading"><h1>台南房產地圖</h1></div>
 <nav class="guide-tabs" aria-label="選擇想了解的事">
-<button type="button" data-guide-task="price" aria-pressed="true">查樓價</button><button type="button" data-guide-task="population" aria-pressed="false">比人口</button><button type="button" data-guide-task="story" aria-pressed="false">讀故事</button></nav>
+<button type="button" data-guide-task="price" aria-pressed="true">查房價</button><button type="button" data-guide-task="population" aria-pressed="false">比人口</button><button type="button" data-guide-task="story" aria-pressed="false">讀地方故事</button></nav>
 <section id="guidePopulation" class="guide-content" aria-label="各區人口比較" hidden>
 <label class="guide-label" for="populationDistrict">想看哪一區的人口？</label><select id="populationDistrict"><option value="">全市總覽</option></select>
 <div class="pop-stat" aria-live="polite"><small id="populationCaption">臺南市戶籍人口</small><strong><span id="populationCount"></span><em> 人</em></strong><a id="populationSource" target="_blank" rel="noopener"></a></div>
 <div id="populationNext" class="pop-links" hidden><button id="populationToPrices" type="button">查這區房價 →</button><button id="populationToStory" type="button">讀這區故事 →</button></div>
 <h2>哪裡住的人最多？</h2><ol class="pop-ranking" id="populationRanking"></ol><details class="pop-more"><summary>展開其餘行政區排名</summary><ol class="pop-ranking" id="populationRest" start="4"></ol></details></section>
 <section id="guideStory" class="guide-content" aria-label="行政區地方故事" hidden></section>
-<div class="door-entry"><button id="doorMapToggle" type="button" aria-pressed="false" aria-controls="doorBrowser">門牌樓層地圖 <span aria-hidden="true">↗</span></button><button id="doorComparableBrowse" type="button">找可逐筆比較的門牌</button><button id="openDistrictBuyerExamples" type="button" aria-haspopup="dialog">看各區樓層成交實例</button><div class="buyer-entry-help"><button type="button" id="buyerLegendGuide" data-buyer-legend="samples" aria-haspopup="dialog">小燈怎麼判定？</button><button id="doorPairLocate" type="button">看建平七街 560 號實例 ↗</button></div></div>
+<label class="guide-label price-prompt" for="search">想查哪個門牌或社區？</label>
+<div id="atlasStats" class="atlas-stats" aria-label="全市名冊概況"></div>
+<div class="search-box" role="search" aria-label="房產查詢"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="輸入門牌、社區名稱或路名" autocomplete="off" enterkeyhint="search"><button id="clearSearch" hidden aria-label="清除搜尋" type="button">×</button></div>
+<div id="searchResults" class="search-results" hidden></div>
+<div class="lookup-example"><span>手上沒有地址？</span><button id="tryDoorSearch" type="button">試查建平七街560號 <span aria-hidden="true">→</span></button></div>
+<details id="priceTools" class="price-tools">
+  <summary>其他查詢方式 <small>依區找門牌、查預售</small></summary>
+  <div class="door-entry"><button id="doorMapToggle" type="button" aria-pressed="false" aria-controls="doorBrowser">依行政區找門牌</button><button id="doorComparableBrowse" type="button">只找可逐筆比較的門牌</button><button id="openDistrictBuyerExamples" type="button" aria-haspopup="dialog">看各區樓層成交實例</button><div class="buyer-entry-help"><button type="button" id="buyerLegendGuide" data-buyer-legend="samples" aria-haspopup="dialog">小燈怎麼判定？</button><button id="doorPairLocate" type="button">在地圖定位建平七街560號</button></div></div>
+  <div class="market-entries"><button type="button" id="openMarket" aria-haspopup="dialog">查建物買賣／預售成交 <span aria-hidden="true">↗</span></button><button type="button" id="studioSample" class="studio-sample" hidden><span>試看樓層價差</span><strong>文化劍橋社區 ↗</strong></button></div>
+</details>
 <section id="doorBrowser" hidden aria-label="查門牌樓層地圖">
+  <button id="backToLookup" type="button">← 回到搜尋</button>
   <label for="doorDistrict">行政區</label><select id="doorDistrict" aria-label="門牌地圖行政區"></select>
-  <label for="doorBuyerFilter">想找哪種成交？</label><select id="doorBuyerFilter"><option value="all">所有門牌</option><option value="comparable">可逐筆比較</option><option value="reference">僅供參考</option><option value="history">有同門牌歷次成交</option><option value="historyOnly">僅看歷次（沒有合適配對）</option><option value="unavailable">無法配對</option></select>
   <label for="doorQuery">搜尋本區門牌</label><input id="doorQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="輸入路名或門牌">
+  <label for="doorBuyerFilter">要看哪些門牌？</label><select id="doorBuyerFilter"><option value="all">所有門牌</option><option value="comparable">可逐筆比較</option><option value="reference">僅供參考</option><option value="history">有同門牌歷次成交</option><option value="historyOnly">僅看歷次（沒有合適配對）</option><option value="unavailable">無法配對</option></select>
   <p id="doorMapStatus" role="status"></p><button id="doorRetry" type="button" hidden>重新載入門牌</button><div id="doorMatches"></div>
   <div id="buyerCoverage"></div>
 </section>
-<label class="guide-label price-prompt" for="search">想查哪個社區、路段或建案？</label>
-<div id="atlasStats" class="atlas-stats" aria-label="全市名冊概況"></div>
-<label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="輸入社區、路名或行政區" autocomplete="off" aria-label="搜尋全市社區、路名、行政區"><button id="clearSearch" hidden aria-label="清除搜尋" type="button">×</button></label><div id="searchResults" class="search-results" hidden></div>
-<div class="market-entries"><button type="button" id="openMarket" aria-haspopup="dialog">查建物買賣／預售成交 <span aria-hidden="true">↗</span></button><button type="button" id="studioSample" class="studio-sample" hidden><span>試看樓層價差</span><strong>文化劍橋社區 ↗</strong></button></div>
 <div id="market-pulse"></div>
-<div class="district-nav"><label class="select-label" for="districtSelect">依行政區找房</label><select id="districtSelect"><option value="">全市社區</option></select></div>
+<div class="district-nav"><label class="select-label" for="districtSelect">依區瀏覽社區</label><select id="districtSelect"><option value="">全市社區</option></select></div>
 <div id="districtShortcuts" class="shortcuts"></div>
 <section class="district-summary" aria-live="polite"><span class="eyebrow" id="sceneLabel">THE WHOLE CITY</span><div class="section-title"><h2 id="districtTitle">全市社區名冊</h2><span class="snapshot-tag">來源快照</span></div><p id="districtDescription"></p>
 <div class="view-tabs"><button id="marketMode" class="active" aria-pressed="true">社區與均價</button><button id="lifeMode" aria-pressed="false">生活探索</button></div>
@@ -76,5 +84,5 @@
 </main>
 <div id="compareTray" class="compare-tray" hidden><span id="compareNames"></span><button id="compareButton">比較</button><button id="clearCompare" aria-label="清除比較">×</button></div>
 <dialog id="infoDialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="closeDialog" aria-label="關閉視窗">×</button></div><div id="dialogBody"></div></dialog>
-<script src="data-loader.js?v=20261202"></script><script src="district-boundaries.js?v=20261119"></script><script src="life-data.js?v=20261202"></script><script src="analytics-client.js"></script><script src="feedback.js?v=20261119"></script><script src="estimated-positions.js?v=20261104"></script><script src="floor-sales.js?v=20261130-guide"></script><script src="environment-sun.js?v=20261125" defer></script><script src="environment-fault.js?v=20261125-geo" defer></script><script src="environment-records.js?v=20261125" defer></script><script src="environment.js?v=20261125-geo" defer></script><script src="ground-subsidence.js?v=20261125-geo" defer></script><script src="city-geo-layers.js?v=20261125-geo" defer></script><script src="community-ground.js?v=20261130-guide" defer></script><script src="detail-sheet.js?v=20261125-geo" defer></script><script src="population.js?v=20261126" defer></script><script src="district-stories.js?v=20261126" defer></script><script src="atlas-guide.js?v=20261126" defer></script><script src="market-pulse.js?v=20261130-guide" defer></script><script src="address-floors.js?v=20261130-guide" defer></script><script src="market-ledger.js?v=20261202" defer></script><script src="floor-gaps.js?v=20261130-guide" defer></script><script src="scene-city.js?v=20261130-guide" defer></script><script src="scene-building.js?v=20261130-guide" defer></script><script src="studio-sales.js?v=20261129-doors" defer></script><script src="app.js?v=20261130-guide" defer></script>
+<script src="data-loader.js?v=20261202"></script><script src="district-boundaries.js?v=20261119"></script><script src="life-data.js?v=20261202"></script><script src="analytics-client.js"></script><script src="feedback.js?v=20261119"></script><script src="estimated-positions.js?v=20261104"></script><script src="floor-sales.js?v=20261130-guide"></script><script src="environment-sun.js?v=20261125" defer></script><script src="environment-fault.js?v=20261125-geo" defer></script><script src="environment-records.js?v=20261125" defer></script><script src="environment.js?v=20261125-geo" defer></script><script src="ground-subsidence.js?v=20261125-geo" defer></script><script src="city-geo-layers.js?v=20261125-geo" defer></script><script src="community-ground.js?v=20261130-guide" defer></script><script src="detail-sheet.js?v=20261125-geo" defer></script><script src="population.js?v=20261126" defer></script><script src="district-stories.js?v=20261126" defer></script><script src="atlas-guide.js?v=20261126" defer></script><script src="market-pulse.js?v=20261130-guide" defer></script><script src="address-floors.js?v=20261130-guide" defer></script><script src="market-ledger.js?v=20261202" defer></script><script src="floor-gaps.js?v=20261130-guide" defer></script><script src="scene-city.js?v=20261130-guide" defer></script><script src="scene-building.js?v=20261130-guide" defer></script><script src="studio-sales.js?v=20261129-doors" defer></script><script src="app.js?v=20261207" defer></script>
 </body></html>

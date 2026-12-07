@@ -88,7 +88,7 @@
     const url=new URL(source.url);
     link.href=url.href;link.target='_blank';link.rel='noopener';
     link.title=(url.pathname==='/DownloadHistory'?'解壓縮後開啟 ':'開啟 ')+'d_lvr_land_a.csv，第 '+sale.source.record+' 列';
-    link.setAttribute('aria-label',floor(sale)+'，下載內政部'+source.label+'成交原檔，第 '+sale.source.record+' 列');
+    link.setAttribute('aria-label',date(sale.date)+' 成交，'+floor(sale)+'，下載內政部'+source.label+'成交原檔，第 '+sale.source.record+' 列');
     return link;
   }
   function rollingSource(sale,sources) {
@@ -137,8 +137,9 @@
   function saleTable(pair,sources) {
     const {first,second} = pair;
     const table = el('table',undefined,'buyer-values'), head = table.createTHead().insertRow(), body = table.createTBody();
-    table.createCaption().textContent='金額單位為萬元，扣車單價為萬元／坪。';
-    for (const title of ['成交',floor(first),floor(second),'差額']) {
+    table.createCaption().textContent='總價與車位價用萬元，單價用萬元／坪。點日期下的列號可下載內政部原檔。';
+    const headers=pair.type==='repeat' ? ['前一次','後一次'] : [floor(first),floor(second)];
+    for (const title of ['成交',...headers,'差額']) {
       const cell = el('th',title);cell.scope='col';head.append(cell);
     }
     function row(label,values) {
@@ -174,13 +175,14 @@
     box.dataset.pairType=pair.type;box.dataset.pairStatus=pair.status || building.status;
     const gap = unitDifference(first,second), lead=el('div',undefined,'buyer-conclusion');
     const firstFloor=floor(first), secondFloor=floor(second);
-    lead.append(el('span',pair.type==='repeat' ? '後一次成交比前一次' : secondFloor+' 比 '+firstFloor),
+    const comparison=pair.type==='repeat' ? firstFloor+' 後一次比前一次' : secondFloor+' 比 '+firstFloor;
+    lead.append(el('span',comparison+'，扣車單價相差'),
       el('strong',numeric(gap) ? unitGap(gap,true) : '單價無法比較'));
-    const explanations={adjacent:'差額按高樓減低樓計算，限這兩筆成交。',repeat:'差額按後一次減前一次計算，反映不同日期的成交。',unit:'兩戶在同一樓層。差額按右欄減左欄計算，可參考兩戶成交單價。'};
+    const explanations={adjacent:'差額用高樓減低樓，只說明這兩筆成交。',repeat:'差額用後一次減前一次，期間的行情與屋況也可能改變。',unit:'兩戶在同一樓層。差額用第二戶減第一戶，只供同層單價參考。'};
     const scope = el('p',explanations[pair.type],'buyer-scope');
     const cautions = [...new Set(pair.limits || [])];
     const details = el('details',undefined,'buyer-evidence');
-    details.append(el('summary','核對坪數、車位、交易條件與原始備註'));
+    details.append(el('summary','為什麼選這兩筆？核對坪數、車位與原始備註'));
     if (pair.criteria?.length) details.append(notes('選用條件',pair.criteria));
     if (cautions.length) details.append(notes('判讀限制',cautions));
     details.append(saleFacts(first,sources),saleFacts(second,sources));
@@ -281,14 +283,16 @@
       else body.append(bookingLink(district,key,building.door));
       card.append(body);
     } else {
-      card.append(el('p',building.reason || '尚無符合條件的兩筆成交。','buyer-no-pair'),bookingLink(district,key,building.door));
+      card.append(el('p',building.reason || '尚無符合條件的兩筆成交。','buyer-no-pair'));
     }
     if (pairs.length) {
       const coverage=building.pairCount>pairs.length ? '符合 '+format.format(building.pairCount)+' 組，這裡列出 '+pairs.length+' 組。' : '';
       if (coverage || building.reason) card.append(el('p',coverage+(building.reason || ''),'buyer-scope'));
     }
     if (building.historyCount) card.append(window.BuyerHistory.panel(district,key,building.historyCount));
-    card.append(inventory(building));container.replaceChildren(card);
+    card.append(inventory(building));
+    if (!pairs.length) card.append(bookingLink(district,key,building.door));
+    container.replaceChildren(card);
   }
   async function mountBuilding(container,district,key,door) {
     const marker={};mounts.set(container,marker);
