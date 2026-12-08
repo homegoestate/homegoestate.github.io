@@ -67,7 +67,8 @@
       function show() {
         const key = select.value, b = index.buildings[key];
         container.dataset.key = key;
-        place.replaceChildren(window.BuildingPlace.mapLink(b.door,community.district,b.door+' · Google 地圖 ↗'));
+        place.replaceChildren(window.BuildingPlace.mapLink(b.door,community.district,b.door+' · Google 地圖 ↗'),
+          window.BuildingPlace.photoLink(b.door,community.district));
         const multi = Number(community.buildingCount) > 1;
         position.textContent = (multi ? '名冊列 ' + count.format(community.buildingCount) + ' 棟。此處依門牌核算，實際棟號須另核建號或使用執照。' : '') +
           (b.origin === 'door' ? '此門牌也可從門牌圖釘開啟。' : '此門牌從社區名冊開啟，地圖顯示社區參考位置。');

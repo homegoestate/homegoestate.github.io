@@ -1,7 +1,7 @@
 {
-  "version": "official-tainan-map-20261209-mobile-evidence",
-  "preparedAt": "2026-12-08T16:07:28.074142+00:00",
-  "baselineCommit": "ead20e8812e07f0e936d467c4bb782057c936281",
+  "version": "official-tainan-map-20261209-exterior",
+  "preparedAt": "2026-12-08T16:22:06.173892+00:00",
+  "baselineCommit": "2be9211780ba3895eda33d2654195d16e06cd1c3",
   "publicVisitorCountEnabled": false,
   "dataSnapshot": "2026-12-02",
   "files": {
@@ -98,8 +98,8 @@
       "sha256": "53d065b7a0060c6536f0df8f68abee951ae174640056c724a507b7be2171daa3"
     },
     "scripts/check-map-buyer-guide.cjs": {
-      "bytes": 12695,
-      "sha256": "ac2b5a3b656bfa66645d94a14f679162e97ce7b37a43de2d3f147cbd684fbffa"
+      "bytes": 13504,
+      "sha256": "68aa7ec79dea7d3f98ab3165bf601180a79a2d79f8c290478327c572cd326793"
     },
     "scripts/check-map-community-sample-sources.py": {
       "bytes": 17612,
@@ -190,8 +190,8 @@
       "sha256": "adab7061008edb5a40399ad0ec86b4c94e9dc722363f97486115019d982e734a"
     },
     "tainan-map/app.js": {
-      "bytes": 110639,
-      "sha256": "9d848fd8813a199321123791233ef103ccc6ae337a3af2b5911ab365e2e37112"
+      "bytes": 110416,
+      "sha256": "a15aa41513056fa59298a8f4d54bc9f127b8ae32fce2bd5dbf875636c01ad432"
     },
     "tainan-map/atlas-guide.css": {
       "bytes": 7457,
@@ -214,12 +214,12 @@
       "sha256": "7058ec4f7b4259e3ce0604ef1d218a50020980085e3ce3ecb9103cff018ef62f"
     },
     "tainan-map/building-place.js": {
-      "bytes": 4455,
-      "sha256": "37ae354ea0b1625099a3f02418e30b0f4013dce8e4e1c1849c1f314e3a227353"
+      "bytes": 6040,
+      "sha256": "d3d01f4dd5541de6da9fb5dfedead32e79a70ea2ca6f3d925973d17ca61bfc27"
     },
     "tainan-map/buyer-comparison-ui.js": {
-      "bytes": 23433,
-      "sha256": "e27362dd7c021d167d56afd991aeb5ae575e657529b539a833c693c716f0f577"
+      "bytes": 23437,
+      "sha256": "9f47708f013b4d93f70889f0459b460d8f5b73d10b6f1081603eab6f1d38a3bc"
     },
     "tainan-map/buyer-comparisons/a01-4962fc530e5f.json": {
       "bytes": 85159,
@@ -1506,8 +1506,8 @@
       "sha256": "1cbacd5b3a45e1933827f2def20602bb6343e4d1b7513c46358cf6f7fc9061a5"
     },
     "tainan-map/community-comparisons.js": {
-      "bytes": 6123,
-      "sha256": "b5509173799f2f0759483a1bfbb4b6a1e766d3be3697ee84b874687ec287a105"
+      "bytes": 6192,
+      "sha256": "891e19374d05a819c95186c367e5feee4c3e74a71e4e25c20f56d64e053808a0"
     },
     "tainan-map/community-ground.css": {
       "bytes": 5209,
@@ -1518,8 +1518,8 @@
       "sha256": "de06f79759d177f444c454e1499dfed93f9c2805cb2905e4bb06191285c0902f"
     },
     "tainan-map/data-loader.js": {
-      "bytes": 3558,
-      "sha256": "d035fdcfed55dcc45b1ec4bb3385a8c882ac220e093280435970064e9fc60e3f"
+      "bytes": 3556,
+      "sha256": "af87d580d7daba8a31dadfa528ffc8277f13e1368e868e083fd39e4bcc107998"
     },
     "tainan-map/data-manifest.json": {
       "bytes": 13194,
@@ -2218,8 +2218,8 @@
       "sha256": "6613481239dc83e0a5fece376a318c889df5c31284adefebdc4282d60a6f2db1"
     },
     "tainan-map/first-use.css": {
-      "bytes": 4064,
-      "sha256": "2f403b1d235ecf0502bb975acd8d5d74d0cb7b5574d9bfaf897a30480d3f570d"
+      "bytes": 4222,
+      "sha256": "bf018e990ccf58660f2de83126c27b1bd624459474d6a70d821cc57538d28182"
     },
     "tainan-map/floor-gaps.css": {
       "bytes": 7656,
@@ -2243,7 +2243,7 @@
     },
     "tainan-map/index.html": {
       "bytes": 17442,
-      "sha256": "00e01757f95229f63934de85800a14934bea4ec64449ffc526333cd2f574a282"
+      "sha256": "b5c13c7ff37d07ab056030365164c87dcd36be617c8882b300e4dc972c6ad079"
     },
     "tainan-map/life-data.js": {
       "bytes": 145548,
@@ -3222,8 +3222,8 @@
       "sha256": "a717ace90bd09a186c35728534e3f81a0d233d32ef756e6bdaeab9cb05d74c63"
     },
     "tainan-map/studio-sales.js": {
-      "bytes": 11759,
-      "sha256": "d0845d31141e714a8f44a85f0acf290c2578f96ce0b63c5beae3411c2186b859"
+      "bytes": 11810,
+      "sha256": "1173970a0738b139a2c10ebe87eee5ea0fe49ad52894c249737141ab73c0dc9d"
     },
     "tainan-map/styles.css": {
       "bytes": 34015,

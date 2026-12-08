@@ -110,7 +110,8 @@
     function displayDoor(preferred, cleared = false) {
       const place = el('.studio-door-place');
       place.replaceChildren();
-      if (door) place.append(window.BuildingPlace.mapLink(door, community.district, 'Google 地圖看這個門牌的外觀 ↗'));
+      if (door) place.append(window.BuildingPlace.mapLink(door, community.district, 'Google 地圖看門牌 ↗'),
+        window.BuildingPlace.photoLink(door, community.district));
       if (scene) { sun=scene.getSun?.() || sun; scene.destroy(); scene=null; }
       const entries = byDoor.get(door) || [];
       const observed = [...new Set(entries.map(r=>r.floor.number))];

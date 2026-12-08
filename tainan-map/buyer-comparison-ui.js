@@ -24,9 +24,9 @@
     const bytes = await response.arrayBuffer();
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)), n=>n.toString(16).padStart(2,'0')).join('');
     if (hash !== digest) throw new Error('Comparison file changed');
-    const text = compressed ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-      : new TextDecoder().decode(bytes);
-    return JSON.parse(text);
+    if (!compressed) return JSON.parse(new TextDecoder().decode(bytes));
+    const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).json();
   }
   function getManifest() {
     if (!manifestRequest) {

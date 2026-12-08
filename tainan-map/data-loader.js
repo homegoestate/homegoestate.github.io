@@ -21,10 +21,9 @@
     const bytes = await fetchBytes(compressed ? entry.gzip : entry.json);
     const expected = compressed ? entry.gzipSha256 : entry.sha256;
     if (crypto.subtle && hex(await crypto.subtle.digest('SHA-256', bytes)) !== expected) throw new Error('資料完整性檢查未通過');
-    const text = compressed
-      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-      : new TextDecoder().decode(bytes);
-    return JSON.parse(text);
+    if (!compressed) return JSON.parse(new TextDecoder().decode(bytes));
+    const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).json();
   }
   window.catalogLoadFailed = () => {
     document.body.classList.add('catalog-loading');

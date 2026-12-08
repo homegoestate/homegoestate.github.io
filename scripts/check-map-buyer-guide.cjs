@@ -44,9 +44,10 @@ async function checkHomeDoor(page) {
   const google = new URL(await door.locator('#doorTitle [data-google-place="address"]').getAttribute('href'));
   assert.equal(google.origin + google.pathname, 'https://www.google.com/maps/search/');
   assert.equal(google.searchParams.get('query'),'臺南市安平區建平七街560號');
-  const street = new URL(await door.locator('[data-google-place="street"]').getAttribute('href'));
-  assert.equal(street.searchParams.get('map_action'),'pano');
-  assert.equal(street.searchParams.get('viewpoint'),'22.9897668,120.172914');
+  const gallery = new URL(await door.locator('[data-building-photos="community"]').getAttribute('href'));
+  assert.equal(gallery.origin + gallery.pathname,'https://market.591.com.tw/102352/album');
+  assert.equal(gallery.searchParams.get('childType'),'shoot');
+  assert.equal(await door.locator('[data-google-place="street"]').count(),0);
   const receipts = door.locator('[data-buyer-originals]');
   await receipts.locator('summary').click();
   const records = receipts.locator('[data-buyer-original-record]');
@@ -68,6 +69,14 @@ async function checkHomeDoor(page) {
   await result.locator(':scope:focus').waitFor();
   assert.equal(await page.locator('#search').inputValue(), query);
   await page.getByRole('button', {name:'清除搜尋'}).click();
+  await visit(page,new URL('?view=doors&district=安平區&door=raw-d1643540758b0756',base).href);
+  const photoSearch = new URL(await door.locator('[data-building-photos="search"]').getAttribute('href'));
+  assert.equal(photoSearch.origin + photoSearch.pathname,'https://www.google.com/search');
+  assert.equal(photoSearch.searchParams.get('q'),'臺南市安平區世平一街8巷20號 建築外觀');
+  assert.equal(await door.locator('[data-google-place="street"]').count(),0);
+  await visit(page,new URL('?community=community-registry-1037',base).href);
+  assert.equal(await page.locator('#detail .address [data-building-photos="community"]').getAttribute('href'),gallery.href);
+  await visit(page,base);
   return {query, doorId, rows};
 }
 async function run(page, profile) {

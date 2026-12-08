@@ -13,7 +13,8 @@
     if (!query) return null;
     const url = new URL('https://www.google.com/maps/search/');
     url.search = new URLSearchParams({api:'1', query});
-    const link = externalLink(url, label || address, 'address');
+    const link = externalLink(url, label || address);
+    link.dataset.googlePlace = 'address';
     if (!label) {
       const app = document.createElement('small');
       app.textContent = 'Google 地圖 ↗';
@@ -23,13 +24,33 @@
     return link;
   }
 
-  function externalLink(url, label, purpose) {
+  function externalLink(url, label) {
     const link = document.createElement('a');
     link.href = url.href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.dataset.googlePlace = purpose;
     link.textContent = label;
+    return link;
+  }
+
+  // The city registry (112南工使字第03316號) names the first door. The Anping
+  // household office and community.yungching.com.tw/building/56920/price
+  // identify the two Jianping 7th St doors. The photos show the whole complex.
+  const photoAddresses = new Set([
+    '臺南市安平區健康二街333號',
+    '臺南市安平區建平七街550號',
+    '臺南市安平區建平七街560號'
+  ]);
+  function photoLink(address, district) {
+    const query = fullAddress(address, district);
+    if (!query) return null;
+    const verified = photoAddresses.has(query);
+    const url = verified ? new URL('https://market.591.com.tw/102352/album?childType=shoot&type=all')
+      : new URL('https://www.google.com/search');
+    if (!verified) url.search = new URLSearchParams({udm:'2',q:query + ' 建築外觀'});
+    const link = externalLink(url, verified ? '看市政大道社區外觀 ↗' : '用門牌找外觀照片 ↗');
+    link.dataset.buildingPhotos = verified ? 'community' : 'search';
+    link.setAttribute('aria-label', verified ? '查看市政大道整個社區的外觀照片' : '用完整門牌在 Google 圖片搜尋' + query + '的建築外觀');
     return link;
   }
 
@@ -38,7 +59,9 @@
         lat < 22 || lat > 24 || lng < 119 || lng > 121) return null;
     const url = new URL('https://www.google.com/maps/@');
     url.search = new URLSearchParams({api:'1', map_action:'pano', viewpoint:[lat,lng].join(',')});
-    return externalLink(url, '看附近街景 ↗', 'street');
+    const link = externalLink(url, '查附近街景 ↗');
+    link.dataset.googlePlace = 'street';
+    return link;
   }
 
   function doorContext(item) {
@@ -48,10 +71,15 @@
     const type = (item.type || '').split(/[（(]/)[0];
     facts.textContent = [type, item.height > 0 ? '地上 ' + item.height + ' 樓' : ''].filter(Boolean).join(' · ');
     if (facts.textContent) box.append(facts);
-    const street = item.plateRow > 0 && streetLink(item.lat, item.lng);
+    const photos = photoLink(item.door, item.district);
+    if (photos) box.append(photos);
+    const hasGallery = photos?.dataset.buildingPhotos === 'community';
+    const street = !hasGallery && item.plateRow > 0 && streetLink(item.lat, item.lng);
     if (street) box.append(street);
     const hint = document.createElement('small');
-    hint.textContent = street ? '看外觀時，轉動街景對照入口門牌。' : '點上方門牌開 Google 地圖，有街景縮圖時可看外觀。';
+    hint.textContent = hasGallery
+      ? '591 相簿收錄整個社區的外觀，找入口請對照門牌。'
+      : '照片搜尋結果請對照門牌與周邊街道。';
     box.append(hint);
     return box;
   }
@@ -67,8 +95,9 @@
     }
     if (options.length === 1) {
       const link = mapLink(options[0], district, options[0] + ' · Google 地圖 ↗');
-      container.replaceChildren(link);
-      const street = /^\d+年官方門牌資料精確匹配/.test(community.positionQuality) &&
+      const photos = photoLink(options[0], district);
+      container.replaceChildren(link, photos);
+      const street = photos.dataset.buildingPhotos !== 'community' && /^\d+年官方門牌資料精確匹配/.test(community.positionQuality) &&
         community.primaryExactAddresses?.length === 1 && streetLink(community.lat, community.lon);
       if (street) container.append(street);
     } else if (options.length > 1) {
@@ -78,7 +107,7 @@
       for (const address of options) select.add(new Option(address, address));
       label.append(select);
       const chosen = document.createElement('span');
-      const show = () => chosen.replaceChildren(mapLink(select.value, district, select.value + ' · Google 地圖 ↗'));
+      const show = () => chosen.replaceChildren(mapLink(select.value, district, select.value + ' · Google 地圖 ↗'), photoLink(select.value, district));
       select.onchange = show;
       container.replaceChildren(label, chosen);
       show();
@@ -96,5 +125,5 @@
     container.classList.add('community-place');
   }
 
-  window.BuildingPlace = Object.freeze({mapLink, doorContext, communityAddress});
+  window.BuildingPlace = Object.freeze({mapLink, photoLink, doorContext, communityAddress});
 })();

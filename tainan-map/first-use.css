@@ -57,7 +57,7 @@
   margin-top: 6px;
 }
 .door-search-choice [data-first-door] {margin: 0;}
-a[data-google-place] {
+a[data-google-place], a[data-building-photos] {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
@@ -82,6 +82,7 @@ a[data-google-place] {
 .community-place summary {cursor: pointer; padding-block: 8px;}
 .community-place label {max-width: 100%; min-width: 0; font-size: 14px;}
 .community-place select {max-width: 100%; min-height: 44px; font-size: 16px;}
+.community-door-place,.studio-door-place,.community-place > span {display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px;}
 .community-door-place,.studio-door-place {margin: 0; font-size: 14px;}
 .buyer-conclusion strong {white-space: normal;}
 .buyer-record [data-buyer-official-file] {display: inline-flex; align-items: center; min-height: 44px;}
