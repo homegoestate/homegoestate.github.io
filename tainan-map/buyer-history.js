@@ -25,11 +25,11 @@
   function historySale({row,ref},ledger,manifest) {
     const [sourceId,record,reason,parts,parkingCount,parkingType,mode,serial,note]=ref;
     const block=el('article',undefined,'buyer-history-sale');
+    if (serial) block.dataset.buyerHistoryRecord=serial;
     const date=/^\d{4}-\d{2}-\d{2}$/.test(row[0]) ? row[0].replaceAll('-','/') : '日期待核（'+String(row[0] || '').replace(/^\?/,'')+'）';
     block.append(el('h4',date+' · '+(row[3] || '移轉層次未載')),el('p',(row[1] || '').normalize('NFKC')));
     const main=el('dl'), add=(dl,label,value)=>dl.append(el('dt',label),el('dd',value));
-    const original=ledger.sources[sourceId], source=el('a','內政部 '+original.label+'原檔第 '+number.format(record)+' 列 ↗');
-    source.href=original.url;source.target='_blank';source.rel='noopener';
+    const original=ledger.sources[sourceId];
     add(main,'成交總價',amount(row[4]));
     add(main,'交易標的',[row[15],parts].filter(Boolean).join(' · ') || '未載');
     const priceConflict=ledger.labels.flags[row[7]].includes('備註載車位、申報零車位');
@@ -42,12 +42,11 @@
     add(main,'車位',parking);
     const net=priceConflict ? null : mode==='none' ? row[4] : priceKnown ? row[4]-row[13] : null;
     add(main,'扣車總價',net>0 ? amount(net) : '無法拆算');
-    block.append(main,source);
-    if (new URL(original.url).pathname==='/Download') {
-      const historic=el('a','按公告日查內政部歷史資料 ↗');
-      historic.href='https://plvr.land.moi.gov.tw/DownloadOpenData';historic.target='_blank';historic.rel='noopener';
-      block.append(el('p','當期檔會更新。請核對 '+original.label+' 與交易編號 '+serial+'。'),historic);
-    }
+    add(main,'內政部原列',original.label+' · 第 '+number.format(record)+' 列');
+    add(main,'交易編號',serial || '未載');
+    block.append(main,window.BuyerComparisons.batchFile(original,record));
+    const notice=window.BuyerComparisons.currentBatchNote([{source:original,serial}]);
+    if (notice) block.append(notice);
     const details=el('details',undefined,'buyer-history-proof'), facts=el('dl');
     details.append(el('summary','看這筆的面積、備註與篩選結果'),facts);
     add(facts,'建物型態',ledger.labels.types[row[2]] || '未載');
@@ -58,7 +57,6 @@
     const unitVerified=net>0 && netArea>0 && row[5]>0 && Math.abs(net/netArea-row[5])<=.50001;
     add(facts,row[15]==='建物' ? '僅建物扣車單價' : '扣車單價',unitVerified ? (row[5]/.3025/10000).toFixed(2)+' 萬／坪' : '無法核對');
     add(facts,'原始備註',note || '原檔空白');
-    add(facts,'交易編號',serial || '未載');
     add(facts,'能否配對',reason===0 ? '通過單筆條件，仍需另一筆符合配對規則。' : manifest.auditReasons[reason]);
     block.append(details);
     return block;

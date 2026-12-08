@@ -49,6 +49,42 @@
 }
 .first-door-hits [data-first-door] small {font-size: 13px; color: #38614c;}
 .first-door-hits select {min-height: 44px; font-size: 16px;}
+.door-search-choice {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+.door-search-choice [data-first-door] {margin: 0;}
+a[data-google-place] {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  color: #205a43;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.search-results .door-search-choice a {font-size: 13px; margin: 0; padding: 0 2px;}
+#doorTitle {min-width: 0;}
+#doorTitle a {flex-wrap: wrap; gap: 0 7px; line-height: 1.25;}
+#doorTitle a small {font: 600 12px/1.4 system-ui,sans-serif; white-space: nowrap;}
+.building-place {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px;
+  margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid #d3e2d7;
+  color: #335644; font-size: 14px; line-height: 1.4;
+}
+.building-place > small {font-size: 13px; color: #496251;}
+.community-place {display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 12px;}
+.community-place > details {flex-basis: 100%; min-width: 0; color: #52695b; font-size: 13px; overflow-wrap: anywhere;}
+.community-place summary {cursor: pointer; padding-block: 8px;}
+.community-place label {max-width: 100%; min-width: 0; font-size: 14px;}
+.community-place select {max-width: 100%; min-height: 44px; font-size: 16px;}
+.community-door-place,.studio-door-place {margin: 0; font-size: 14px;}
+.buyer-conclusion strong {white-space: normal;}
+.buyer-record [data-buyer-official-file] {display: inline-flex; align-items: center; min-height: 44px;}
 .search-results:has([data-first-door]) > .community-no-match {display: none;}
 .explorer :is(.lookup-example,.price-tools,.first-door-hits) :focus-visible, #backToLookup:focus-visible {
   outline: 2px solid #216448;

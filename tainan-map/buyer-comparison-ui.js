@@ -76,56 +76,68 @@
     if (!fixed) return (value>0 ? '+' : value<0 ? '−' : '')+money.format(Math.abs(value));
     return (rounded>0 ? '+' : rounded<0 ? '−' : '')+Math.abs(rounded).toFixed(2);
   }
-  function unitGap(value, appendUnit) {
+  function unitGap(value) {
     if (!numeric(value)) return '無法比較';
     if (value!==0 && Math.abs(value)<.01) return (value>0 ? '+' : '−')+format.format(Math.abs(value)*10000)+' 元／坪';
-    return difference(value,true)+(appendUnit ? ' 萬／坪' : '');
+    return difference(value,true);
   }
-  function officialLink(sale, sources) {
-    const source = sources[sale.source.index];
-    if (!source?.url || !sale.source.record) throw new Error('Missing official reference');
-    const link = el('a','第 '+format.format(sale.source.record)+' 列 ↗');
+  function officialLink(source,record,text) {
+    if (!source?.url || !record) throw new Error('Missing official reference');
+    const link = el('a',text);
     const url=new URL(source.url);
     link.href=url.href;link.target='_blank';link.rel='noopener';
-    link.title=(url.pathname==='/DownloadHistory'?'解壓縮後開啟 ':'開啟 ')+'d_lvr_land_a.csv，第 '+sale.source.record+' 列';
-    link.setAttribute('aria-label',date(sale.date)+' 成交，'+floor(sale)+'，下載內政部'+source.label+'成交原檔，第 '+sale.source.record+' 列');
+    link.title=(url.pathname==='/DownloadHistory'?'解壓後開啟 ':'開啟 ')+'d_lvr_land_a.csv，第 '+record+' 列';
     return link;
   }
-  function rollingSource(sale,sources) {
-    const source=sources[sale.source.index];
-    return /^moi-current-\d{8}\.csv$/.test(source.file) && new URL(source.url).pathname==='/Download';
+  function batchFile(source,record) {
+    const path=new URL(source.url).pathname;
+    const label=path==='/DownloadSeason' ? '下載這季的官方 CSV'
+      : path==='/DownloadHistory' ? '下載這期官方壓縮檔' : '下載目前公告的 CSV（會換期）';
+    const link=officialLink(source,record,label+' ↗');
+    link.dataset.buyerOfficialFile='';
+    link.setAttribute('aria-label',label+'，'+source.label+'，第 '+record+' 列');
+    return link;
   }
-  function currentBatchNote(sales,sources) {
-    const notice=el('div',undefined,'buyer-caution');
-    for (const sale of sales) {
-      const source=sources[sale.source.index];
-      notice.append(el('p',floor(sale)+' · '+source.label+' · 交易編號 '+sale.serial+'。'));
-    }
+  function currentBatchNote(refs) {
+    const current=refs.filter(ref=>new URL(ref.source.url).pathname==='/Download');
+    if (!current.length) return null;
+    const labels=current.map(ref=>ref.source.label+'、交易編號 '+(ref.serial || '未載'));
+    const note=el('p','當期下載網址會換期。請按 '+labels.join(' 或 ')+' 核對。','buyer-caution');
     const historic=el('a','按公告日查內政部歷史資料 ↗');
     historic.href='https://plvr.land.moi.gov.tw/DownloadOpenData';historic.target='_blank';historic.rel='noopener';
-    notice.append(el('p','這筆資料的當期下載網址會隨公告更換。若檔案已換期，請按上述公告日期找到批次，開啟 d_lvr_land_a.csv 並核對交易編號。'),historic);
-    return notice;
+    note.append(' ',historic);
+    return note;
   }
-  function saleFacts(sale, sources) {
+  const grossLabel = sale => sale.parkingCount ? '含車總價' : '成交總價';
+  const totalPrice = value => numeric(value) ? money.format(wan(value))+' 萬元' : '無法拆算';
+  const size = value => numeric(value) ? format.format(value)+' ㎡（'+(value/sqmPerPing).toFixed(2)+' 坪）' : '未載';
+  function originalRecord(sale,sources) {
+    const source=sources[sale.source.index];
+    const block=el('section',undefined,'buyer-record'), list=el('dl');
+    block.dataset.buyerOriginalRecord=sale.serial;
+    block.append(el('h4',floor(sale)+' · '+date(sale.date)),el('p',sale.address.normalize('NFKC'),'buyer-scope'),list);
+    const add=(label,value)=>list.append(el('dt',label),el('dd',value));
+    add(grossLabel(sale),totalPrice(sale.grossTwd));
+    add('車位',sale.parkingCount
+      ? [sale.parkingType,sale.parkingCount+' 個',totalPrice(sale.parkingTwd)].join(' · ') : '無車位');
+    if (sale.parkingCount) add('扣車總價',totalPrice(sale.netTwd));
+    add('內政部原列',source.label+' · 第 '+format.format(sale.source.record)+' 列');
+    add('交易編號',sale.serial);
+    block.append(batchFile(source,sale.source.record));
+    return block;
+  }
+  function saleFacts(sale) {
     const block = el('section',undefined,'buyer-record'), list = el('dl');
     const add = (label,value) => list.append(el('dt',label),el('dd',value));
-    const size = value => numeric(value) ? format.format(value)+' ㎡（'+(value/sqmPerPing).toFixed(2)+' 坪）' : '未載';
-    block.append(el('h5',sale.address.normalize('NFKC')),list);
-    add('成交日期',date(sale.date));
+    block.append(el('h5',floor(sale)+' · '+date(sale.date)),list);
     add('格局／用途',[sale.layout,sale.mainUse].filter(Boolean).join(' · ') || '未載');
     add('建物型態',sale.buildingType || '未載');
     add('交易標的',[sale.target,sale.parts].filter(Boolean).join(' · ') || '未載');
     add('移轉面積',size(sale.areaM2));
-    add('車位',sale.parkingCount===0 ? '無車位' : [numeric(sale.parkingCount) ? sale.parkingCount+' 個' : '數量未載',sale.parkingType || '類型未載',
-      sale.parkingTwd>0 ? money.format(wan(sale.parkingTwd))+' 萬元' : '價款未分列',sale.parkingM2>0 ? size(sale.parkingM2) : '面積未分列'].join(' · '));
+    if (sale.parkingCount) add('車位面積',size(sale.parkingM2));
     add('扣車後面積',size(sale.netM2));
-    add('扣車後總價',numeric(sale.netTwd) ? money.format(wan(sale.netTwd))+' 萬元' : '無法拆算');
     add('官方單價',sale.unitTwdPerM2>0 ? format.format(sale.unitTwdPerM2)+' 元／㎡' : '未載');
     add('原始備註',sale.note || '原檔空白');
-    add('交易編號',sale.serial || '未載');
-    const source = el('p','內政部 '+sources[sale.source.index].label+' · ');
-    const ref=officialLink(sale,sources);
-    source.append(ref,el('small','（'+ref.title+'）'));block.append(source);
     return block;
   }
   function notes(heading, entries) {
@@ -137,7 +149,7 @@
   function saleTable(pair,sources) {
     const {first,second} = pair;
     const table = el('table',undefined,'buyer-values'), head = table.createTHead().insertRow(), body = table.createTBody();
-    table.createCaption().textContent='總價與車位價用萬元，單價用萬元／坪。點日期下的列號可下載內政部原檔。';
+    table.createCaption().textContent='總價、車位價以萬元計，單價為萬元／坪。列號連到內政部整批原檔。';
     const headers=pair.type==='repeat' ? ['前一次','後一次'] : [floor(first),floor(second)];
     for (const title of ['成交',...headers,'差額']) {
       const cell = el('th',title);cell.scope='col';head.append(cell);
@@ -152,10 +164,12 @@
     }
     function metric(label,a,b,fixed=false,gap=delta(a,b)) {
       const fmt = value => numeric(value) ? (fixed ? value.toFixed(2) : money.format(value)) : '無法拆算';
-      row(label,[fmt(a),fmt(b),fixed ? unitGap(gap,false) : difference(gap)]);
+      row(label,[fmt(a),fmt(b),fixed ? unitGap(gap) : difference(gap)]);
     }
     function dateAndSource(sale) {
-      const link=officialLink(sale,sources), record=el('small',link.textContent);
+      const source=sources[sale.source.index], title='第 '+format.format(sale.source.record)+' 列 ↗';
+      const link=officialLink(source,sale.source.record,title), record=el('small',title);
+      link.setAttribute('aria-label',date(sale.date)+' 成交，'+floor(sale)+'，下載內政部'+source.label+'成交原檔，第 '+sale.source.record+' 列');
       const time=el('time');time.dateTime=sale.date;
       const [year,month,day]=sale.date.split('-');
       time.append(el('span',year+'/'),el('span',month+'/'+day));
@@ -169,42 +183,71 @@
     metric('扣車總價',wan(first.netTwd),wan(second.netTwd));
     return table;
   }
-  function pairBody(pair, building, sources) {
-    const {first,second} = pair;
-    const box = el('div',undefined,'buyer-pair-body');
-    box.dataset.pairType=pair.type;box.dataset.pairStatus=pair.status || building.status;
-    const gap = unitDifference(first,second), lead=el('div',undefined,'buyer-conclusion');
-    const firstFloor=floor(first), secondFloor=floor(second);
-    const comparison=pair.type==='repeat' ? firstFloor+' 後一次比前一次' : secondFloor+' 比 '+firstFloor;
-    lead.append(el('span',comparison+'，扣車單價相差'),
-      el('strong',numeric(gap) ? unitGap(gap,true) : '單價無法比較'));
-    const explanations={adjacent:'差額用高樓減低樓，只說明這兩筆成交。',repeat:'差額用後一次減前一次，期間的行情與屋況也可能改變。',unit:'兩戶在同一樓層。差額用第二戶減第一戶，只供同層單價參考。'};
-    const scope = el('p',explanations[pair.type],'buyer-scope');
-    const cautions = [...new Set(pair.limits || [])];
-    const details = el('details',undefined,'buyer-evidence');
-    details.append(el('summary','為什麼選這兩筆？核對坪數、車位與原始備註'));
-    if (pair.criteria?.length) details.append(notes('選用條件',pair.criteria));
-    if (cautions.length) details.append(notes('判讀限制',cautions));
-    details.append(saleFacts(first,sources),saleFacts(second,sources));
-    const kind=el('p',pair.label+' · '+statusLabel(pair.status || building.status),'buyer-kind');
-    if (window.BuyerLegend) kind.append(window.BuyerLegend.trigger('pairs','這組怎麼判定？'));
-    box.append(kind,lead,scope);
-    const grossGap=delta(first.grossTwd,second.grossTwd), netGap=delta(first.netTwd,second.netTwd);
-    if (grossGap*netGap<0) {
-      const parkingGap=delta(first.parkingTwd,second.parkingTwd);
-      const amount=v=>(v<0?'少 ':'多 ')+money.format(Math.abs(wan(v)))+' 萬';
-      const which=pair.type==='repeat' ? '後一次成交' : floor(second);
-      box.append(el('p',which+'的車位價'+amount(parkingGap)+'，含車總價'+amount(grossGap)+'，扣車後房地反而'+amount(netGap)+'。','buyer-explain'));
+  function pairScope(pair,building) {
+    const time=pair.daysApart ? '兩筆相隔 '+format.format(pair.daysApart)+' 天。'
+      : '同日的兩筆是否一起議價，原檔未載。';
+    if (pair.type==='unit') return time+'這組只供參考同樓層不同戶的單價。';
+    if ((pair.status || building.status)==='reference') {
+      let why;
+      if (pair.type==='adjacent' && !pair.first.unitSuffix) why='門牌沒寫戶別，無法確認上下兩戶是否對齊。';
+      else if (building.origin==='ledger') why='成交門牌文字相同，實際位置仍待核對。';
+      else if (pair.limits?.some(line=>line.includes('棟號'))) why='這兩筆是否屬於同一棟，仍待核對。';
+      else if (pair.first.floor===1 || pair.second.floor===1) why='一樓的使用條件可能和樓上不同。';
+      else if (pair.daysApart>90) why='不同時點的行情也會影響價差。';
+      else why='兩戶扣掉車位後的面積相差 '+format.format(Math.abs(pair.first.netM2-pair.second.netM2))+' 平方公尺。';
+      return '這組僅供參考。'+time+why;
     }
-    box.append(saleTable(pair,sources));
-    const current=[first,second].filter(sale=>rollingSource(sale,sources));
-    if (current.length) box.append(currentBatchNote(current,sources));
-    if ((pair.status || building.status)==='reference' || pair.daysApart===0) {
-      const warning=(pair.daysApart===0 ? cautions.find(text=>/同日|同天|同一天/.test(text)) : null) || cautions[0] || building.reason;
-      if (warning) box.append(el('p','判讀限制：'+warning,'buyer-caution'));
+    return time+(pair.type==='repeat' ? '同一戶的屋況和行情都可能隨時間改變。' : '這個價差只適用這兩筆成交。');
+  }
+  function pairVerdict(pair,building) {
+    const {first,second}=pair, repeat=pair.type==='repeat', withParking=first.parkingCount>0;
+    const a=repeat ? '前一次' : floor(first), b=repeat ? '後一次' : floor(second);
+    const firstFloor=floor(first), secondFloor=floor(second), gap=unitDifference(first,second);
+    const grossGap=delta(first.grossTwd,second.grossTwd), parkingGap=delta(first.parkingTwd,second.parkingTwd), netGap=delta(first.netTwd,second.netTwd);
+    const box=el('div'), lead=el('div',undefined,'buyer-conclusion');
+    box.dataset.buyerPairVerdict='';
+    const perPing=value=>value.toFixed(2)+' 萬元';
+    const change=value=>value===0 ? '相同' : (value<0 ? '少 ' : '多 ')+totalPrice(Math.abs(value));
+    let detail;
+    if (!pair.daysApart && grossGap===0 && netGap===0 && gap===0) {
+      lead.append(el('span',firstFloor+' 和 '+secondFloor+' 同日成交'),el('strong',grossLabel(first)+'各 '+totalPrice(first.grossTwd)));
+      detail=(withParking ? '車位各 '+totalPrice(first.parkingTwd)+'，扣掉後各 '+totalPrice(first.netTwd) : '兩筆都沒有車位')+
+        '，每坪都約 '+perPing(unit(first))+'。';
+    } else {
+      const sameUnit=(pair.status || building.status)==='reference' ? ' 門牌與戶別相同' : ' 同一戶';
+      const comparison=repeat ? firstFloor+sameUnit+'，後一次比前一次'
+        : secondFloor+' 比'+(pair.type==='unit' ? '同層的 ' : ' ')+firstFloor;
+      let perPingResult='每坪價差待核對';
+      if (numeric(gap)) {
+        const absolute=Math.abs(gap);
+        const displayed=absolute<1 ? format.format(Math.round(absolute*10000))+' 元' : perPing(absolute);
+        perPingResult=gap===0 ? '每坪都約 '+perPing(unit(first)) : '每坪約'+(gap>0 ? '多 ' : '少 ')+displayed;
+      }
+      lead.append(el('span',comparison+'，'+(withParking?'扣掉車位後':'兩筆都無車位')),el('strong',perPingResult));
+      if (withParking && parkingGap!==0) {
+        detail=b+'的車位價'+change(parkingGap)+'，含車總價'+change(grossGap)+'，扣車後總價'+(grossGap*netGap<0?'反而':'')+change(netGap)+'。';
+      } else {
+        const parking=withParking?'兩筆車位各 '+totalPrice(first.parkingTwd)+'。扣車後，':'';
+        detail=parking+(netGap===0 ? '兩筆總價都是 '+totalPrice(first.netTwd)
+          : a+'總價 '+totalPrice(first.netTwd)+'，'+b+'總價 '+totalPrice(second.netTwd))+'。';
+      }
     }
-    box.append(details);
+    box.append(lead,el('p',detail,'buyer-explain'),el('p',pairScope(pair,building),'buyer-scope'));
     return box;
+  }
+  function pairEvidence(pair,sources) {
+    const {first,second}=pair, details=el('details',undefined,'buyer-evidence');
+    details.dataset.buyerOriginals='';
+    const summary=el('summary','看這兩筆原始成交');
+    details.append(summary,originalRecord(first,sources),originalRecord(second,sources));
+    details.append(el('p','在整批檔案中，開啟台南買賣檔 d_lvr_land_a.csv，可用「編號」欄找到上面這兩筆。','buyer-scope'));
+    if (pair.criteria?.length) details.append(notes('選用條件',pair.criteria));
+    if (pair.limits?.length) details.append(notes('判讀限制',[...new Set(pair.limits)]));
+    details.append(el('h4','原檔的坪數與交易條件'),saleFacts(first),saleFacts(second));
+    const close=el('button','收起原始成交，回到比較','buyer-retry');
+    close.type='button';close.onclick=()=>{details.open=false;summary.focus();};
+    details.append(close);
+    return details;
   }
   function inventory(building) {
     const details = el('details',undefined,'buyer-inventory');
@@ -234,33 +277,35 @@
     const card=el('section',undefined,'buyer-comparison');
     card.dataset.buyerStatus=building.status;card.setAttribute('aria-label','門牌成交逐筆比較');
     const heading=el('div',undefined,'buyer-heading');
-    heading.append(el('h3','這個門牌的成交怎麼比？'),el('span',statusLabel(building.status),'buyer-status'));
+    heading.append(el('h3',pairs.length ? '這兩筆成交差多少？' : '這個門牌能比較樓層價差嗎？'));
     card.append(heading);
-    if (building.status==='comparable') {
-      const strong=pairs.filter(p=>p.status==='comparable');
-      const adjacent=strong.filter(p=>p.type==='adjacent').length,repeat=strong.filter(p=>p.type==='repeat').length;
-      const scope=el('p','達到可逐筆比較的成交組：相鄰樓層 '+format.format(adjacent)+' 組、同戶歷次 '+format.format(repeat)+' 組。','buyer-scope');
-      scope.dataset.buyerStrongTypes='';card.append(scope);
-    }
-    if (window.BuyerLegend) card.append(window.BuyerLegend.trigger('pairs','門牌標籤怎麼判定？'));
     const entry=new URLSearchParams(location.search);
-    const targetsDoor=entry.get('view')==='doors' && entry.get('district')===district && entry.get('door')===key;
-    const targetsCommunity=entry.has('community') && entry.get('comparisonDoor')===key;
-    const requested=(targetsDoor || targetsCommunity) && (entry.has('a') || entry.has('b'));
+    const targetsBuilding=params=>(params.get('view')==='doors' && params.get('district')===district && params.get('door')===key) ||
+      (params.has('community') && params.get('comparisonDoor')===key);
+    const requested=targetsBuilding(entry) && (entry.has('a') || entry.has('b'));
     const start=requested ? pairs.findIndex(p=>p.first.serial===entry.get('a') && p.second.serial===entry.get('b')) : 0;
     const missingPair=requested && start<0 ? el('p','找不到連結指定的兩筆交易。'+(pairs.length?'可重新選擇本門牌現有的成交組。':'本門牌目前沒有可選成交組。'),'buyer-caution') : null;
     if (missingPair) card.append(missingPair);
     if (pairs.length) {
-      const body=el('div');
+      const group=el('div'), verdict=el('div'), body=el('div');
+      group.append(verdict);
       const showPair=(pair, fromPicker=false)=>{
         if (fromPicker) missingPair?.remove();
-        body.replaceChildren(pairBody(pair,building,sources),bookingLink(district,key,building.door,pair));
+        group.className='buyer-pair-body';group.dataset.pairType=pair.type;group.dataset.pairStatus=pair.status || building.status;
+        verdict.replaceChildren(pairVerdict(pair,building));
+        const kind=el('p',pair.label+' · '+statusLabel(pair.status || building.status),'buyer-kind');
+        if (window.BuyerLegend) kind.append(window.BuyerLegend.trigger('pairs','這組怎麼判定？'));
+        body.replaceChildren(pairEvidence(pair,sources),saleTable(pair,sources),kind,bookingLink(district,key,building.door,pair));
+        const notice=currentBatchNote([pair.first,pair.second].map(s=>({source:sources[s.source.index],serial:s.serial})));
+        if (notice) body.prepend(notice);
         card.dataset.pairA=pair.first.serial;card.dataset.pairB=pair.second.serial;
         container.dispatchEvent(new CustomEvent('buyer-pair-selected',{detail:{a:pair.first.serial,b:pair.second.serial}}));
-        if (fromPicker && (targetsDoor || targetsCommunity)) {
+        if (fromPicker) {
           const url=new URL(location.href);
-          url.searchParams.set('a',pair.first.serial);url.searchParams.set('b',pair.second.serial);
-          history.replaceState(history.state,'',url);
+          if (targetsBuilding(url.searchParams)) {
+            url.searchParams.set('a',pair.first.serial);url.searchParams.set('b',pair.second.serial);
+            history.replaceState(history.state,'',url);
+          }
         }
       };
       if (pairs.length>1 || start<0) {
@@ -277,21 +322,37 @@
         });
         select.value=start<0 ? '' : String(start);
         select.onchange=()=>showPair(pairs[Number(select.value)],true);
-        label.append(select);card.append(label);
+        label.append(select);group.append(label);
       }
       if (start>=0) showPair(pairs[start]);
       else body.append(bookingLink(district,key,building.door));
-      card.append(body);
+      group.append(body);card.append(group);
     } else {
-      card.append(el('p',building.reason || '尚無符合條件的兩筆成交。','buyer-no-pair'));
+      const count=building.historyCount || 0;
+      const text=count===0 ? '目前沒有可核對的成交，還無法算樓層價差。'
+        : count===1 ? '目前只收錄 1 筆成交，還無法算樓層價差。'
+        : '收錄了 '+format.format(count)+' 筆成交，目前仍找不到條件足夠接近的兩筆可算樓層價差。';
+      const reason=el('p',text,'buyer-no-pair');reason.dataset.buyerPairVerdict='';
+      card.append(reason);
+      if (count && building.reason) card.append(el('p',building.reason,'buyer-scope'));
+    }
+    if (building.historyCount) card.append(window.BuyerHistory.panel(district,key,building.historyCount));
+    if (!pairs.length) card.append(bookingLink(district,key,building.door));
+    const status=el('p','整個門牌的判定 · ','buyer-kind');
+    status.append(el('span',statusLabel(building.status),'buyer-status'));
+    if (window.BuyerLegend) status.append(window.BuyerLegend.trigger('pairs','門牌標籤怎麼判定？'));
+    card.append(status);
+    if (building.status==='comparable') {
+      const strong=pairs.filter(p=>p.status==='comparable');
+      const adjacent=strong.filter(p=>p.type==='adjacent').length,repeat=strong.filter(p=>p.type==='repeat').length;
+      const scope=el('p','可逐筆比較的成交有相鄰樓層 '+format.format(adjacent)+' 組、同戶歷次 '+format.format(repeat)+' 組。','buyer-scope');
+      scope.dataset.buyerStrongTypes='';card.append(scope);
     }
     if (pairs.length) {
       const coverage=building.pairCount>pairs.length ? '符合 '+format.format(building.pairCount)+' 組，這裡列出 '+pairs.length+' 組。' : '';
       if (coverage || building.reason) card.append(el('p',coverage+(building.reason || ''),'buyer-scope'));
     }
-    if (building.historyCount) card.append(window.BuyerHistory.panel(district,key,building.historyCount));
     card.append(inventory(building));
-    if (!pairs.length) card.append(bookingLink(district,key,building.door));
     container.replaceChildren(card);
   }
   async function mountBuilding(container,district,key,door) {
@@ -317,5 +378,5 @@
       if (door) container.append(bookingLink(district,key,door));
     }
   }
-  window.BuyerComparisons={getManifest,getDistrict,getDistrictAudit,mountBuilding,statusLabel};
+  window.BuyerComparisons={getManifest,getDistrict,getDistrictAudit,mountBuilding,statusLabel,batchFile,currentBatchNote};
 })();

@@ -90,7 +90,9 @@
       const url = new URL(location.href);
       if (url.searchParams.get('view') !== 'doors') return;
       for (const key of ['view','district','door','a','b']) url.searchParams.delete(key);
-      history.replaceState(history.state,'',url);
+      const state = {...history.state};
+      delete state.doorLookup;
+      history.replaceState(state,'',url);
     }
     function leave(repaint=true) {
       generation++; selection++;
@@ -108,8 +110,10 @@
     }
     async function enter(name, id, options={}) {
       const epoch = ++generation;
-      previousSearch = map.getSearch();
-      searchOrigin = options.fromSearch && id ? {name,id,text:previousSearch} : null;
+      const saved = options.resumeLookup ? history.state?.doorLookup : null;
+      const restore = saved?.name === name && saved?.id === id && typeof saved?.text === 'string';
+      previousSearch = restore ? saved.text : map.getSearch();
+      searchOrigin = (options.fromSearch || restore) && id ? {name,id,text:previousSearch} : null;
       dialogOrigin = null;
       map.prepare();setActive(true);
       filter.value=options.filter || 'all';
@@ -288,6 +292,7 @@
     }
     function openPanel(label, id) {
       selection++;
+      dialog.onclick = null;
       dialogOrigin = searchOrigin?.id === id && id ? searchOrigin : null;
       close.textContent = dialogOrigin ? '回搜尋 ×' : '回地圖 ×';
       close.setAttribute('aria-label', dialogOrigin ? '關閉門牌成交並回到搜尋結果' : '關閉門牌成交視窗');
@@ -348,8 +353,26 @@
       content.append(slot);buyers.mountBuilding(slot,item.district,item.id,item.door);
       return slot;
     }
+    function openDoorPanel(item) {
+      const epoch = openPanel(item.door,item.id);
+      title.replaceChildren(window.BuildingPlace.mapLink(item.door,item.district));
+      content.append(window.BuildingPlace.doorContext(item));
+      // A mobile webview may reopen the map document when the user returns from Maps or the official file.
+      dialog.onclick = event => {
+        const link = event.target.closest('a[target="_blank"]');
+        if (!link) return;
+        const url = new URL(shareLink(item));
+        const card = content.querySelector('.buyer-comparison');
+        if (card?.dataset.pairA && card.dataset.pairB) {
+          url.searchParams.set('a',card.dataset.pairA);
+          url.searchParams.set('b',card.dataset.pairB);
+        }
+        history.replaceState({...history.state,doorLookup:dialogOrigin},'',url);
+      };
+      return epoch;
+    }
     function showLedgerBuilding(item) {
-      openPanel(item.door,item.id);
+      openDoorPanel(item);
       const comparison=mountComparison(item);
       const building=index.buildings[item.id];
       const positionNote=building.origin==='community' ? '可對照具名社區內的門牌，沒有這一棟的獨立圖釘。' : '成交地址可辨識，尚無可對照的門牌點位。';
@@ -367,7 +390,7 @@
       content.append(actions);
     }
     async function showBuilding(item) {
-      const epoch = openPanel(item.door,item.id);
+      const epoch = openDoorPanel(item);
       map.focusPoint(item.xy,highlightedDoor===item.id ? .8 : 2.2);
       const comparison=mountComparison(item);
       const info = el('p',item.type+' · 完工 '+item.completed+' · 地上 '+item.height+' 樓。下表依期間計算每層的中位單價，可展開核對各筆成交。');

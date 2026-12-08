@@ -59,13 +59,15 @@
       copy.type = 'button';
       status.setAttribute('aria-live','polite');
       actions.append(copy, status);
-      container.append(picker, position, body, actions, scope(notes));
+      const place = node('p', undefined, 'community-door-place');
+      container.append(picker, place, position, body, actions, scope(notes));
       if (requested && !sorted.includes(requested)) {
         picker.before(node('p', '此連結指定的門牌不在本社區盤點內，以下列出可選門牌。'));
       }
       function show() {
         const key = select.value, b = index.buildings[key];
         container.dataset.key = key;
+        place.replaceChildren(window.BuildingPlace.mapLink(b.door,community.district,b.door+' · Google 地圖 ↗'));
         const multi = Number(community.buildingCount) > 1;
         position.textContent = (multi ? '名冊列 ' + count.format(community.buildingCount) + ' 棟。此處依門牌核算，實際棟號須另核建號或使用執照。' : '') +
           (b.origin === 'door' ? '此門牌也可從門牌圖釘開啟。' : '此門牌從社區名冊開啟，地圖顯示社區參考位置。');

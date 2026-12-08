@@ -19,11 +19,42 @@ async function visit(page, url) {
 }
 async function checkHomeDoor(page) {
   const doorId = 'door-b3a7b10c75452ee6', query = '建平七街560號';
+  const input = page.locator('#search'), matches = page.locator('#searchResults');
+  await input.focus();
+  await input.evaluate(field => {
+    field.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+    field.value = '安平區建平';
+    field.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}));
+  });
+  // Give the normal 160 ms search debounce time to run while the IME is open.
+  await page.waitForTimeout(320);
+  assert(await matches.isHidden(), 'An unconfirmed IME candidate ran a search');
+  await input.evaluate((field,text) => {
+    field.value = text;
+    field.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:text}));
+    field.dispatchEvent(new InputEvent('input',{bubbles:true}));
+  }, query);
+  await matches.locator('[data-first-door="'+doorId+'"]').waitFor();
+  await page.getByRole('button', {name:'清除搜尋'}).click();
   await page.getByRole('button', {name:'試查'+query, exact:true}).click();
   const result = page.locator('#searchResults [data-first-door="'+doorId+'"]');
   assert.match(await result.innerText(), /安平區建平七街560號/);
   await result.click();
   const door = page.locator('.door-dialog[open]');
+  const google = new URL(await door.locator('#doorTitle [data-google-place="address"]').getAttribute('href'));
+  assert.equal(google.origin + google.pathname, 'https://www.google.com/maps/search/');
+  assert.equal(google.searchParams.get('query'),'臺南市安平區建平七街560號');
+  const street = new URL(await door.locator('[data-google-place="street"]').getAttribute('href'));
+  assert.equal(street.searchParams.get('map_action'),'pano');
+  assert.equal(street.searchParams.get('viewpoint'),'22.9897668,120.172914');
+  const receipts = door.locator('[data-buyer-originals]');
+  await receipts.locator('summary').click();
+  const records = receipts.locator('[data-buyer-original-record]');
+  assert.equal(await records.count(),2);
+  const card = door.locator('.buyer-comparison');
+  assert.deepEqual(await records.evaluateAll(rows=>rows.map(r=>r.dataset.buyerOriginalRecord)),
+    [await card.getAttribute('data-pair-a'),await card.getAttribute('data-pair-b')]);
+  await receipts.locator('summary').click();
   const sources = door.locator('.buyer-values a.buyer-date-source');
   await sources.nth(1).waitFor();
   const rows = await sources.evaluateAll(links=>links.map(a=>({date:a.querySelector('time').dateTime, row:a.querySelector('small').textContent, url:a.href})));

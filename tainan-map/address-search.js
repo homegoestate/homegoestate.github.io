@@ -101,7 +101,10 @@
             button.dataset.firstDoor = item.id;
             button.append(node('strong', item.address), node('small', item.id.startsWith('door-') ? '看門牌成交 →' : '看門牌成交 · 無獨立圖釘 →'));
             button.onclick = () => openDoor(item.district, item.id);
-            body.append(button);
+            const choice = node('div');
+            choice.className = 'door-search-choice';
+            choice.append(button, window.BuildingPlace.mapLink(item.address, item.district, 'Google 地圖 ↗'));
+            body.append(choice);
           }
           if (items.length > 5) {
             const nav = node('div');

@@ -33,6 +33,7 @@
       <div class="sales-studio-layout"><div class="studio-viewport"></div>
       <section class="studio-ledger" aria-label="門牌與樓層成交">
       <label class="studio-door-label">查詢門牌<select id="studioDoor"></select></label>
+      <div class="studio-door-place"></div>
       <small class="studio-scope">${esc(options.filters)}</small>
       <div id="studioReadout" role="region" tabindex="-1" aria-live="polite" aria-label="所選樓層成交"></div>
       <div class="studio-actions"><button id="studioFloors" type="button">完整成交與兩筆比較 ↗</button>
@@ -107,6 +108,9 @@
     }
     function changeFloor(n) { currentFloor=n; limit=3; readout(); shareReset(); }
     function displayDoor(preferred, cleared = false) {
+      const place = el('.studio-door-place');
+      place.replaceChildren();
+      if (door) place.append(window.BuildingPlace.mapLink(door, community.district, 'Google 地圖看這個門牌的外觀 ↗'));
       if (scene) { sun=scene.getSun?.() || sun; scene.destroy(); scene=null; }
       const entries = byDoor.get(door) || [];
       const observed = [...new Set(entries.map(r=>r.floor.number))];
