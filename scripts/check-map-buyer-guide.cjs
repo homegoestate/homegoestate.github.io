@@ -45,8 +45,10 @@ async function checkHomeDoor(page) {
   assert.equal(google.origin + google.pathname, 'https://www.google.com/maps/search/');
   assert.equal(google.searchParams.get('query'),'臺南市安平區建平七街560號');
   const gallery = new URL(await door.locator('[data-building-photos="community"]').getAttribute('href'));
-  assert.equal(gallery.origin + gallery.pathname,'https://market.591.com.tw/102352/album');
-  assert.equal(gallery.searchParams.get('childType'),'shoot');
+  assert.equal(gallery.origin + gallery.pathname,'https://buy.housefun.com.tw/Building/building_lightbox_photo.aspx');
+  assert.equal(gallery.searchParams.get('bid'),'56920');
+  assert.equal(gallery.searchParams.get('mid'),'444860');
+  assert.match(await door.locator('.building-place').innerText(),/上傳。拍攝日未載/);
   assert.equal(await door.locator('[data-google-place="street"]').count(),0);
   const receipts = door.locator('[data-buyer-originals]');
   await receipts.locator('summary').click();

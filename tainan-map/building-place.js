@@ -35,7 +35,7 @@
 
   // The city registry (112南工使字第03316號) names the first door. The Anping
   // household office and community.yungching.com.tw/building/56920/price
-  // identify the two Jianping 7th St doors. The photos show the whole complex.
+  // identify the two Jianping 7th St doors. The photo shows the community courtyard.
   const photoAddresses = new Set([
     '臺南市安平區健康二街333號',
     '臺南市安平區建平七街550號',
@@ -45,12 +45,12 @@
     const query = fullAddress(address, district);
     if (!query) return null;
     const verified = photoAddresses.has(query);
-    const url = verified ? new URL('https://market.591.com.tw/102352/album?childType=shoot&type=all')
+    const url = verified ? new URL('https://buy.housefun.com.tw/Building/building_lightbox_photo.aspx?bid=56920&mid=444860&cid=')
       : new URL('https://www.google.com/search');
     if (!verified) url.search = new URLSearchParams({udm:'2',q:query + ' 建築外觀'});
     const link = externalLink(url, verified ? '看市政大道社區外觀 ↗' : '用門牌找外觀照片 ↗');
     link.dataset.buildingPhotos = verified ? 'community' : 'search';
-    link.setAttribute('aria-label', verified ? '查看市政大道整個社區的外觀照片' : '用完整門牌在 Google 圖片搜尋' + query + '的建築外觀');
+    link.setAttribute('aria-label', verified ? '查看市政大道社區外牆與中庭的實拍照片' : '用完整門牌在 Google 圖片搜尋' + query + '的建築外觀');
     return link;
   }
 
@@ -78,7 +78,7 @@
     if (street) box.append(street);
     const hint = document.createElement('small');
     hint.textContent = hasGallery
-      ? '591 相簿收錄整個社區的外觀，找入口請對照門牌。'
+      ? '照片較小可橫放手機看。好房網外牆與中庭照於 2026 年 1 月上傳。拍攝日未載，入口請對照門牌。'
       : '照片搜尋結果請對照門牌與周邊街道。';
     box.append(hint);
     return box;
