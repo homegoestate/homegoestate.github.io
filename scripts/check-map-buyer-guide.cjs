@@ -76,6 +76,13 @@ async function checkHomeDoor(page) {
   assert.equal(photoSearch.origin + photoSearch.pathname,'https://www.google.com/search');
   assert.equal(photoSearch.searchParams.get('q'),'臺南市安平區世平一街8巷20號 建築外觀');
   assert.equal(await door.locator('[data-google-place="street"]').count(),0);
+  // A busy tower matched to its Sinyi community page by the page's own door address.
+  await visit(page,new URL('?view=doors&district=安平區&door=cmp-05e08336761b4983',base).href);
+  const sinyi = door.locator('.building-place [data-building-photos="community"][data-photo-source="sinyi"]');
+  assert.equal(await sinyi.getAttribute('href'),'https://www.sinyi.com.tw/communitylist/communityinfo/0016075');
+  assert.match(await sinyi.innerText(),/荷蘭首府外觀照/);
+  assert.match(await door.locator('.building-place').innerText(),/頁首門牌與此門牌相同/);
+  await fits(door);
   await visit(page,new URL('?community=community-registry-1037',base).href);
   assert.equal(await page.locator('#detail .address [data-building-photos="community"]').getAttribute('href'),gallery.href);
   await visit(page,base);

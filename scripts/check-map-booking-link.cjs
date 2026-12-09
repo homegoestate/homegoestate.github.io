@@ -44,9 +44,12 @@ function mapLink(base, query) {
   return url.href;
 }
 
+// Same order as orderPairs() in tainan-map/buyer-comparison-ui.js: adjacent floors first.
 function pairsFor(id) {
   const building = area.buildings[id];
-  return building.detailFile ? read(building.detailFile)[id].pairs : [];
+  const pairs = building.detailFile ? read(building.detailFile)[id].pairs : [];
+  const rank = p => p.type === 'adjacent' ? ((p.status || building.status) === 'comparable' ? 0 : 1) : 2;
+  return pairs.map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
 }
 
 function expected(id, pair) {

@@ -36,21 +36,44 @@
   // The city registry (112南工使字第03316號) names the first door. The Anping
   // household office and community.yungching.com.tw/building/56920/price
   // identify the two Jianping 7th St doors. The photo shows the community courtyard.
-  const photoAddresses = new Set([
+  const shizheng = {
+    name:'市政大道', source:'housefun',
+    url:'https://buy.housefun.com.tw/Building/building_lightbox_photo.aspx?bid=56920&mid=444860&cid=',
+    label:'看市政大道社區外觀 ↗', aria:'查看市政大道社區外牆與中庭的實拍照片',
+    hint:'照片較小可橫放手機看。好房網外牆與中庭照於 2026 年 1 月上傳。拍攝日未載，入口請對照門牌。'
+  };
+  const galleries = new Map([
     '臺南市安平區健康二街333號',
     '臺南市安平區建平七街550號',
     '臺南市安平區建平七街560號'
-  ]);
+  ].map(address => [address, shizheng]));
+  // building-photos.js lists Sinyi community pages whose own door address,
+  // or a sale listed on that page, matches the door exactly.
+  for (const entry of window.BuildingPhotos?.entries || []) {
+    if (galleries.has(entry.address)) continue;
+    const sameDoor = entry.match === 'address';
+    galleries.set(entry.address, {
+      ...entry,
+      label:'看' + entry.name + '外觀照 ↗',
+      aria:'在信義房屋社區頁查看' + entry.name + '的外觀照片',
+      hint:sameDoor
+        ? '信義房屋社區頁的第一張是社區照片，頁首門牌與此門牌相同。拍攝日未載。'
+        : '信義房屋把此門牌的成交歸在這個社區，頁首可能只列路名或另一個門牌。第一張是社區照片，拍攝日未載。'
+    });
+  }
+  function gallery(address, district) {
+    return galleries.get(fullAddress(address, district)) || null;
+  }
   function photoLink(address, district) {
     const query = fullAddress(address, district);
     if (!query) return null;
-    const verified = photoAddresses.has(query);
-    const url = verified ? new URL('https://buy.housefun.com.tw/Building/building_lightbox_photo.aspx?bid=56920&mid=444860&cid=')
-      : new URL('https://www.google.com/search');
+    const verified = galleries.get(query);
+    const url = verified ? new URL(verified.url) : new URL('https://www.google.com/search');
     if (!verified) url.search = new URLSearchParams({udm:'2',q:query + ' 建築外觀'});
-    const link = externalLink(url, verified ? '看市政大道社區外觀 ↗' : '用門牌找外觀照片 ↗');
+    const link = externalLink(url, verified ? verified.label : '用門牌找外觀照片 ↗');
     link.dataset.buildingPhotos = verified ? 'community' : 'search';
-    link.setAttribute('aria-label', verified ? '查看市政大道社區外牆與中庭的實拍照片' : '用完整門牌在 Google 圖片搜尋' + query + '的建築外觀');
+    if (verified) link.dataset.photoSource = verified.source;
+    link.setAttribute('aria-label', verified ? verified.aria : '用完整門牌在 Google 圖片搜尋' + query + '的建築外觀');
     return link;
   }
 
@@ -73,13 +96,11 @@
     if (facts.textContent) box.append(facts);
     const photos = photoLink(item.door, item.district);
     if (photos) box.append(photos);
-    const hasGallery = photos?.dataset.buildingPhotos === 'community';
-    const street = !hasGallery && item.plateRow > 0 && streetLink(item.lat, item.lng);
+    const verified = gallery(item.door, item.district);
+    const street = !verified && item.plateRow > 0 && streetLink(item.lat, item.lng);
     if (street) box.append(street);
     const hint = document.createElement('small');
-    hint.textContent = hasGallery
-      ? '照片較小可橫放手機看。好房網外牆與中庭照於 2026 年 1 月上傳。拍攝日未載，入口請對照門牌。'
-      : '照片搜尋結果請對照門牌與周邊街道。';
+    hint.textContent = verified ? verified.hint : '照片搜尋結果請對照門牌與周邊街道。';
     box.append(hint);
     return box;
   }
@@ -125,5 +146,5 @@
     container.classList.add('community-place');
   }
 
-  window.BuildingPlace = Object.freeze({mapLink, photoLink, doorContext, communityAddress});
+  window.BuildingPlace = Object.freeze({mapLink, photoLink, gallery, doorContext, communityAddress});
 })();

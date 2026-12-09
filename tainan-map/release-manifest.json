@@ -1,7 +1,7 @@
 {
-  "version": "official-tainan-map-20261209-building-photo",
-  "preparedAt": "2026-12-08T16:34:26.771984+00:00",
-  "baselineCommit": "fffc2b211cf4a2c9a521a91c27b018ebb06dadd7",
+  "version": "official-tainan-map-20261209-sinyi-photos",
+  "preparedAt": "2026-12-09T01:44:20.665Z",
+  "baselineCommit": "dc145003874553f064dd4f264ff1362ac9e8d45e",
   "publicVisitorCountEnabled": false,
   "dataSnapshot": "2026-12-02",
   "files": {
@@ -94,12 +94,12 @@
       "sha256": "c85b55905e82253b78084ef6663dbd8eb2f5a02c26f0204f627e6589fe7471ac"
     },
     "scripts/check-map-booking-link.cjs": {
-      "bytes": 15456,
-      "sha256": "53d065b7a0060c6536f0df8f68abee951ae174640056c724a507b7be2171daa3"
+      "bytes": 15768,
+      "sha256": "edad2f5a23d67aa13786dd38ea589a5b52ee849a16b3f306c7232f13c7113e3e"
     },
     "scripts/check-map-buyer-guide.cjs": {
-      "bytes": 13677,
-      "sha256": "c3d78e547ae72e903cab3d653fe3420b133af9996cee7e1e9c15d3ca49676c7e"
+      "bytes": 14271,
+      "sha256": "6d17126df42847a0934ed887c7cc7b2e1aeb6b47c3130cd0da70cf4f1d9709bf"
     },
     "scripts/check-map-community-sample-sources.py": {
       "bytes": 17612,
@@ -213,13 +213,17 @@
       "bytes": 20256,
       "sha256": "7058ec4f7b4259e3ce0604ef1d218a50020980085e3ce3ecb9103cff018ef62f"
     },
+    "tainan-map/building-photos.js": {
+      "bytes": 6192,
+      "sha256": "c78fe462568d3468c56c9345e17a0706a138883d60a7933f29c4abe64c63d65d"
+    },
     "tainan-map/building-place.js": {
-      "bytes": 6145,
-      "sha256": "0472abb9298938c1b230e97d72cd8728766a4282960deff346cfb57a6208bf32"
+      "bytes": 7255,
+      "sha256": "60e0cfa021719db43b692e03831ce2267340bea32d0ca4e27d38e9c61675c96f"
     },
     "tainan-map/buyer-comparison-ui.js": {
-      "bytes": 23437,
-      "sha256": "9f47708f013b4d93f70889f0459b460d8f5b73d10b6f1081603eab6f1d38a3bc"
+      "bytes": 24515,
+      "sha256": "a6a866cce89b3f6be8148c2d967522310b02543f0f11caf74d504c4a72bc52b9"
     },
     "tainan-map/buyer-comparisons/a01-4962fc530e5f.json": {
       "bytes": 85159,
@@ -2242,8 +2246,8 @@
       "sha256": "68b8dfc87f5fa0ad8c3ffc52a74dcc58152e9147d5cbab525ab4e00e7c01b6de"
     },
     "tainan-map/index.html": {
-      "bytes": 17448,
-      "sha256": "6d324f815d67047e5e91b4c17d4cced0f083f4d6920d1e39af6121c1dec4554c"
+      "bytes": 17512,
+      "sha256": "7ca1f22af7186a9fb30939fe1d114892a748755a4850f6f719f3bb6a406f55d5"
     },
     "tainan-map/life-data.js": {
       "bytes": 145548,

@@ -273,7 +273,16 @@
     link.dataset.buyerBooking = '';
     return link;
   }
-  function renderBuilding(container,building,pairs,sources,district,key) {
+  // Staff open a door to see how much the floor above or below sold for, so
+  // adjacent-floor pairs lead (comparable before reference-only); the rest keep
+  // the published order. scripts/check-map-booking-link.cjs mirrors this order.
+  function orderPairs(pairs,buildingStatus) {
+    const rank=p=>p.type==='adjacent' ? ((p.status || buildingStatus)==='comparable' ? 0 : 1) : 2;
+    return pairs.map((p,i)=>[p,i]).sort((x,y)=>rank(x[0])-rank(y[0]) || x[1]-y[1]).map(x=>x[0]);
+  }
+  const pairKind={adjacent:'上下樓',repeat:'同一戶',unit:'同層不同戶'};
+  function renderBuilding(container,building,publishedPairs,sources,district,key) {
+    const pairs=orderPairs(publishedPairs,building.status);
     const card=el('section',undefined,'buyer-comparison');
     card.dataset.buyerStatus=building.status;card.setAttribute('aria-label','門牌成交逐筆比較');
     const heading=el('div',undefined,'buyer-heading');
@@ -286,6 +295,11 @@
     const start=requested ? pairs.findIndex(p=>p.first.serial===entry.get('a') && p.second.serial===entry.get('b')) : 0;
     const missingPair=requested && start<0 ? el('p','找不到連結指定的兩筆交易。'+(pairs.length?'可重新選擇本門牌現有的成交組。':'本門牌目前沒有可選成交組。'),'buyer-caution') : null;
     if (missingPair) card.append(missingPair);
+    if (pairs.length && !pairs.some(p=>p.type==='adjacent')) {
+      const only=pairs.every(p=>p.type==='repeat') ? '同一戶前後兩次的成交' : '同一戶歷次或同層不同戶的成交';
+      const note=el('p','這個門牌目前沒有條件接近的上下樓成交可比，下面先列'+only+'。','buyer-caution');
+      note.dataset.buyerNoAdjacent='';card.append(note);
+    }
     if (pairs.length) {
       const group=el('div'), verdict=el('div'), body=el('div');
       group.append(verdict);
@@ -317,7 +331,7 @@
         }
         pairs.forEach((p,i)=>{
           const type = p.type==='repeat' ? floor(p.first)+'歷次成交' : floor(p.first)+'、'+floor(p.second);
-          const title='第 '+(i+1)+' 組 · '+type+(p.type==='repeat' ? ' · '+p.first.date.slice(0,4)+'–'+p.second.date.slice(0,4) : '');
+          const title='第 '+(i+1)+' 組 · '+(pairKind[p.type] ? pairKind[p.type]+' · ' : '')+type+(p.type==='repeat' ? ' · '+p.first.date.slice(0,4)+'–'+p.second.date.slice(0,4) : '');
           select.add(new Option(title,String(i)));
         });
         select.value=start<0 ? '' : String(start);
