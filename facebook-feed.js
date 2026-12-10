@@ -17,8 +17,17 @@
     mount.innerHTML = '<p class="fb-empty">暫時無法讀取最新內容，請稍後重試或直接前往 Facebook。</p>';
   });
 
+  // Fetch with a hard timeout so a stalled source rejects quickly
+  // and the news fallback can take over instead of loading forever.
+  function fetchWithTimeout(url, options, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, timeoutMs || 6000);
+    const opts = Object.assign({}, options, { signal: controller.signal });
+    return fetch(url, opts).finally(function () { clearTimeout(timer); });
+  }
+
   function loadSupabase() {
-    return fetch(endpoint, { cache: "no-store", headers: { apikey: publishableKey } })
+    return fetchWithTimeout(endpoint, { cache: "no-store", headers: { apikey: publishableKey } }, 6000)
       .then(function (response) {
         if (!response.ok) throw new Error("feed unavailable");
         return response.json();
@@ -33,7 +42,7 @@
   }
 
   function loadNews() {
-    return fetch("data/news.json", { cache: "no-cache" })
+    return fetchWithTimeout("data/news.json", { cache: "no-cache" }, 6000)
       .then(function (response) {
         if (!response.ok) throw new Error("news unavailable");
         return response.json();
