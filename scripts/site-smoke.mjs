@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve, dirname, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
@@ -180,7 +180,13 @@ mustHave('tainan-map/analytics-client.js', 'publicStatsEnabled:false');
 mustHave('tainan-map/feedback.js', 'https://homegoestate.github.io/anxin-city/?view=city');
 const manifest = JSON.parse(read('tainan-map/data-manifest.json'));
 assert.equal(manifest.catalogCount, 3813);
+
+// Pages syncs the whole site. Keep superseded generated snapshots in the
+// release archive, including both plain JSON and its compressed copy.
+const activeShards = new Set();
 function verifiedJson(entry) {
+  activeShards.add(entry.json);
+  activeShards.add(entry.gzip);
   const data = readFileSync(resolve(root, 'tainan-map', entry.json));
   const gzip = readFileSync(resolve(root, 'tainan-map', entry.gzip));
   assert.equal(createHash('sha256').update(data).digest('hex'), entry.sha256, entry.json);
@@ -240,6 +246,8 @@ for (const [folder,market] of [['market-ledger','sale'],['presale-ledger','presa
   for (const [district,entry] of Object.entries(register.districts)) {
     let districtCount=0;
     for (const part of entry.parts) {
+      activeShards.add(folder+'/'+part.file);
+      if (part.gzip) activeShards.add(folder+'/'+part.gzip);
       const bytes=readFileSync(resolve(root,directory,part.file));
       assert.equal(bytes.length,part.bytes);
       assert.equal(createHash('sha256').update(bytes).digest('hex'),part.sha256);
@@ -288,6 +296,25 @@ for (const [folder,market] of [['market-ledger','sale'],['presale-ledger','presa
 }
 const marketPulse = JSON.parse(read('tainan-map/market-pulse/summary.json'));
 checkDoorBuildings(root);
+// The door audit also uses sale files from before community matching.
+const doorIndex = JSON.parse(read('tainan-map/door-buildings/manifest.json'));
+const cohort = JSON.parse(read('tainan-map/door-buildings/'+doorIndex.cohortManifestFile));
+for (const district of Object.values(cohort.districts)) {
+  for (const part of district.parts) {
+    activeShards.add('market-ledger/'+part.file);
+    if (part.gzip) activeShards.add('market-ledger/'+part.gzip);
+  }
+}
+const staleShards = [];
+for (const folder of ['data', 'market-ledger', 'presale-ledger']) {
+  for (const name of readdirSync(resolve(root, 'tainan-map', folder))) {
+    if (!/-[0-9a-f]{12}\.json(?:\.gz)?$/.test(name)) continue;
+    const path = folder+'/'+name;
+    if (!activeShards.has(path)) staleShards.push(path);
+  }
+}
+assert.equal(staleShards.length, 0,
+  `Archive ${staleShards.length} unreferenced map files outside Pages before release. First files: ${staleShards.slice(0, 3).join(', ')}`);
 console.log('Verified buyer comparison inventory and transaction references:', checkBuyerComparisons(root));
 console.log('Verified district examples against the full inventory:', checkDistrictExamples(root));
 execFileSync(process.execPath, [resolve(root, 'scripts/check-map-community-samples.cjs')], {stdio:'inherit'});
