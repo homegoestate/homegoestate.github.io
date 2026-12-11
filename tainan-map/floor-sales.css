@@ -158,6 +158,12 @@
   margin: 7px 0;
 }
 
+@media (max-width: 360px) {
+  #dialogBody .shared-market-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 #dialogBody:has(> #floorShareTools) > .help {
   line-height: 1.55;
   margin: 5px 0 7px;

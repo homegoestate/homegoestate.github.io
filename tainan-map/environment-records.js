@@ -56,7 +56,7 @@
     const permit = permitValue(community);
     return [
       `<section class="env-card"><h3>建物安全：按資料類型查</h3><p>紅／黃單、公安不合格與耐震評估各有查核入口，買方可依門牌逐項核對。</p>${links(link(source.redYellowMeaning, '台南市紅黃單定義'))}</section>`,
-      `<section class="env-card"><h3>紅／黃單：2016 年 0206 災後快照</h3><p>資料源自 2016 年 0206 地震後列管，記錄當時地址、行政區、座標及初勘資料；資源頁另有發布／更新日。現況要再查最新公安與耐震紀錄。</p>${links(link(source.yellowList, '黃單危樓列表（CSV／JSON）'), link(source.redList, '紅單危樓列表（CSV／JSON）'), link(source.unresolvedList, '紅黃單未解列列表'), link(source.redYellowDataset, '完整 0206 資料集'))}</section>`,
+      `<section class="env-card"><h3>2016 年 0206 地震後的紅／黃單</h3><p>紅、黃單記錄災後初勘結果。「尚未申請解除」只列出當時還沒提出申請的建物。要確認目前是否仍列管，請向市府核對最新紀錄。</p>${links(link(source.yellowList, '黃單危樓列表（CSV／JSON）'), link(source.redList, '紅單危樓列表（CSV／JSON）'), link(source.unresolvedList, '紅黃單尚未申請解除列管（2026/04/10 更新）'), link(source.redYellowDataset, '完整 0206 資料集'))}</section>`,
       `<section class="env-card"><h3>年度公安不合格場所</h3><p>工務局「113 年度」清冊提供場所名稱、使用類組與地址，可查公共場所申報狀態；買方另應索取最新改善或複查文件。</p>${links(link(source.safetyList, '工務局公安清冊入口'))}</section>`,
       `<section class="env-card"><h3>個案查詢：貼門牌再核對</h3><p>把上方門牌貼到官方系統，分別查公安申報、耐震評估與列管場所；部分功能需登入或憑證。</p>${links(link(source.safetyDeclaration, '公共安全檢查申報'), link(source.seismicDeclaration, '公安耐震評估'), link(source.controlledBuildings, '列管場所查詢'), link(source.reassessment, '2025 大埔地震複評／解除列管程序'))}</section>`,
       permit
@@ -69,7 +69,7 @@
     const district = text(community?.district, '本行政區');
     return [
       `<section class="env-card"><h3>歷史海岸線：先看年代與工具</h3><p>國家海洋研究院報告整理 17 至 20 世紀台江內海海岸線，附來源、年代、WGS84 與套合說明；中研院百年歷史地圖可操作查看歷史圖資。</p>${links(link(source.namrReport, 'NAMR 歷史海岸線報告'), link(source.sinicaHistorical, '中研院百年歷史地圖'))}</section>`,
-      `<section class="env-card"><h3>海埔新生地：再查地籍類別</h3><p>國土測繪中心段籍圖的灰色類別包含河川新生地、海岸地測量及海埔新生地。先用地段、地號回查，再把歷史圖當成背景。</p>${links(link(source.nlscLayers, '國土測繪中心圖層說明'), link(source.nlscMap, '國土測繪中心圖台'))}</section>`,
+      `<section class="env-card"><h3>這筆土地是海埔新生地嗎？</h3><p>國土測繪中心段籍圖的灰色代表「其他」，包含河川浮覆地、海岸土地測量及海埔新生地。灰色本身無法確認是哪一種，請用地段和地號查證。</p>${links(link(source.nlscLayers, '國土測繪中心圖層說明'), link(source.nlscMap, '國土測繪中心圖台'))}</section>`,
       `<section class="env-card"><h3>固定案例：南區安平工業區</h3><p>安平工業區位於台南市南區；農業部圖台可滑動 1975／2025 航照，供全市訪客觀察固定區域變化。另有漁光島人工養灘／填築的市府說明，兩者都是區域案例。</p>${links(link(source.agricultureAnping, '農業部安平工業區歷史航照'), link(source.yuguangCase, '台南市漁光島官方說明'))}</section>`,
       `<section class="env-card"><h3>${escapeHtml(district)}：個案操作順序</h3><p>把門牌或座標貼到台南地政 GIS，加入歷史圖資，再用完整地段、地號核對地籍沿革。區域圖只作背景，個案以地號資料為準。</p>${links(link(source.tainanMap, '台南地政 GIS'), link(source.sinicaHistorical, '中研院百年歷史地圖'), link(source.nlscMap, '國土測繪中心圖台'))}</section>`
     ].join('');

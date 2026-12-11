@@ -1,17 +1,17 @@
 {
-  "version": "V5-20261202-verified-doors-resurvey-site-parcels-note-review",
-  "asOf": "2026-12-02",
-  "sourceDataSha256": "54bbba3ea05eedab4410dc93a1675ab9392ad2bd448be29ac24c561b828c41d7",
+  "version": "V5-20261212-verified-doors-resurvey-site-parcels-note-review",
+  "asOf": "2026-12-12",
+  "sourceDataSha256": "95cb392b9d90672f24977d890097515a39fc12c90d35cd0d94494563c6486dba",
   "catalogCount": 3813,
-  "transactionCount": 49085,
+  "transactionCount": 49127,
   "publicVisitorCountsEnabled": false,
   "summary": {
-    "json": "data/catalog-5a1863b2f96f.json",
-    "gzip": "data/catalog-5a1863b2f96f.json.gz",
-    "sha256": "5a1863b2f96ffcec72e37eda7e60ee3c1a055ab48569caa165cf6b8391a23e6b",
-    "gzipSha256": "f50d80d1c0ebe833a1c52997cc7c2cb7e406788a62ba6f31d913a623dd1802e7",
-    "bytes": 29985288,
-    "gzipBytes": 1478995
+    "json": "data/catalog-85ef64efd85b.json",
+    "gzip": "data/catalog-85ef64efd85b.json.gz",
+    "sha256": "85ef64efd85bea539758fd1565996b1ab91cff4be62eadee53c71ed4d92b43bb",
+    "gzipSha256": "995622931224fe6b6a7b6fc0b88904e2c1686ece6c816f5cab6bb32900b519bd",
+    "bytes": 29985260,
+    "gzipBytes": 1479036
   },
   "districts": {
     "七股區": {
@@ -23,68 +23,68 @@
       "gzipBytes": 58
     },
     "下營區": {
-      "json": "data/transactions-02-2f6e2a6e0936.json",
-      "gzip": "data/transactions-02-2f6e2a6e0936.json.gz",
-      "sha256": "2f6e2a6e09363f485c897938629dab9b1ae2dc6e6d2bf6558ec73e28ba3a752a",
-      "gzipSha256": "059693a4d19e8b5b46522146164ad0d19bba77c6de5d386f564bf35199de3515",
-      "bytes": 69981,
-      "gzipBytes": 5524
+      "json": "data/transactions-02-0020e9433c7c.json",
+      "gzip": "data/transactions-02-0020e9433c7c.json.gz",
+      "sha256": "0020e9433c7ca194214915aae38c13f6a12f05714df6c2f99d20fb0bb5920327",
+      "gzipSha256": "cb161f5f2a4f4a4e3fef257db8eec18afc0ac66d5eaa1fe73c6366777e20e481",
+      "bytes": 69893,
+      "gzipBytes": 5535
     },
     "中西區": {
-      "json": "data/transactions-03-e44cf11ce711.json",
-      "gzip": "data/transactions-03-e44cf11ce711.json.gz",
-      "sha256": "e44cf11ce71114501d2543dc6fc076293e796004ec66272fb6df00e3cd441b96",
-      "gzipSha256": "b2ecde421863f0615379c61578a9c0a90f20ec8f25ab2f9c2c1fc79149205372",
-      "bytes": 6586155,
-      "gzipBytes": 486084
+      "json": "data/transactions-03-4a1a9ce7f7ef.json",
+      "gzip": "data/transactions-03-4a1a9ce7f7ef.json.gz",
+      "sha256": "4a1a9ce7f7efb2dd5f9d08e4bacc4661781008e814ef0f21ab9c62fc6e5f94e0",
+      "gzipSha256": "8a1d2e77826f3efd070a41c349c0f4e492769dd4a3422d19594203d13b7a54e0",
+      "bytes": 6589030,
+      "gzipBytes": 486707
     },
     "仁德區": {
-      "json": "data/transactions-04-fdb0a9a18646.json",
-      "gzip": "data/transactions-04-fdb0a9a18646.json.gz",
-      "sha256": "fdb0a9a18646121fd6d0ee7560b2f1f616b47baa523a260129111a9af8e71020",
-      "gzipSha256": "4cfe15a18d3abeb932c15394847f9205ac9fd88b5a0b4f5429db4c3325bbab2c",
-      "bytes": 3199392,
-      "gzipBytes": 205179
+      "json": "data/transactions-04-f8adb6b9934b.json",
+      "gzip": "data/transactions-04-f8adb6b9934b.json.gz",
+      "sha256": "f8adb6b9934bbdf93600989a357f206273e908e2ac09dd358c520904b1cde94e",
+      "gzipSha256": "a59a6d81e4532b62bcb11e1a037d3800e54250b5b3172f48a9d40622ea93f818",
+      "bytes": 3202775,
+      "gzipBytes": 205748
     },
     "佳里區": {
-      "json": "data/transactions-05-f252044bac26.json",
-      "gzip": "data/transactions-05-f252044bac26.json.gz",
-      "sha256": "f252044bac2670e65355a34427e44bd999d9d2d0960f2b12404fb2483533c347",
-      "gzipSha256": "5a073487e54cf9cdc816caf37f104ae517375699300ffe056ce61bb34066f475",
-      "bytes": 1210401,
-      "gzipBytes": 80865
+      "json": "data/transactions-05-12696fd85c9d.json",
+      "gzip": "data/transactions-05-12696fd85c9d.json.gz",
+      "sha256": "12696fd85c9de75dc2a6b23ccd6bbe0447b8ee965eacf3ebc7a6dc3d51a190f6",
+      "gzipSha256": "c86ce22d49ac922d49ac31eece0e0964503108495af76da627843d614afd5196",
+      "bytes": 1210770,
+      "gzipBytes": 80856
     },
     "六甲區": {
-      "json": "data/transactions-06-8a7b2105e52c.json",
-      "gzip": "data/transactions-06-8a7b2105e52c.json.gz",
-      "sha256": "8a7b2105e52c9d38f81dd4e28fe37ccd6506cdda671214f8aa7e4d21b1977fac",
-      "gzipSha256": "e83fbf28099df2a932eb3c9e839980eecf064d63e1f91955b54aaaed7ec03c44",
-      "bytes": 88611,
-      "gzipBytes": 6989
+      "json": "data/transactions-06-73e6430d51f3.json",
+      "gzip": "data/transactions-06-73e6430d51f3.json.gz",
+      "sha256": "73e6430d51f30a026536b9d0d944f03bdec6c708b24d68d4a5b4b9a945fed320",
+      "gzipSha256": "90878848b947901aeccbb9a9ca1d176f51a987d7bdf503cf4ec9df509458af4a",
+      "bytes": 88716,
+      "gzipBytes": 6986
     },
     "北區": {
-      "json": "data/transactions-07-d99be1e86629.json",
-      "gzip": "data/transactions-07-d99be1e86629.json.gz",
-      "sha256": "d99be1e86629187ec001f5c37f99eeb37e27c953658f63e158d0c9ca27656a31",
-      "gzipSha256": "67c248cd48d57160a133ef668c1f24ee0fa7c4743f829d7b17a4f9a7236c9cf7",
-      "bytes": 5039423,
-      "gzipBytes": 349891
+      "json": "data/transactions-07-3fb765aa2e9b.json",
+      "gzip": "data/transactions-07-3fb765aa2e9b.json.gz",
+      "sha256": "3fb765aa2e9b4f89929758ba88d7bcd85ddee8c73c0368a1579f2949540f4ef2",
+      "gzipSha256": "87011c41d8313cf76e28b68687741287bea47a8ce17fcd16a2e1fb76115ae0fc",
+      "bytes": 5046806,
+      "gzipBytes": 350409
     },
     "南區": {
-      "json": "data/transactions-08-2a550e823c61.json",
-      "gzip": "data/transactions-08-2a550e823c61.json.gz",
-      "sha256": "2a550e823c6164993f90482b3da209cd5253182de5e80d3bb3271ce406cf3632",
-      "gzipSha256": "56a8388bbb0bdf4c094d8e495ca864ccb27981c00b9e364145cd1aabfc8c37e8",
-      "bytes": 2331887,
-      "gzipBytes": 171280
+      "json": "data/transactions-08-da3ac3b8dbc9.json",
+      "gzip": "data/transactions-08-da3ac3b8dbc9.json.gz",
+      "sha256": "da3ac3b8dbc955fa69252ac90e12c99856b32bde49ec9d8d4775ef9856155493",
+      "gzipSha256": "0ad25b25e36ef9491a8c09edf0ac8e7d2a0c9da8519092b66388c49b04ce9690",
+      "bytes": 2334037,
+      "gzipBytes": 171376
     },
     "善化區": {
-      "json": "data/transactions-09-9696d24ec6c0.json",
-      "gzip": "data/transactions-09-9696d24ec6c0.json.gz",
-      "sha256": "9696d24ec6c00e305f24e0509923df45d94a25a86bddfeb70fd72ca5b75a3605",
-      "gzipSha256": "af11aa9d9493a223d21d56cccd27b832788fea681fd42d82cc2b15ade1fabf2e",
-      "bytes": 2668067,
-      "gzipBytes": 172787
+      "json": "data/transactions-09-0ae583b971b4.json",
+      "gzip": "data/transactions-09-0ae583b971b4.json.gz",
+      "sha256": "0ae583b971b4fc4c044ac65f9819d4fab0e218591dfbeb4a7c7a7aaeb6219f2c",
+      "gzipSha256": "3e50acbae27881ac75bd2ac2f8abb3c984fd1b6286a4dee0cfaf2e47e248dbe8",
+      "bytes": 2670814,
+      "gzipBytes": 173002
     },
     "大內區": {
       "json": "data/transactions-10-d80e5ca08e0b.json",
@@ -95,44 +95,44 @@
       "gzipBytes": 41
     },
     "學甲區": {
-      "json": "data/transactions-11-3a651ed10a5e.json",
-      "gzip": "data/transactions-11-3a651ed10a5e.json.gz",
-      "sha256": "3a651ed10a5e2b30ea5d321b8c6bdaecbb8ed14243f8c469310cdb90205945cb",
-      "gzipSha256": "6001481a72ed7c8f793c811389380189255bb8750d0407d5a0e8a9357b7cb6e8",
-      "bytes": 373085,
-      "gzipBytes": 27378
+      "json": "data/transactions-11-9cabe37e6469.json",
+      "gzip": "data/transactions-11-9cabe37e6469.json.gz",
+      "sha256": "9cabe37e6469eddcb9d47c70ddb8ddfc4d94d4f6982f8c78e5359f3ac020962a",
+      "gzipSha256": "aa1da6d72fd9b4b3243bacb6e79fa3911e7191d415fdae3d7b7a29f92d2a4dc1",
+      "bytes": 372923,
+      "gzipBytes": 27370
     },
     "安南區": {
-      "json": "data/transactions-12-19e2375105f4.json",
-      "gzip": "data/transactions-12-19e2375105f4.json.gz",
-      "sha256": "19e2375105f425f0c75ee3a2d91aae919113a85567ef258f66ed485df5122220",
-      "gzipSha256": "e207ed61b73d7c684194566a49529f17378194d126cd036d1469d41cf3db1596",
-      "bytes": 3658060,
-      "gzipBytes": 244117
+      "json": "data/transactions-12-0d8a10880341.json",
+      "gzip": "data/transactions-12-0d8a10880341.json.gz",
+      "sha256": "0d8a108803417bbd2da9cfc92e979bb95c8274b32c91c4d7e9205dc1b46882bb",
+      "gzipSha256": "a72b84bd152159118923d7bce0e415d0f25ee3e2c01ea99215e31280fbeba857",
+      "bytes": 3660166,
+      "gzipBytes": 244370
     },
     "安定區": {
-      "json": "data/transactions-13-e68488683877.json",
-      "gzip": "data/transactions-13-e68488683877.json.gz",
-      "sha256": "e68488683877710638b3f5a480832fab1d397b7c9d82f3cfc6ed60ccd49d3efa",
-      "gzipSha256": "0adc62b4eb11655ce2fb546d151751c1a89d5ea901a174ec49267238eb0c2217",
-      "bytes": 596085,
-      "gzipBytes": 34613
+      "json": "data/transactions-13-a3cc3c58ae90.json",
+      "gzip": "data/transactions-13-a3cc3c58ae90.json.gz",
+      "sha256": "a3cc3c58ae90b5c2211c2c5372f5666ad925c12208bf3992223273f12d0f7ec5",
+      "gzipSha256": "9aa50e3ba031ac78a718a87fc179473760e3320b48008a358ef23b9ba417f0b2",
+      "bytes": 598662,
+      "gzipBytes": 34832
     },
     "安平區": {
-      "json": "data/transactions-14-c65355d1568f.json",
-      "gzip": "data/transactions-14-c65355d1568f.json.gz",
-      "sha256": "c65355d1568f82495ac1c73276781e9d1d9d12fd462b984366fddd2dda6eca5a",
-      "gzipSha256": "4cfc69b10c7765d6f2c5d9ca20acfb4a7c359a0d70946e3309f4d5848445618e",
-      "bytes": 8794809,
-      "gzipBytes": 584779
+      "json": "data/transactions-14-74ebc45cfce3.json",
+      "gzip": "data/transactions-14-74ebc45cfce3.json.gz",
+      "sha256": "74ebc45cfce3eb679712a855236a68707995d3c7a7d783e33e5a939a35fefd7d",
+      "gzipSha256": "0ea1827eb680059a1cd837cc1a6e377c797c3c1ba8471a5e555e979b53c6a322",
+      "bytes": 8801384,
+      "gzipBytes": 585405
     },
     "官田區": {
-      "json": "data/transactions-15-578f7f11a091.json",
-      "gzip": "data/transactions-15-578f7f11a091.json.gz",
-      "sha256": "578f7f11a0913e967b14ef7b4d161e3b68ad04bcff45c2ded60ea19f744a0820",
-      "gzipSha256": "284b2cc26e89f6d9bdb176cc2b7a3816dd13a7e05004ce2ac93290556e222e0f",
-      "bytes": 52164,
-      "gzipBytes": 4409
+      "json": "data/transactions-15-3744e7054f67.json",
+      "gzip": "data/transactions-15-3744e7054f67.json.gz",
+      "sha256": "3744e7054f67362e3bad281dbccf4b392df9b7b1da608671cc52c92ce6b08bea",
+      "gzipSha256": "59915e8ba07e6fd28760b045e2d26c02164be50b04e1614acf6811ddc6300396",
+      "bytes": 52193,
+      "gzipBytes": 4418
     },
     "將軍區": {
       "json": "data/transactions-16-7eed42d4d401.json",
@@ -143,68 +143,68 @@
       "gzipBytes": 59
     },
     "山上區": {
-      "json": "data/transactions-17-5538c15723f6.json",
-      "gzip": "data/transactions-17-5538c15723f6.json.gz",
-      "sha256": "5538c15723f627165ed4492e2d1046cf1c17b96111928848c8d98119873d401b",
-      "gzipSha256": "5eddc4933382f97e640e7b4ed80657fdd4192d3e9817b29f3cddba1e0d71c346",
+      "json": "data/transactions-17-994f6451962a.json",
+      "gzip": "data/transactions-17-994f6451962a.json.gz",
+      "sha256": "994f6451962a0a61a067b3b10c451ea4b6b38cd9618e839015cdcf5f0f04a8df",
+      "gzipSha256": "0da6de137eabf8fa89bd554372ba8ed613fd9ead4c2a1c1173943378a6038043",
       "bytes": 2480,
-      "gzipBytes": 1018
+      "gzipBytes": 1020
     },
     "後壁區": {
-      "json": "data/transactions-18-639b3cbbf1e1.json",
-      "gzip": "data/transactions-18-639b3cbbf1e1.json.gz",
-      "sha256": "639b3cbbf1e13da0c956efa0e05e8849d07cba47d95382920433dddc359d5dd8",
-      "gzipSha256": "349f1c8a401e029a2310aa9427a2a3d00d1e0acce7ade7298337c438f195e09a",
-      "bytes": 2364,
+      "json": "data/transactions-18-84a222dd3229.json",
+      "gzip": "data/transactions-18-84a222dd3229.json.gz",
+      "sha256": "84a222dd3229daa661f9ef14cf59cbb63e4d61b8c049476e9b4a3b5531ee38bb",
+      "gzipSha256": "9fb40e4ba38dc3dffc45951ba9a2111bd63e0455deada51f15f352dbd5ffc221",
+      "bytes": 2361,
       "gzipBytes": 1073
     },
     "新化區": {
-      "json": "data/transactions-19-6ac25856ef30.json",
-      "gzip": "data/transactions-19-6ac25856ef30.json.gz",
-      "sha256": "6ac25856ef30046ae144223814ed21f1cade3ab442b2db50df63b013f81e78c1",
-      "gzipSha256": "324f8384ac760b08e8fcbd6a68e6db593a8f9b963609a175c50535b57eb8945f",
-      "bytes": 678181,
-      "gzipBytes": 48508
+      "json": "data/transactions-19-832fdef338b3.json",
+      "gzip": "data/transactions-19-832fdef338b3.json.gz",
+      "sha256": "832fdef338b3db00b4f7a85c471ebf09374a4a5a295bcef69c46796fe290f3d5",
+      "gzipSha256": "c6136aa48aab1d379303af0750c5148a60379ccf71ae4fc623af076390892b1f",
+      "bytes": 678922,
+      "gzipBytes": 48524
     },
     "新市區": {
-      "json": "data/transactions-20-4b07a86d0923.json",
-      "gzip": "data/transactions-20-4b07a86d0923.json.gz",
-      "sha256": "4b07a86d0923440178f77b4e30110181fdd05e8ad0ea0c0268c39cac080de969",
-      "gzipSha256": "8f3f24ac7a794ec89eb9553c254e47676b133e4fafe2fdfacdda27e7a84e9489",
-      "bytes": 2121809,
-      "gzipBytes": 134187
+      "json": "data/transactions-20-de736a3596ea.json",
+      "gzip": "data/transactions-20-de736a3596ea.json.gz",
+      "sha256": "de736a3596ea8fab9bc338b1081c47e5b69581fb479926cf8a299ee45f7c0620",
+      "gzipSha256": "5b74382e1ebf6206b7444f3592031c0a21d84e3244d648f6aac64b57e3658cda",
+      "bytes": 2123880,
+      "gzipBytes": 134318
     },
     "新營區": {
-      "json": "data/transactions-21-88dff8bdd400.json",
-      "gzip": "data/transactions-21-88dff8bdd400.json.gz",
-      "sha256": "88dff8bdd4000522382c53258624571a53a093ac4276575754ed269c5375782c",
-      "gzipSha256": "614415f8839e0c301dcf78b1700e28c6da2bb1e16186ff7735a84bf8a953e435",
-      "bytes": 1548446,
-      "gzipBytes": 117109
+      "json": "data/transactions-21-ac06a20f3a6e.json",
+      "gzip": "data/transactions-21-ac06a20f3a6e.json.gz",
+      "sha256": "ac06a20f3a6e8c7410d18240325f6397786dd862ee081fc58002e2a7602c6da1",
+      "gzipSha256": "6e5d093bd5ddc6bf77625f0a0bd68731a9b5520630ae0578cd67a42fcb83a45d",
+      "bytes": 1549575,
+      "gzipBytes": 117187
     },
     "東區": {
-      "json": "data/transactions-22-85d088f07804.json",
-      "gzip": "data/transactions-22-85d088f07804.json.gz",
-      "sha256": "85d088f078047c42403da30a0549be108aec4560ce01ad523484c4883a087f95",
-      "gzipSha256": "83093aa9cadd9e1cde11c46f7d38517f8bed35eb25b4a2d69baa355b76a00cd9",
-      "bytes": 5100859,
-      "gzipBytes": 401918
+      "json": "data/transactions-22-28c2fc774bce.json",
+      "gzip": "data/transactions-22-28c2fc774bce.json.gz",
+      "sha256": "28c2fc774bce4a74fb2c762c3aa69cfc72cd4cd596bb6480d37cd20349c752f9",
+      "gzipSha256": "317ff2c070a99afb270b8bb153ec001fb6f8e5d1da2a3f1849d0f0f8ef8d6879",
+      "bytes": 5101856,
+      "gzipBytes": 402246
     },
     "東山區": {
-      "json": "data/transactions-23-01ca36e1971c.json",
-      "gzip": "data/transactions-23-01ca36e1971c.json.gz",
-      "sha256": "01ca36e1971c4dbfd73109f83a2fb017d01b8ff73ff9329853c52b18adec0b1a",
-      "gzipSha256": "94269debc3f20ffdf68a9b08866e62ff49d18fb24075767247dbefd2d76dcc0f",
-      "bytes": 52724,
-      "gzipBytes": 4418
+      "json": "data/transactions-23-8f5c0f8d1962.json",
+      "gzip": "data/transactions-23-8f5c0f8d1962.json.gz",
+      "sha256": "8f5c0f8d1962b1b323a81c99885c1219c2c9e3927d92ce80d6206034e94870f3",
+      "gzipSha256": "f410dadb55b16b1e4f5939e2e8d99c12387c969843ef37a91b4ebfabb322169f",
+      "bytes": 52721,
+      "gzipBytes": 4419
     },
     "柳營區": {
-      "json": "data/transactions-24-a247a2887b04.json",
-      "gzip": "data/transactions-24-a247a2887b04.json.gz",
-      "sha256": "a247a2887b04fbd90ee7ad87e1e061ca95d55511e972d6715f92a687ac05246e",
-      "gzipSha256": "85d753d65e2de3ccd8e62266d49d3fdaee84e66d638b1e8d724641561ae96b3c",
-      "bytes": 59245,
-      "gzipBytes": 5248
+      "json": "data/transactions-24-69c321cf235a.json",
+      "gzip": "data/transactions-24-69c321cf235a.json.gz",
+      "sha256": "69c321cf235aa87218859d047a66dacc979bf3e2c04d9e3e9892dc3804e0f6ca",
+      "gzipSha256": "90225ada7c8cd60c5857e9decba0b2dce05f737a1500ffa5aaea78014d2f9013",
+      "bytes": 59314,
+      "gzipBytes": 5250
     },
     "楠西區": {
       "json": "data/transactions-25-5f43c77319ae.json",
@@ -215,28 +215,28 @@
       "gzipBytes": 41
     },
     "歸仁區": {
-      "json": "data/transactions-26-1cb3723f5a7a.json",
-      "gzip": "data/transactions-26-1cb3723f5a7a.json.gz",
-      "sha256": "1cb3723f5a7ad7947c4dcc98ab79a7c2911e842fe236fb849c70ceeb3be85121",
-      "gzipSha256": "6164f46b623eca0e751876e2bf957c4f210ab0467cdb8576b5e0f788f4502a69",
-      "bytes": 1674567,
-      "gzipBytes": 114261
+      "json": "data/transactions-26-8f282c97096b.json",
+      "gzip": "data/transactions-26-8f282c97096b.json.gz",
+      "sha256": "8f282c97096b1d1d5a403e85624b95180d88068f950c8f93d5bfe517b7e2d9fc",
+      "gzipSha256": "93dc8150c4137ca0887568d9614424a5c70a77fb4f0a5c0bec63a89ba28d030a",
+      "bytes": 1674248,
+      "gzipBytes": 114268
     },
     "永康區": {
-      "json": "data/transactions-27-e18052441913.json",
-      "gzip": "data/transactions-27-e18052441913.json.gz",
-      "sha256": "e1805244191364642b144721f76ca0b59dbc940b25a80e3d7b1451b9c7e329cc",
-      "gzipSha256": "611db172da58e7d24be2920a4bf783a513118bafb66822ab2fb6013c63016c3d",
-      "bytes": 12946716,
-      "gzipBytes": 862187
+      "json": "data/transactions-27-22c96139eadb.json",
+      "gzip": "data/transactions-27-22c96139eadb.json.gz",
+      "sha256": "22c96139eadb3b037f94b90ac3c987073cab353c17a1aae34c9e3ef920d51460",
+      "gzipSha256": "b13109c737aed1acd8314e9871a5d15ba81acd6526468263c079654c69317279",
+      "bytes": 12947722,
+      "gzipBytes": 863184
     },
     "玉井區": {
-      "json": "data/transactions-28-b8a0ac450f1c.json",
-      "gzip": "data/transactions-28-b8a0ac450f1c.json.gz",
-      "sha256": "b8a0ac450f1caa9ea37c2bc4649f02a28bb0cb9954dc2432c5a489480720f12c",
-      "gzipSha256": "32f19d0f42fc789b4ac1718e31b723e47dd3aa7711fba7392a28fbb18d11c33c",
+      "json": "data/transactions-28-5f9aa80f0092.json",
+      "gzip": "data/transactions-28-5f9aa80f0092.json.gz",
+      "sha256": "5f9aa80f00928a021d24f182945d424dc3f2032cdb87d45a03b6232494975098",
+      "gzipSha256": "64b4fce3fa3bcf04f3a9e74721d0f0385f5153d74991e19a5fbce063d09d9c35",
       "bytes": 108752,
-      "gzipBytes": 7697
+      "gzipBytes": 7693
     },
     "白河區": {
       "json": "data/transactions-29-94383124b051.json",
@@ -247,46 +247,46 @@
       "gzipBytes": 65
     },
     "西港區": {
-      "json": "data/transactions-30-15fc504c4a7e.json",
-      "gzip": "data/transactions-30-15fc504c4a7e.json.gz",
-      "sha256": "15fc504c4a7e4cd3110e641a3d45219802314f00dd7ed9cc6fd0ec14432e04c8",
-      "gzipSha256": "994c244809d38d5ed0b3c0465e9710974943d4fdf30cedf45fb60b03c7b3c480",
-      "bytes": 122332,
-      "gzipBytes": 9222
+      "json": "data/transactions-30-83497cfc4c1d.json",
+      "gzip": "data/transactions-30-83497cfc4c1d.json.gz",
+      "sha256": "83497cfc4c1d848e28bb50bf8140f3435d7bc09d31da9aa63dad95101108214f",
+      "gzipSha256": "5c27e2aac24c52c03ab85bd6f6d87a5a3a0f9252b6d8c1c93c459d143be21324",
+      "bytes": 122263,
+      "gzipBytes": 9218
     },
     "關廟區": {
-      "json": "data/transactions-31-5c7f84e51335.json",
-      "gzip": "data/transactions-31-5c7f84e51335.json.gz",
-      "sha256": "5c7f84e51335e6b8520823ec8a85f25bb33950132b5cca5e8c8117e2fa340243",
-      "gzipSha256": "b1c645f8855c2df08641829e939273235e33ab839569ff2e3c5b87e941dc80c6",
-      "bytes": 507717,
-      "gzipBytes": 32535
+      "json": "data/transactions-31-e1b8dcc21e21.json",
+      "gzip": "data/transactions-31-e1b8dcc21e21.json.gz",
+      "sha256": "e1b8dcc21e21a1b67f31e86464bc812f0d42e64fc9dd685045b38ab287d8e668",
+      "gzipSha256": "874638b543fcbfda5a10af9bff1097d30da1b5a1c0e5c9e7df1d3386fe08f188",
+      "bytes": 507690,
+      "gzipBytes": 32543
     },
     "鹽水區": {
-      "json": "data/transactions-32-5cb9de40b2ef.json",
-      "gzip": "data/transactions-32-5cb9de40b2ef.json.gz",
-      "sha256": "5cb9de40b2efe22d0a40ee34636ae9f6d0e44de3c066e9bf909a3e193872be0a",
-      "gzipSha256": "087849800a09fe88b43a4a2b70e88b131356e1789fc9d99471b5a79241b37f06",
-      "bytes": 2485,
-      "gzipBytes": 946
+      "json": "data/transactions-32-a873c9300838.json",
+      "gzip": "data/transactions-32-a873c9300838.json.gz",
+      "sha256": "a873c930083856cfe74c34b51ce777ccbb52263af8cbd07111ba9869e2b853ba",
+      "gzipSha256": "7de31fd8f19351b65cae47ce86d554c1e9b3b1962bf6f3972fe64426011b9380",
+      "bytes": 2497,
+      "gzipBytes": 950
     },
     "麻豆區": {
-      "json": "data/transactions-33-7b2b0a7b5ad4.json",
-      "gzip": "data/transactions-33-7b2b0a7b5ad4.json.gz",
-      "sha256": "7b2b0a7b5ad4b0eaf7156a1a5bd846ad8657a32c52dddcab162050e53abe09ad",
-      "gzipSha256": "a1bc6813a833a5b6490c95186a20e4de6c78d4ad3e8ffced908ce6227620213d",
-      "bytes": 514908,
-      "gzipBytes": 34083
+      "json": "data/transactions-33-c887567a55ab.json",
+      "gzip": "data/transactions-33-c887567a55ab.json.gz",
+      "sha256": "c887567a55ab371aec05d87f691fec97adc818d2f1a934a5e0d0610e1b8074e6",
+      "gzipSha256": "23112dc44a7b6d4d878c065a6bab68b372fcb373c5eb0b3f04104328873fdb99",
+      "bytes": 515232,
+      "gzipBytes": 34094
     }
   },
   "doorReview": {
-    "officialRows": 276882,
-    "previousLinked": 47667,
-    "additional": 1018,
-    "remaining": 228197,
+    "officialRows": 277249,
+    "previousLinked": 47705,
+    "additional": 1019,
+    "remaining": 228525,
     "residualReasons": {
-      "完整門牌未見於可核對的社區門牌": 218848,
-      "行政區缺漏、門牌不完整或格式待核": 7758,
+      "行政區缺漏、門牌不完整或格式待核": 7771,
+      "完整門牌未見於可核對的社區門牌": 219163,
       "名冊單棟與唯一使照未能確認": 828,
       "門牌可指向多個社區或地址解析": 318,
       "市府完整成交門牌未唯一相符": 253,

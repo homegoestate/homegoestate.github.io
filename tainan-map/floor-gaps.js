@@ -257,7 +257,7 @@
   function recordMarkup(record, marker = 'data-gap-record') {
     const r = record.row;
     const layout = [r.roomCount,r.hallCount,r.bathCount].every(n => Number.isFinite(n)) ? roomLayout(r) : '格局待核';
-    const terms = [r.mainUse || '用途待核', layout, r.parkingMode || '車位待核'];
+    const terms = [r.mainUse || '用途待核', layout, host.FloorSales.parkingLabel(r)];
     if (Number.isFinite(r.areaPing)) terms.push(`移轉總坪數 ${area(r.areaPing)} 坪`);
     if (Number.isFinite(r.priceWan)) terms.push(`總價 ${area(r.priceWan)} 萬元`);
     if (record.address.source === 'verified-door') terms.push(`使照 ${r.doorMatch.permitNumber} · 114 年市府門牌第 ${r.doorMatch.officialPlateRow114} 列`);

@@ -343,11 +343,25 @@
     return String(a.label).localeCompare(String(b.label), 'zh-TW');
   }
 
+  // Keep the official parking fields intact for grouping. A zero in the
+  // structured fields can conflict with what the seller disclosed in notes.
+  function parkingLabel(row) {
+    const mode = normalize(row.parkingMode);
+    if (row.saleTarget === '車位') return '只移轉車位';
+    if (mode !== '無車位') return mode || '車位待核';
+    const reason = row.exclusionReason || '';
+    if (/含車位價款|房屋與車位合計總價/.test(reason)) {
+      return '備註載明含車位，無法核算扣車單價';
+    }
+    if (/車位|停車/.test(reason)) return '車位資料待核';
+    return mode;
+  }
+
   function recordMarkup(record, selected) {
     const row = record.row || {};
     const rowId = `floor-sales-record-${record.key}`;
     const checked = selected.includes(record.key);
-    const parking = normalize(row.parkingMode) || '車位待核';
+    const parking = parkingLabel(row);
     const source = normalize(row.unitIdentity || row.address);
     const sourceRow = normalize(row.sourceRow || row.transactionId || row.id);
     return `<li class="${recordClass(record)}" data-floor-sales-record data-record-key="${esc(record.key)}" data-status="${esc(record.price.key)}">
@@ -438,7 +452,7 @@
         const row = record.row || {};
         const comparablePrice = record.price.key === 'eligible' && isFiniteNumber(row.unitWan)
           ? `${numberText(row.unitWan, 2)} 萬元／坪` : record.price.key === 'missing-price' ? '可比單價待補' : '未列入可比單價';
-        return `<article class="floor-sales__compare-record" data-compare-record-key="${esc(record.key)}"><h4>${esc(dateText(row.date))} · ${esc(record.floor.label)}</h4><dl><div><dt>門牌／戶別</dt><dd>${esc(normalize(row.unitIdentity || row.address) || '門牌待核')}</dd></div><div><dt>總價</dt><dd>${esc(isFiniteNumber(row.priceWan) ? `${numberText(row.priceWan, 1)} 萬元` : '待補')}</dd></div><div><dt>面積</dt><dd>${esc(isFiniteNumber(row.areaPing) ? `${numberText(row.areaPing, 2)} 坪` : '待補')}</dd></div><div><dt>可比單價</dt><dd>${esc(comparablePrice)}</dd></div><div><dt>房數／車位</dt><dd>${esc(recordRoomText(row))} · ${esc(normalize(row.parkingMode) || '車位待核')}</dd></div><div><dt>狀態</dt><dd>${esc(recordStatusText(record))}</dd></div></dl></article>`;
+        return `<article class="floor-sales__compare-record" data-compare-record-key="${esc(record.key)}"><h4>${esc(dateText(row.date))} · ${esc(record.floor.label)}</h4><dl><div><dt>門牌／戶別</dt><dd>${esc(normalize(row.unitIdentity || row.address) || '門牌待核')}</dd></div><div><dt>總價</dt><dd>${esc(isFiniteNumber(row.priceWan) ? `${numberText(row.priceWan, 1)} 萬元` : '待補')}</dd></div><div><dt>面積</dt><dd>${esc(isFiniteNumber(row.areaPing) ? `${numberText(row.areaPing, 2)} 坪` : '待補')}</dd></div><div><dt>可比單價</dt><dd>${esc(comparablePrice)}</dd></div><div><dt>房數／車位</dt><dd>${esc(recordRoomText(row))} · ${esc(parkingLabel(row))}</dd></div><div><dt>狀態</dt><dd>${esc(recordStatusText(record))}</dd></div></dl></article>`;
       }).join('')}</div>
     </section>`;
   }
@@ -597,5 +611,5 @@
   }
 
   host.FloorSales = Object.freeze({ version: VERSION, selectors: SELECTORS, classNames: CLASS_NAMES,
-    groupRows, groupTransactions: groupRows, addressMatches, doorOptions, floorInfo, resurveyMarkup, doorEvidenceMarkup, mount });
+    groupRows, groupTransactions: groupRows, addressMatches, doorOptions, floorInfo, parkingLabel, resurveyMarkup, doorEvidenceMarkup, mount });
 })();
