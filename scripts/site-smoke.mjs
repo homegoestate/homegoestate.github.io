@@ -178,6 +178,12 @@ assert.notEqual(floorModel.records[6].address.key, floorModel.records[7].address
 assert.equal(floorModel.records[0].row.unitWan, 22.65);
 mustHave('tainan-map/analytics-client.js', 'publicStatsEnabled:false');
 mustHave('tainan-map/feedback.js', 'https://homegoestate.github.io/anxin-city/?view=city');
+mustHave('tainan-map/index.html', '算算買這間每月剩多少？→ 進入不動產安心城');
+mustHave('tainan-map/index.html', 'https://homegoestate.github.io/anxin-city/?start=first-home');
+mustHave('tainan-map/index.html', 'data-anxin-funnel="nav"');
+mustHave('tainan-map/buyer-comparison-ui.js', '算算買這間每月剩多少？→ 進入不動產安心城');
+mustHave('tainan-map/buyer-comparison-ui.js', 'anxin-funnel--card');
+mustHave('tainan-map/community-comparisons.js', '複製此門牌比較連結');
 const manifest = JSON.parse(read('tainan-map/data-manifest.json'));
 assert.equal(manifest.catalogCount, 3813);
 

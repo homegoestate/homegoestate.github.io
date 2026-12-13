@@ -258,6 +258,12 @@
     if (omitted.length) details.append(notes('排除原因',omitted.map(([reason,n])=>reason+' · '+format.format(n)+' 筆')));
     return details;
   }
+  function anxinCityLink() {
+    const link = el('a', '算算買這間每月剩多少？→ 進入不動產安心城', 'anxin-funnel anxin-funnel--card');
+    link.href = 'https://homegoestate.github.io/anxin-city/?start=first-home';
+    link.dataset.anxinFunnel = 'comparison';
+    return link;
+  }
   function bookingLink(district, doorId, address, pair) {
     const context = {v:1, district, doorId, address, kind:pair?.type || 'door'};
     if (pair) {
@@ -367,7 +373,7 @@
       if (coverage || building.reason) card.append(el('p',coverage+(building.reason || ''),'buyer-scope'));
     }
     card.append(inventory(building));
-    container.replaceChildren(card);
+    container.replaceChildren(card, anxinCityLink());
   }
   async function mountBuilding(container,district,key,door) {
     const marker={};mounts.set(container,marker);
