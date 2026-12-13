@@ -27,5 +27,18 @@ jobs:
           node --check tainan-map/address-search.js
           node --check tainan-map/data-loader.js
           node --check tainan-map/feedback.js
+          node --check tainan-map/buyer-comparison-ui.js
       - name: Website structure and links
         run: node scripts/site-smoke.mjs
+      - name: Deployed site stays under 400 MB
+        run: |
+          set -euo pipefail
+          bytes=$(du -sb --exclude=.git . | awk '{print $1}')
+          limit=$((400 * 1024 * 1024))
+          echo "worktree_bytes=${bytes} limit_bytes=${limit}"
+          if [ "$bytes" -ge "$limit" ]; then
+            echo "Site is ${bytes} bytes, which is not under 400 MB."
+            exit 1
+          fi
+      - name: Exported market-ref asOf matches tainan-map
+        run: python3 -B scripts/export-market-ref.py --check

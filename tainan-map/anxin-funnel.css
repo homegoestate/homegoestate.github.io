@@ -1,0 +1,56 @@
+/* Funnel into 不動產安心城. Forest green, warm paper, bronze-gold. */
+a.anxin-funnel {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #1c4a36;
+  background: #f7f3e8;
+  border: 1px solid #c4a15a;
+  border-radius: 8px;
+}
+a.anxin-funnel:visited {color: #1c4a36;}
+a.anxin-funnel:hover {background: #fffaf0; color: #163c2c; border-color: #a7843a;}
+a.anxin-funnel:focus-visible {outline: 3px solid #b8893d; outline-offset: 2px;}
+
+.atlas-actions a.anxin-funnel {
+  padding: 8px 12px;
+}
+@media (min-width: 901px) {
+  .masthead {height: auto; min-height: var(--atlas-header, 66px);}
+  .atlas-actions {flex-wrap: wrap; justify-content: flex-end; min-width: 0;}
+  .atlas-actions a.anxin-funnel {flex: 1 1 12rem; max-width: 18rem;}
+}
+@media (min-width: 1200px) {
+  .atlas-actions a.anxin-funnel {flex: 0 0 auto; max-width: 24rem;}
+}
+@media (max-width: 900px) {
+  #atlasMenu[aria-expanded="true"] + #atlasActions {
+    width: min(18rem, calc(100% - 20px));
+    max-width: calc(100% - 20px);
+    box-sizing: border-box;
+    right: 10px;
+  }
+  #atlasMenu[aria-expanded="true"] + #atlasActions a.anxin-funnel {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+}
+
+a.anxin-funnel--card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 12px 0 4px;
+  padding: 10px 14px;
+}
+.buyer-comparison-slot,
+.buyer-comparison + a.anxin-funnel--card {min-width: 0; max-width: 100%;}
