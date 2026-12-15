@@ -1,525 +1,250 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>重購退稅試算系統｜宏國地政｜易丞地政 (SSO Edition)</title>
-    
-    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <style>
-        /* =========================================
-           STYLE LOCKING: 樣式區完全保留，未做任何更動
-           ========================================= */
-        :root {
-            --primary: #2c3e50;
-            --brand-dark: #1A3C5C;
-            --brand-gold: #C5A065;
-            --accent: #e67e22;
-            --light: #ecf0f1;
-            --line-green: #06C755;
-            --fb-blue: #1877F2;
-            --google-red: #EA4335;
-        }
-
-        * { box-sizing: border-box; }
-        
-        /* --- Nexus Protection: 禁止選取與拖曳 --- */
-        body { 
-            font-family: 'Noto Sans TC', sans-serif; 
-            background-color: #f4f6f7; 
-            margin: 0; 
-            padding: 0; 
-            padding-bottom: 100px; 
-            color: #333; 
-            line-height: 1.6;
-            
-            /* 禁止文字選取 (讓複製變得困難) */
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-
-        /* 允許輸入框內的文字被選取，否則用戶無法修改數字 */
-        input {
-            -webkit-user-select: text;
-            -moz-user-select: text;
-            -ms-user-select: text;
-            user-select: text;
-        }
-
-        /* 禁止圖片拖曳 */
-        img {
-            -webkit-user-drag: none;
-            -khtml-user-drag: none;
-            -moz-user-drag: none;
-            -o-user-drag: none;
-            pointer-events: none; /* 如果不需要點擊圖片，這行最強力 */
-        }
-
-        /* --- Header --- */
-        .main-header {
-            background: #FFF; padding: 20px; text-align: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-top: 5px solid var(--brand-gold); margin-bottom: 20px;
-        }
-        .logo-group img { height: 60px; margin: 0 10px; vertical-align: middle; pointer-events: none; }
-        .main-header h1 { font-size: 1.8rem; color: var(--brand-dark); margin: 10px 0 5px; font-weight: 800; letter-spacing: 1px; }
-        .main-header .subtitle { color: #666; font-size: 1rem; }
-
-        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
-
-        /* --- Cards --- */
-        .card {
-            background: white; border-radius: 12px; padding: 25px; margin-bottom: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e0e0e0;
-        }
-        .card-header {
-            font-size: 1.2rem; color: var(--brand-dark); border-bottom: 2px solid var(--light);
-            padding-bottom: 10px; margin-bottom: 20px; font-weight: 700;
-            display: flex; align-items: center; justify-content: space-between;
-        }
-
-        .input-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
-        input[type="number"] {
-            width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1.1rem; text-align: right;
-        }
-        input[type="number"]:focus { border-color: var(--brand-gold); outline: none; box-shadow: 0 0 0 3px rgba(197, 160, 101, 0.2); }
-
-        .unit-tag { font-size: 0.9rem; color: #fff; background:var(--brand-gold); padding:2px 8px; border-radius:4px; font-weight: normal; margin-left: 5px; }
-
-        .btn-calc {
-            width: 100%; padding: 15px; background: var(--brand-dark); color: white; border: none; border-radius: 8px;
-            font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px;
-        }
-        .btn-calc:hover { background: #2c3e50; }
-
-        /* --- Result Box --- */
-        .result-box {
-            background: #FFF8E1; border: 1px dashed var(--brand-gold); padding: 20px; border-radius: 8px; margin-top: 20px; text-align: center;
-        }
-        .result-title { font-size: 1rem; color: #B7791F; margin-bottom: 5px; font-weight: bold; }
-        .result-value { font-size: 2.2rem; color: #D35400; font-weight: 800; font-family: 'Consolas', monospace; }
-
-        .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; margin-left: 10px; font-weight: bold; }
-        .tag-sell { background: #e8f6f3; color: #1abc9c; }
-        .tag-buy { background: #fdedec; color: #e74c3c; }
-
-        /* --- Important Notice Section --- */
-        .notice-section {
-            background: #fff; border-radius: 12px; padding: 25px; margin-bottom: 20px; border-top: 4px solid #C0392B;
-        }
-        .notice-title { color: #C0392B; font-size: 1.2rem; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; }
-        .notice-content { font-size: 0.95rem; color: #444; }
-        .notice-content ul { padding-left: 20px; margin: 10px 0; }
-        .notice-content li { margin-bottom: 8px; }
-        
-        .contact-box {
-            background: #EBF5FB; padding: 20px; border-radius: 8px; margin-top: 20px; border: 1px solid #AED6F1;
-        }
-        .contact-title { color: #2980B9; font-weight: bold; font-size: 1.1rem; margin-bottom: 10px; }
-
-        /* --- Footer --- */
-        .footer-copyright {
-            text-align: center; font-size: 0.85rem; color: #999; margin-top: 30px; padding: 20px; border-top: 1px solid #eee;
-        }
-
-        /* --- FAB --- */
-        .fab-container {
-            position: fixed; bottom: 25px; right: 25px; 
-            display: flex; flex-direction: column; gap: 12px; z-index: 1000;
-        }
-        .fab-btn {
-            width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            color: white; text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.25);
-            transition: all 0.3s; overflow: hidden; white-space: nowrap; font-weight: bold; font-size: 0;
-        }
-        .fab-btn:hover { width: 160px; border-radius: 30px; font-size: 1rem; padding-left: 10px; justify-content: flex-start; }
-        .fab-btn i { font-style: normal; font-size: 1.5rem; min-width: 55px; text-align: center; }
-        
-        .fab-line { background-color: var(--line-green); }
-        .fab-review { background-color: var(--google-red); }
-        .fab-fb { background-color: var(--fb-blue); }
-        .fab-vip { background-color: var(--brand-gold); }
-
-        @media (max-width: 600px) {
-            .main-header h1 { font-size: 1.5rem; }
-            .card { padding: 15px; }
-        }
-
-        /* --- SSO 門禁按鈕專用 --- */
-        .btn-line-solid { background-color: #06C755; color: white; transition: background-color 0.3s; border: none; }
-        .btn-line-solid:hover { background-color: #05b34c; }
-        .fade-enter-active, .fade-leave-active { transition: opacity 0.5s ease; }
-        .fade-enter-from, .fade-leave-to { opacity: 0; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>重購退稅試算｜宏國地政・易丞地政</title>
+<meta name="description" content="賣舊屋、買新屋，房地合一稅與土地增值稅可以退多少？30 秒資格快篩、兩年期限與五年列管日期自動算。宏國地政・易丞地政。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="hg-kit/brand-shell.css">
+<link rel="stylesheet" href="hg-kit/hg-kit.css">
+<style>
+.timeline{position:relative;margin:14px 0 4px;padding:0 4px}
+.timeline .track{height:8px;border-radius:8px;background:#EFEAE0;position:relative;overflow:hidden}
+.timeline .fill{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:8px;transition:width .4s}
+.timeline .marks{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:8px;gap:8px}
+.timeline .marks b{display:block;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:520px){.twin{grid-template-columns:1fr}}
+</style>
 </head>
-<body oncontextmenu="return false;">
+<body class="hg">
 
-<div id="nexus-auth-gate" class="min-h-screen flex flex-col items-center justify-center p-5 bg-gradient-to-b from-[#0F2E46] to-[#162a3b] text-white fixed inset-0 z-[9999]" style="display: flex;">
-    <div class="bg-white text-gray-800 rounded-2xl shadow-2xl p-6 w-full max-w-md text-center transform transition-all relative overflow-hidden">
-        <div class="absolute -top-10 -right-10 w-32 h-32 bg-[#C5A065] opacity-10 rounded-full blur-2xl"></div>
-        <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-[#C5A065] shadow-inner">
-            <i class="fas fa-shield-alt text-3xl text-[#C5A065]"></i>
-        </div>
+<div class="hg-gate" id="hg-gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><div class="box">
+  <span class="hg-eyebrow">宏國地政｜易丞地政</span>
+  <h2 id="gate-t">重購退稅試算</h2>
+  <p>試算免費使用；下載圖卡、傳給專員前，請先加入官方 LINE 好友並完成驗證。我們不會取得您的試算內容。</p>
+  <div class="msg" role="status"></div>
+  <button type="button" class="hg-btn line" data-gate-line data-ic="line">加入官方好友</button>
+  <button type="button" class="hg-btn primary" data-gate-auth data-ic="shield">已加入，LINE 驗證</button>
+  <button type="button" class="hg-btn" data-gate-close>先回去繼續試算</button>
+  <p class="hg-note" style="margin-top:12px">加入後仍無法使用：請確認未封鎖官方帳號，或改用手機 LINE 開啟本頁。</p>
+</div></div>
 
-        <h2 class="text-2xl font-bold text-[#0F2E46] mb-2" style="margin:10px 0;">重購退稅試算系統</h2>
-        <p class="text-sm text-gray-500 mb-5 leading-relaxed">
-            本工具提供宏國地政｜易丞地政官方好友使用。<br>
-            請先完成 LINE 好友驗證，即可立即開啟試算。
-        </p>
-
-        <div id="auth-error-msg" class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-bold flex items-start gap-2 text-left" style="display: none;">
-            <i class="fas fa-circle-info mt-0.5 text-amber-600"></i>
-            <span id="auth-error-text"></span>
-        </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left mb-4">
-            <div class="text-sm font-black text-[#0F2E46] mb-3 flex items-center gap-2">
-                <i class="fab fa-line text-[#06C755] text-lg"></i>
-                第一次使用請照這 2 步驟
-            </div>
-            <ol class="text-xs text-slate-600 font-bold leading-6 list-decimal pl-5">
-                <li>先點「加入官方好友」，完成加入或解除封鎖。</li>
-                <li>回到本頁後，點「我已加入，立即使用」。</li>
-            </ol>
-        </div>
-
-        <div class="grid grid-cols-1 gap-3">
-            <button onclick="openOfficialLine()" class="w-full rounded-xl py-4 flex items-center justify-center font-black text-base shadow-lg transform transition active:scale-95 hover:shadow-xl cursor-pointer" style="background:#06C755;color:white;border:none;">
-                <i class="fab fa-line text-2xl mr-2"></i> 加入官方好友
-            </button>
-
-            <button onclick="verifyAfterFriend()" class="w-full rounded-xl py-4 flex items-center justify-center font-black text-base shadow-lg transform transition active:scale-95 hover:shadow-xl cursor-pointer" style="background:#0F2E46;color:white;border:none;">
-                <i class="fas fa-unlock-keyhole mr-2"></i> 我已加入，立即使用
-            </button>
-
-            <button onclick="loginWithLine()" class="w-full rounded-xl py-3 flex items-center justify-center font-bold text-sm cursor-pointer" style="background:#f8fafc;color:#475569;border:1px solid #e2e8f0;">
-                我本來就是好友，直接 LINE 授權
-            </button>
-        </div>
-
-        <details class="mt-4 text-left bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <summary class="cursor-pointer p-3 text-xs font-black text-slate-600 flex items-center justify-between">
-                加入後還是不能用？
-            </summary>
-            <div class="px-3 pb-3 text-xs leading-6 text-slate-500 font-bold">
-                請確認：① 已加入官方好友 ② 沒有封鎖官方帳號 ③ 加入後有回到本頁按「我已加入，立即使用」。<br>
-                若 LINE 畫面沒有跳出，請改用手機 LINE 內建瀏覽器開啟本工具。
-            </div>
-        </details>
-
-        <div class="text-[10px] text-gray-400 mt-4">
-            <i class="fas fa-lock mr-1"></i> 經由 LINE OAuth 2.0 安全授權
-        </div>
-    </div>
-    <div class="mt-8 text-xs text-blue-200 opacity-60 tracking-widest">© 2026 宏國地政 | 易丞地政</div>
+<div class="hg-global">
+  <div class="hg-global-top">
+    <a class="hg-global-brand" href="https://homegoestate.github.io/"><span class="hg-global-mark" aria-hidden="true">HG</span><span><strong>宏國・易丞</strong><small>不動產決策工具</small></span></a>
+    <nav class="hg-global-actions" aria-label="品牌服務導覽">
+      <a href="https://homegoestate.github.io/anxin-city/" target="_blank" rel="noopener noreferrer">回安心城</a>
+      <a href="https://homegoestate.github.io/">公司官網</a>
+      <a href="https://line.me/R/ti/p/%40604gpqef" target="_blank" rel="noopener noreferrer">官方 LINE</a>
+    </nav>
+  </div>
+  <nav class="hg-tool-nav" aria-label="不動產試算工具">
+    <a href="https://yangceo-taiwan.github.io/loan-forecast/">房貸規劃</a>
+    <a href="https://homegoestate.github.io/test-Property-tax/">賣屋實拿</a>
+    <a href="https://yangceo-taiwan.github.io/inheritance-tax-issues/">傳承稅務</a>
+    <a href="https://homegoestate.github.io/holding-tax.html">持有稅</a>
+    <a href="https://homegoestate.github.io/repurchase-refund.html" aria-current="page">重購退稅</a>
+  </nav>
 </div>
 
-<div id="main-content" style="display: none;">
-    <header class="main-header">
-        <div class="logo-group">
-            <img src="宏國地政封面.jpg" alt="宏國地政" onerror="this.style.display='none'">
-            <img src="易丞logo-01.jpg" alt="易丞地政" onerror="this.style.display='none'">
-        </div>
-        <h1>宏國地政｜易丞地政</h1>
-        <div class="subtitle">重購退稅試算系統 (房地合一 / 土增稅)</div>
-    </header>
+<header class="hg-hero">
+  <span class="hg-eyebrow">換屋族｜重購退稅</span>
+  <h1>賣舊屋、買新屋，<br>已繳的稅可以退多少？</h1>
+  <p class="lead">先做 30 秒資格快篩，再算房地合一稅與土地增值稅的退稅金額。兩年期限、五年列管的日期，系統直接幫您算好。</p>
+  <div class="hg-chips"><span class="hg-chip gold">所得稅法 §14-8｜土地稅法 §35、§37</span><span class="hg-chip">金額單位：萬元</span><span class="hg-chip" id="prefillChip" hidden>已帶入賣屋實拿數字</span></div>
+</header>
 
-    <div id="app" class="container">
+<div class="hg-layout">
+<main class="hg-main">
 
-        <div class="card">
-            <div class="card-header">
-                <div>1. 房地合一稅 (新制)<span class="unit-tag">萬元</span></div>
-                <span class="tag tag-sell">全額/比例退稅</span>
-            </div>
-            
-            <div class="input-group">
-                <label>賣出總價 (萬元)</label>
-                <input type="number" v-model.number="new_sell_price" placeholder="例：1500">
-            </div>
-            
-            <div class="input-group">
-                <label>重購總價 (萬元)</label>
-                <input type="number" v-model.number="new_buy_price" placeholder="例：2000">
-            </div>
-            
-            <div class="input-group">
-                <label>已繳納(或應繳) 稅額 (萬元)</label>
-                <input type="number" v-model.number="paid_tax" placeholder="例：45">
-            </div>
-
-            <button class="btn-calc" @click="calcNew">試算退稅金額</button>
-
-            <div class="result-box" v-if="new_refund !== null">
-                <div class="result-title">可退稅金額</div>
-                <div class="result-value">{{ formatWan(new_refund) }} 萬元</div>
-                <p style="font-size:0.9rem; color:#666; margin-top:10px;">
-                    <span v-if="new_refund_ratio < 1">依比例退稅：{{ (new_refund_ratio * 100).toFixed(1) }}% (買價 < 賣價)</span>
-                    <span v-else>全額退稅 (買價 ≧ 賣價)</span>
-                </p>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <div>2. 土地增值稅 (舊制)<span class="unit-tag">萬元</span></div>
-                <span class="tag tag-buy">以小換大</span>
-            </div>
-
-            <div class="input-group">
-                <label>賣出土地 - 公告現值總額 (萬元)</label>
-                <input type="number" v-model.number="old_land_val" placeholder="例：300 (移轉現值總額)">
-            </div>
-            
-            <div class="input-group">
-                <label>賣出土地 - 已繳納土增稅 (萬元)</label>
-                <input type="number" v-model.number="old_land_tax" placeholder="例：20 (稅單金額)">
-            </div>
-
-            <div class="input-group">
-                <label>重購土地 - 公告現值總額 (萬元)</label>
-                <input type="number" v-model.number="new_land_val" placeholder="例：400 (買入當年公告現值 × 面積)">
-            </div>
-
-            <button class="btn-calc" @click="calcOld">試算退稅金額</button>
-
-            <div class="result-box" v-if="old_refund !== null">
-                <div class="result-title">可退稅金額</div>
-                <div class="result-value">{{ formatWan(old_refund) }} 萬元</div>
-                <p style="font-size:0.9rem; color:#666; margin-top:10px;" v-if="old_refund === 0">
-                    不符合退稅資格<br>(原因：重購現值 不足扣抵 賣出淨值)
-                </p>
-            </div>
-        </div>
-
-        <div class="notice-section">
-            <div class="notice-title">⚠️ 重要提醒：重購退稅的 3 大天條</div>
-            <div class="notice-content">
-                申請退稅後，重購的房地在 <strong>5 年內</strong> 必須符合以下規定，否則會被追繳原退還稅款（依據土地稅法第37條）：
-                <ul>
-                    <li><strong>不可移轉</strong>：不能賣掉，也不能贈與給配偶以外的人。</li>
-                    <li><strong>不可改作其他用途</strong>：必須維持自住，不能出租、供營業使用。</li>
-                    <li><strong>戶籍不可遷出</strong>：
-                        <br>(1) 土地增值稅：本人、配偶或直系親屬至少一人需設籍。
-                        <br>(2) 房地合一稅：本人、配偶或未成年子女至少一人需設籍。
-                    </li>
-                </ul>
-            </div>
-
-            <div class="contact-box">
-                <div class="contact-title">🏠 委託辦理 重要須知</div>
-                <div class="notice-content">
-                    重購退稅涉及複雜的稅務規劃與時間點認定，若您希望由本公司協助辦理，請務必配合：
-                    <br><br>
-                    <strong>1. 請記得「指定」我們</strong><br>
-                    在買賣簽約階段，請向 <strong>賣方 / 建設公司 / 仲介業者</strong> 明確表示：
-                    <span style="color:#C0392B; font-weight:bold;">「我要指定由【宏國地政/易丞地政】辦理」</span>，我們才能名正言順地協助您爭取最大權益！
-                    <br><br>
-                    <strong>2. 傳訊後請「來電確認」 📞</strong><br>
-                    本公司小本經營，服務親力親為。若您已透過系統或 Line 傳遞需求，煩請撥個電話通知我們，並告知您的 Line 名稱，確認訊息無遺漏，讓我們能第一時間為您服務！
-                    <br><br>
-                    <strong>謝謝您的配合！🙏</strong>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-copyright">
-            © 宏國地政｜易丞地政 版權所有<br>
-            本試算結果僅供參考，實際稅額以稅捐機關核定為準。
-        </div>
-
+  <section class="hg-card" aria-labelledby="q1">
+    <h2 id="q1"><span class="step">01</span>30 秒資格快篩</h2>
+    <p class="sub">名義、設籍、日期，這三件事決定能不能退。</p>
+    <div class="hg-grid">
+      <label class="hg-field"><span class="lbl">舊屋出售：完成移轉登記日</span><input type="date" id="sellDate"></label>
+      <label class="hg-field"><span class="lbl">新屋重購：完成移轉登記日</span><input type="date" id="buyDate"><small>先買後賣也可以，兩者相距 2 年內即可。</small></label>
+      <label class="hg-field"><span class="lbl">新屋登記在誰名下？</span>
+        <select id="buyer"><option value="self">與賣方同一人（本人）</option><option value="spouse">賣方的配偶</option><option value="other">子女或其他人</option></select></label>
+      <label class="hg-field"><span class="lbl">舊屋出售時是否自住？</span>
+        <select id="sellSelf"><option value="yes">是：有設籍、無出租或營業</option><option value="no">否或不確定</option></select></label>
+      <label class="hg-field"><span class="lbl">新屋誰會設籍？</span>
+        <select id="household"><option value="core">本人、配偶或未成年子女</option><option value="lineal">只有成年子女或父母（直系親屬）</option><option value="none">都不設籍／要出租</option></select></label>
+      <label class="hg-field"><span class="lbl">舊屋取得時間</span>
+        <select id="regime"><option value="new">105 年 1 月 1 日以後（房地合一）</option><option value="old">104 年 12 月 31 日以前（舊制）</option></select><small>舊制出售不繳房地合一稅，只看土地增值稅。</small></label>
     </div>
+    <div class="timeline" aria-label="兩年期限進度"><div class="track"><div class="fill" id="tlFill" style="width:0"></div></div>
+      <div class="marks"><span>出售／重購間隔<b id="tlGap">—</b></span><span>兩年期限<b id="tlDeadline">—</b></span><span>五年列管解除<b id="tlRelease">—</b></span></div></div>
+  </section>
 
-    <div class="fab-container">
-        <a href="https://line.me/R/ti/p/@604gpqef" target="_blank" class="fab-btn fab-line" title="官方 LINE">
-            <i>💬</i> 官方 LINE
-        </a>
-        <a href="https://maps.app.goo.gl/qyKhdrKsG5QBo2BW8" target="_blank" class="fab-btn fab-review" title="Google 好評">
-            <i>📍</i> Google 好評
-        </a>
-        <a href="https://www.facebook.com/062582589a/" target="_blank" class="fab-btn fab-fb" title="FB 粉絲專頁">
-            <i>f</i> FB 粉絲頁
-        </a>
-        <a href="https://line.me/ti/g2/aVklWxyLP1RtfstQsslGQOlP4KViuFI7PPucdQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default" target="_blank" class="fab-btn fab-vip" title="VIP 社群">
-            <i>👑</i> VIP 社群
-        </a>
+  <section class="hg-card" aria-labelledby="q2" id="cardNew">
+    <h2 id="q2"><span class="step">02</span>房地合一稅：全額或按比例退</h2>
+    <p class="sub">重購總價 ≥ 出售總價 → 全額退；較低 → 按「重購價 ÷ 出售價」比例退。</p>
+    <div class="hg-grid three">
+      <label class="hg-field"><span class="lbl">舊屋出售總價</span><div class="hg-input"><input type="number" id="sellPrice" min="0" inputmode="decimal" placeholder="1800"><span class="unit">萬元</span></div></label>
+      <label class="hg-field"><span class="lbl">新屋重購總價</span><div class="hg-input"><input type="number" id="buyPrice" min="0" inputmode="decimal" placeholder="2200"><span class="unit">萬元</span></div></label>
+      <label class="hg-field"><span class="lbl">已繳（或應繳）房地合一稅</span><div class="hg-input"><input type="number" id="paidTax" min="0" inputmode="decimal" placeholder="45"><span class="unit">萬元</span></div></label>
     </div>
+    <div class="hg-range" style="margin-top:12px"><div class="top"><span>新屋總價試試看</span><b id="buyPriceOut">—</b></div><input type="range" id="buySlider" min="0" max="5000" step="10" value="0" aria-label="調整新屋重購總價"><div class="ends"><span>0</span><span>拖拉看看退稅怎麼變</span><span id="sliderMax">5,000 萬</span></div></div>
+  </section>
+
+  <section class="hg-card" aria-labelledby="q3">
+    <h2 id="q3"><span class="step">03</span>土地增值稅：以小換大退稅</h2>
+    <p class="sub">新購土地地價 −（原出售土地地價 − 已繳土增稅）＝ 可退金額，最多退到已繳稅額。地價都以「申報移轉現值」計。</p>
+    <div class="hg-grid three">
+      <label class="hg-field"><span class="lbl">出售土地：申報移轉現值總額</span><div class="hg-input"><input type="number" id="oldLand" min="0" inputmode="decimal" placeholder="300"><span class="unit">萬元</span></div></label>
+      <label class="hg-field"><span class="lbl">出售土地：已繳土增稅</span><div class="hg-input"><input type="number" id="landTax" min="0" inputmode="decimal" placeholder="20"><span class="unit">萬元</span></div></label>
+      <label class="hg-field"><span class="lbl">重購土地：申報移轉現值總額</span><div class="hg-input"><input type="number" id="newLand" min="0" inputmode="decimal" placeholder="400"><span class="unit">萬元</span></div></label>
+    </div>
+    <details class="hg-more"><summary>重購土地面積（超過 3 公畝／7 公畝的部分不退）</summary><div class="in hg-grid">
+      <label class="hg-field"><span class="lbl">重購土地持分面積</span><div class="hg-input"><input type="number" id="newArea" min="0" inputmode="decimal" placeholder="例如 45"><span class="unit">㎡</span></div><small>公寓大樓填土地持分面積。</small></label>
+      <label class="hg-field"><span class="lbl">土地位置</span><select id="urban"><option value="city">都市土地（上限 300 ㎡≈90.75 坪）</option><option value="rural">非都市土地（上限 700 ㎡≈211.75 坪）</option></select></label>
+    </div></details>
+  </section>
+
+  <section class="hg-card">
+    <h2>五年列管期間的三件事</h2>
+    <p class="sub">重購的房地在列管期間內違反，原退稅款會被追繳。</p>
+    <div class="hg-lights">
+      <div class="hg-light warn"><span class="dot"></span><span><b>不可移轉：</b>不能賣、也不能贈與（土增稅另允許移轉給配偶）。</span></div>
+      <div class="hg-light warn"><span class="dot"></span><span><b>不可改作其他用途：</b>維持自住，不出租、不營業。</span></div>
+      <div class="hg-light warn"><span class="dot"></span><span><b>戶籍不可全部遷出：</b>房地合一稅需本人、配偶或未成年子女設籍；土增稅需本人、配偶或直系親屬設籍。</span></div>
+    </div>
+  </section>
+
+  <section class="hg-card">
+    <h2>委託宏國・易丞辦理</h2>
+    <p class="sub" style="margin-bottom:10px">退稅時效與文件環環相扣，越早指定專業代書越安心。</p>
+    <div class="hg-callout"><b>1. 簽約時指定代書：</b>買賣簽約時，請向賣方、建設公司或仲介表明「由宏國地政／易丞地政辦理」。<br><b>2. 高效率專人對接：</b>線上試算並傳到 LINE 後，歡迎同步致電 <a href="tel:062582589">06-2582589</a>，我們會優先排程，確保退稅時效不遺漏。</div>
+  </section>
+</main>
+
+<aside class="hg-aside" aria-label="試算結果">
+  <div class="hg-result" aria-live="polite">
+    <div class="k">預估可退稅合計</div>
+    <div class="big"><span id="rTotal">0</span><small>萬元</small></div>
+    <div class="note" id="rLine">請填入金額</div>
+    <div class="hg-kpis">
+      <div class="hg-kpi"><div class="l">房地合一稅</div><div class="v"><span id="rNew">—</span></div></div>
+      <div class="hg-kpi"><div class="l">土地增值稅</div><div class="v"><span id="rOld">—</span></div></div>
+    </div>
+    <div class="hg-chart" id="chart" style="background:#fff;border-radius:10px;padding:10px;margin-top:12px"></div>
+    <div class="hg-btns">
+      <button type="button" class="hg-btn gold" id="btnCard" data-ic="image">產生品牌評估圖卡</button>
+      <a class="hg-btn ghost-light" href="tel:062582589" data-ic="phone">06-2582589</a>
+    </div>
+  </div>
+  <div class="hg-card" style="margin-top:16px"><h2>資格紅綠燈</h2><div class="hg-lights" id="lights"></div></div>
+  <div class="hg-btns"><button type="button" class="hg-btn" id="btnDemo" data-ic="calc">帶入示範</button><button type="button" class="hg-btn" id="btnReset" data-ic="reset">清除重算</button></div>
+</aside>
 </div>
 
+<div class="hg-bar" aria-hidden="true"><div><div class="l">預估可退稅</div><div class="v"><span id="barTotal">0</span> 萬</div></div><button type="button" id="barCard">產生圖卡</button></div>
+
+<footer class="hg-footer"><b>宏國地政｜易丞地政</b>　06-2582589　台南市北區文賢路1080巷11號<br>本試算僅供參考，實際退稅以稅捐稽徵機關核定為準。依據：所得稅法第 14 條之 8、土地稅法第 9、35、37 條。法規資料更新：<span id="rulesVer"></span>。</footer>
+
+<script src="hg-kit/hg-kit.js"></script>
 <script>
-    // ==========================================
-    // 🛡️ Nexus SSO 企業級門禁系統邏輯｜LINE 好友門禁優化版
-    // ==========================================
-    const gasAuthUrl = "https://script.google.com/macros/s/AKfycbwiIbmZWvNkOZW1wPBSZT1b5MKcfeeU8LtfqOiPZE0gN0VPkxJDguhKmb6rTJnSWWBnCA/exec";
-    const officialLineUrl = "https://line.me/R/ti/p/@604gpqef";
-    const authStorageKey = "hg_line_auth";
+/* 門禁模式：'hard'＝進頁先驗證（與原版相同）；改成 'soft' 即「先試算、下載圖卡時才驗證」 */
+const HG_GATE_MODE='soft'; // 楊總 2026-12-15：先算免費，下載圖卡才驗證
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), n=id=>Math.max(0,HG.val(id)||0), has=id=>HG.val(id)!==null;
+HG.card.qrSrc='hg-kit/hg-line-qr.png';
+$('rulesVer').textContent=HG.RULES.version;
 
-    function showAuthMessage(message) {
-        const errorMsg = document.getElementById('auth-error-msg');
-        const errorText = document.getElementById('auth-error-text');
-        if (!errorMsg || !errorText) return;
-        errorText.innerText = message;
-        errorMsg.style.display = 'flex';
-    }
+/* ---------- 計算引擎 ---------- */
+function refundNew(sell,buy,tax){ if(!(sell>0)||!(tax>0)||!(buy>0)) return null; const ratio=Math.min(1,buy/sell); return {ratio,refund:Math.round(tax*ratio*100)/100}; }
+function refundLand(oldV,tax,newV,area,urban){
+  if(!(oldV>0)||!(tax>0)||!(newV>0)) return null;
+  const limit=urban==='rural'?700:300; const k=area>limit?limit/area:1; const eligible=newV*k;
+  const bal=eligible-(oldV-tax); return {refund:Math.round(Math.max(0,Math.min(tax,bal))*100)/100,eligible,k,limit};
+}
+function dates(sellISO,buyISO){
+  const s=sellISO?new Date(sellISO+'T00:00:00'):null, b=buyISO?new Date(buyISO+'T00:00:00'):null;
+  const first=s&&b?(s<b?s:b):(s||b);
+  const deadline=first?HG.addDays(HG.ymdW(first),2):null;
+  const within=s&&b?(s<=b?b<=HG.addDays(sellISO,2):s<=HG.addDays(buyISO,2)):null;
+  const release=b?HG.addDays(buyISO,5):null; const gapDays=s&&b?Math.round(Math.abs(b-s)/864e5):null;
+  return {s,b,deadline,within,release,gapDays,buyFirst:s&&b&&b<s};
+}
+window.HGRepurchase={refundNew,refundLand,dates};
 
-    function cleanAuthQuery() {
-        if (window.history && window.history.replaceState) {
-            window.history.replaceState({}, document.title, window.location.pathname);
-        }
-    }
+let last=null;
+function render(){
+  const D=dates($('sellDate').value,$('buyDate').value);
+  const isNew=$('regime').value==='new';
+  const nr=isNew?refundNew(n('sellPrice'),n('buyPrice'),n('paidTax')):null;
+  const lr=refundLand(n('oldLand'),n('landTax'),n('newLand'),n('newArea'),$('urban').value);
+  const ql=qualify(D);
+  const newOK=isNew&&ql.newOK, landOK=ql.landOK;
+  const vNew=nr&&newOK?nr.refund:0, vOld=lr&&landOK?lr.refund:0, total=vNew+vOld;
+  last={D,nr,lr,ql,vNew,vOld,total,isNew};
+  HG.animate($('rTotal'),total,v=>HG.fmt.wan(v,2)); $('barTotal').textContent=HG.fmt.wan(total,2);
+  $('rNew').textContent=!isNew?'舊制不適用':nr?(newOK?HG.fmt.wan(nr.refund,2)+' 萬':'資格不符'):'待填';
+  $('rOld').textContent=lr?(landOK?HG.fmt.wan(lr.refund,2)+' 萬':'資格不符'):'待填';
+  $('rLine').textContent=nr&&newOK?(nr.ratio<1?`房地合一按 ${HG.fmt.pct(nr.ratio,1)} 比例退`:'房地合一全額退'):(lr?'土增稅依現值差額試算':'請填入金額');
+  $('cardNew').style.opacity=isNew?'1':'.5';
+  // 時間軸
+  $('tlGap').textContent=D.gapDays===null?'—':`${D.gapDays} 天`+(D.buyFirst?'（先買後賣）':'');
+  $('tlDeadline').textContent=D.deadline?HG.ymd(D.deadline):'—';
+  $('tlRelease').textContent=D.release?HG.ymd(D.release):'—';
+  $('tlFill').style.width=D.gapDays===null?'0':Math.min(100,D.gapDays/730*100)+'%';
+  $('tlFill').style.background=D.within===false?'var(--bad)':'var(--gold)';
+  // 滑桿
+  const sp=n('sellPrice'); const max=Math.max(1000,Math.ceil(Math.max(sp,n('buyPrice'))*2/100)*100); $('buySlider').max=max; $('sliderMax').textContent=HG.fmt.yuan(max)+' 萬';
+  if(document.activeElement!==$('buySlider')) $('buySlider').value=n('buyPrice'); $('buyPriceOut').textContent=has('buyPrice')?HG.fmt.wan(n('buyPrice'),0)+' 萬':'—';
+  HG.chart.bars($('chart'),[{label:'已繳房地合一稅',value:isNew?n('paidTax'):0,color:'#CBD5E1',text:isNew?HG.fmt.wan(n('paidTax'),2)+' 萬':'不適用'},{label:'可退房地合一稅',value:vNew,color:'#B48A5A',text:HG.fmt.wan(vNew,2)+' 萬'},{label:'已繳土增稅',value:n('landTax'),color:'#CBD5E1',text:HG.fmt.wan(n('landTax'),2)+' 萬'},{label:'可退土增稅',value:vOld,color:'#0F172A',text:HG.fmt.wan(vOld,2)+' 萬'}]);
+  HG.lights($('lights'),ql.lights);
+}
+function qualify(D){
+  const L=[]; let newOK=true, landOK=true; const buyer=$('buyer').value, hh=$('household').value, isNew=$('regime').value==='new';
+  if(D.within===false){ newOK=landOK=false; L.push({level:'bad',html:`<b>超過兩年：</b>出售與重購相距 ${D.gapDays} 天，已超過 2 年，兩種稅都不能退。`}); }
+  else if(D.within){ const left=D.buyFirst?null:Math.round((HG.addDays(HG.ymdW(D.s),2)-D.b)/864e5); L.push({level:'ok',html:`<b>期限內：</b>相距 ${D.gapDays} 天，在 2 年內${D.buyFirst?'（先買後賣，申報時直接扣抵）':''}。`}); }
+  else if(D.s&&!D.b){ L.push({level:'warn',html:`<b>重購期限：</b>請在 <b>${HG.ymd(D.deadline)}</b> 前完成新屋移轉登記。`}); }
+  else L.push({level:'warn',text:'填入出售與重購的移轉登記日，即可檢查兩年期限。'});
+  if(buyer==='other'){ newOK=landOK=false; L.push({level:'bad',html:'<b>名義不符：</b>新屋登記在子女或他人名下，房地合一稅與土增稅都不能退。'}); }
+  else if(buyer==='spouse'){ landOK=false; L.push({level:isNew?'warn':'bad',html:(isNew?'<b>配偶名義：</b>房地合一稅可以退；':'')+'<b>但土增稅必須「同一人賣、同一人買」</b>，登記在配偶名下就不能退土增稅。簽約前可再評估登記名義。'}); }
+  else L.push({level:'ok',text:'名義相同：兩種稅的名義條件都符合。'});
+  if($('sellSelf').value!=='yes'){ newOK=landOK=false; L.push({level:'bad',html:'<b>舊屋非自住：</b>出售時須有設籍且無出租、營業，才符合重購退稅。'}); }
+  if(hh==='none'){ newOK=landOK=false; L.push({level:'bad',html:'<b>新屋須自住：</b>沒有人設籍或要出租，不能退稅。'}); }
+  else if(hh==='lineal'){ newOK=false; L.push({level:isNew?'bad':'warn',html:(isNew?'<b>房地合一：</b>只有成年子女或父母設籍不符，須本人、配偶或未成年子女設籍。':'')+'土增稅可由直系親屬設籍。'}); }
+  const lr=refundLand(n('oldLand'),n('landTax'),n('newLand'),n('newArea'),$('urban').value);
+  if(lr&&lr.k<1) L.push({level:'warn',html:`<b>面積超過上限：</b>重購土地 ${HG.fmt.wan(n('newArea'),2)} ㎡，超過 ${lr.limit} ㎡，只有上限內約 ${HG.fmt.pct(lr.k,1)} 的地價列入計算。`});
+  if(lr&&lr.refund===0&&landOK) L.push({level:'warn',text:'土增稅：新購土地現值不夠高，以小換大的差額不足，退不到。'});
+  if(D.release) L.push({level:'warn',html:`<b>五年列管：</b>新屋在 <b>${HG.ymd(D.release)}</b> 前不能出售、出租或遷出全部戶籍，否則追繳。建議記在行事曆。`});
+  return {lights:L.slice(0,6),newOK,landOK};
+}
 
-    function initAuth() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const authStatus = urlParams.get('nexus_auth');
-        const authGate = document.getElementById('nexus-auth-gate');
-        const mainContent = document.getElementById('main-content');
+/* ---------- 互動 ---------- */
+document.addEventListener('input',e=>{ if(e.target.closest('.hg-main')&&e.target.id!=='buySlider') render(); });
+document.addEventListener('change',e=>{ if(e.target.closest('.hg-main')) render(); });
+$('buySlider').addEventListener('input',()=>{ $('buyPrice').value=$('buySlider').value; render(); });
+function demoFill(){ Object.entries({sellDate:'2026-03-10',buyDate:'2026-09-25',sellPrice:1800,buyPrice:1500,paidTax:45,oldLand:300,landTax:20,newLand:400,newArea:''}).forEach(([k,v])=>$(k).value=v); $('buyer').value='self'; $('sellSelf').value='yes'; $('household').value='core'; $('regime').value='new'; demo=true; render(); HG.toast('已帶入示範資料（虛構）'); }
+let demo=false;
+$('btnDemo').addEventListener('click',demoFill);
+$('btnReset').addEventListener('click',()=>{ HG.$$('.hg-main input').forEach(i=>i.value=''); HG.$$('.hg-main select').forEach(s=>s.selectedIndex=0); demo=false; render(); });
+function buildReport({referrer}){ const {D,nr,lr,vNew,vOld,total,isNew}=last; const m=HG.reportMeta();
+  return {...m,referrer,demo,title:'重購退稅評估',subtitle:'換屋族・重購退稅試算',fileTag:'重購退稅',tag:'重購退稅',
+    highlights:[{label:'預估可退稅合計',value:HG.fmt.wan(total,2)+' 萬元'},{label:'房地合一稅',value:isNew?HG.fmt.wan(vNew,2)+' 萬':'舊制不適用'},{label:'土地增值稅',value:HG.fmt.wan(vOld,2)+' 萬'}],
+    sections:[{title:'日期與名義',rows:[['出售登記日',D.s?HG.ymd(D.s):'未填'],['重購登記日',D.b?HG.ymd(D.b):'未填'],['兩年期限',D.deadline?HG.ymd(D.deadline):'—'],['五年列管解除',D.release?HG.ymd(D.release):'—'],['新屋名義',$('buyer').selectedOptions[0].text]]},
+      {title:'金額',rows:[...(isNew?[['出售／重購總價',HG.fmt.wan(n('sellPrice'),0)+' 萬／'+HG.fmt.wan(n('buyPrice'),0)+' 萬'],['已繳房地合一稅',HG.fmt.wan(n('paidTax'),2)+' 萬'+(nr?'（退稅比例 '+HG.fmt.pct(nr.ratio,1)+'）':'')]]:[]),['出售土地現值／已繳土增稅',HG.fmt.wan(n('oldLand'),0)+' 萬／'+HG.fmt.wan(n('landTax'),2)+' 萬'],['重購土地現值',HG.fmt.wan(n('newLand'),0)+' 萬']]}],
+    lights:last.ql.lights.slice(0,4).map(l=>({level:l.level,text:(l.text||l.html.replace(/<[^>]+>/g,''))})),
+    basis:'依所得稅法第14條之8、土地稅法第35、37條估算；實際以稅捐機關核定為準。'}; }
+function openCard(){ render(); const go=()=>HG.share.open(buildReport); HG_GATE_MODE==='soft'?HG.gate.require(go):go(); }
+$('btnCard').addEventListener('click',openCard); $('barCard').addEventListener('click',openCard);
 
-        let isUnlocked = false;
+/* 從賣屋實拿帶入：?sell=售價萬&tax=房地合一稅萬&landTax=土增稅萬&landValue=土地現值萬&saleDate=YYYY-MM-DD */
+const q=new URLSearchParams(location.search); let pre=false;
+[['sell','sellPrice'],['tax','paidTax'],['landTax','landTax'],['landValue','oldLand'],['saleDate','sellDate']].forEach(([k,id])=>{ const v=q.get(k); if(v!==null&&v!==''&&(id==='sellDate'?/^\d{4}-\d{2}-\d{2}$/.test(v):Number.isFinite(Number(v)))){ $(id).value=v; pre=true; } });
+if(pre) $('prefillChip').hidden=false;
 
-        try {
-            if (authStatus === 'success') {
-                localStorage.setItem(authStorageKey, 'true');
-                isUnlocked = true;
-                cleanAuthQuery();
-            } else if (authStatus === 'failed_not_friend') {
-                localStorage.removeItem(authStorageKey);
-                isUnlocked = false;
-                showAuthMessage("系統尚未確認您已加入官方好友。請先點「加入官方好友」，完成加入或解除封鎖後，再回來點「我已加入，立即使用」。");
-                cleanAuthQuery();
-            } else if (authStatus === 'cancel') {
-                localStorage.removeItem(authStorageKey);
-                isUnlocked = false;
-                showAuthMessage("您剛剛取消了 LINE 授權。若要使用試算工具，請重新進行 LINE 授權。");
-                cleanAuthQuery();
-            } else if (authStatus === 'error') {
-                localStorage.removeItem(authStorageKey);
-                isUnlocked = false;
-                showAuthMessage("LINE 驗證暫時未完成。請先確認已加入官方好友，再重新驗證一次。");
-                cleanAuthQuery();
-            } else if (window.location.protocol === 'file:') {
-                // 本機測試用：直接開 HTML 檔案時放行，避免測試版卡在授權頁。
-                isUnlocked = true;
-            } else {
-                isUnlocked = localStorage.getItem(authStorageKey) === 'true';
-            }
-        } catch (error) {
-            isUnlocked = false;
-            showAuthMessage("瀏覽器暫時無法儲存驗證狀態，請改用 LINE 內建瀏覽器或 Chrome 重新開啟。");
-        }
-
-        if (isUnlocked) {
-            authGate.style.display = 'none';
-            mainContent.style.display = 'block';
-            document.body.style.overflow = 'auto';
-        } else {
-            authGate.style.display = 'flex';
-            mainContent.style.display = 'none';
-            document.body.style.overflow = 'hidden';
-        }
-    }
-
-    function openOfficialLine() {
-        window.open(officialLineUrl, '_blank');
-        showAuthMessage("已開啟官方好友頁。加入或解除封鎖後，請回到本頁點「我已加入，立即使用」。");
-    }
-
-    function buildAuthRedirectUrl() {
-        const currentBaseUrl = window.location.origin + window.location.pathname;
-        return `${gasAuthUrl}?state=${encodeURIComponent(currentBaseUrl)}`;
-    }
-
-    function loginWithLine() {
-        window.location.href = buildAuthRedirectUrl();
-    }
-
-    function verifyAfterFriend() {
-        showAuthMessage("正在重新確認 LINE 好友狀態，請依畫面完成授權。");
-        window.location.href = buildAuthRedirectUrl();
-    }
-
-    // 啟動門禁系統
-    document.addEventListener('DOMContentLoaded', initAuth);
-
-    // ==========================================
-    // 🌟 原有 Vue 2.0 試算邏輯 (一字未改)
-    // ==========================================
-    new Vue({
-        el: '#app',
-        data: {
-            // 新制 (單位：萬元)
-            new_sell_price: null,
-            new_buy_price: null,
-            paid_tax: null,
-            new_refund: null,
-            new_refund_ratio: 0,
-
-            // 舊制 (單位：萬元)
-            old_land_val: null,
-            old_land_tax: null,
-            new_land_val: null,
-            old_refund: null
-        },
-        methods: {
-            // 格式化萬元 (保留小數點後兩位，若整數則無小數)
-            formatWan(num) {
-                if (num === null) return 0;
-                return parseFloat(num.toFixed(2)).toLocaleString();
-            },
-            calcNew() {
-                // 單位皆為萬元
-                if (!this.new_sell_price || !this.new_buy_price || !this.paid_tax) {
-                    alert("請填寫所有房地合一稅欄位 (單位：萬元)");
-                    return;
-                }
-                
-                let ratio = this.new_buy_price / this.new_sell_price;
-                if (ratio > 1) ratio = 1;
-                
-                this.new_refund_ratio = ratio;
-                this.new_refund = this.paid_tax * ratio;
-            },
-            calcOld() {
-                // 單位皆為萬元
-                if (!this.old_land_val || !this.old_land_tax || !this.new_land_val) {
-                    alert("請填寫所有土地增值稅欄位 (單位：萬元)");
-                    return;
-                }
-                
-                // 公式：A = 重購現值, B = 賣出現值, C = 已繳稅
-                // 餘額 = A - (B - C)
-                // 若 餘額 > 0，則退還 餘額，但上限為 C
-                
-                let balance = this.new_land_val - (this.old_land_val - this.old_land_tax);
-                
-                if (balance <= 0) {
-                    this.old_refund = 0;
-                } else {
-                    this.old_refund = Math.min(balance, this.old_land_tax);
-                }
-            }
-        }
-    });
-
-    // ==========================================
-    // 🛡️ 數位防護盾 (維持原樣)
-    // ==========================================
-    // 1. 禁止右鍵選單
-    document.addEventListener('contextmenu', event => event.preventDefault());
-
-    // 2. 禁止開發者工具快捷鍵 (F12, Ctrl+Shift+I, Ctrl+U 等)
-    document.onkeydown = function(e) {
-        if(e.keyCode == 123) return false;
-        if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
-        if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
-        if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false;
-        if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
-    }
+HG.paintIcons();
+HG.gate.init({mode:HG_GATE_MODE,key:'hg_line_auth',onRestore:render,resume:openCard});
+render();
+})();
 </script>
 </body>
 </html>
