@@ -52,7 +52,7 @@ mustHave("app.js", "aria-expanded");
 mustHave("app.js", "closeMobileMenu");
 mustHave("app.js", "about.html#practice-disclosure");
 mustHave("index.html", "data-facebook-feed");
-mustHave("index.html", 'href="https://yangceo-taiwan.github.io/loan-forecast/"');
+mustHave("index.html", 'href="https://homegoestate.github.io/loan-forecast/"');
 mustHave("index.html", 'href="https://homegoestate.github.io/test-Property-tax/"');
 mustHave("index.html", 'href="tainan-map/"');
 mustHave("app.js", 'const TAINAN_MAP_URL = "tainan-map/"');

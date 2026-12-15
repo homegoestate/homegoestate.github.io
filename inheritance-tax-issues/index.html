@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>家族傳承遺產稅試算｜宏國・易丞</title>
+<meta name="description" content="依 113～116 年遺產稅規定試算：免稅額、配偶與子女扣除、未成年加扣、身心障礙、夫妻剩餘財產差額分配、死亡前二年贈與，並看法定應繼分與特留分。宏國地政・易丞地政。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="brand-shell.css">
+<link rel="stylesheet" href="hg-kit/hg-kit.css">
+<style>
+.minor-ages{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.minor-ages label{display:flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.minor-ages input{width:64px;min-height:36px;padding:4px 8px;border:1px solid var(--line-2);border-radius:8px;font-size:15px}
+.year-banner{display:flex;gap:12px;align-items:flex-start}
+.year-banner b.num{font-size:18px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.compare div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.compare .l{font-size:12px;color:#CBD5E1}.compare .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.compare .hl{border-color:#E7C99F}
+</style>
+</head>
+<body class="hg">
+<div class="hg-gate" id="hg-gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><div class="box">
+  <span class="hg-eyebrow">宏國地政｜易丞地政</span>
+  <h2 id="gate-t">下載評估圖卡</h2>
+  <p>試算免費使用；下載圖卡、傳給專員前，請先加入官方 LINE 好友並完成驗證。我們不會取得您的試算內容。</p>
+  <div class="msg" role="status"></div>
+  <button type="button" class="hg-btn line" data-gate-line data-ic="line">加入官方好友</button>
+  <button type="button" class="hg-btn primary" data-gate-auth data-ic="shield">已加入，LINE 驗證</button>
+  <button type="button" class="hg-btn" data-gate-close>先回去繼續試算</button>
+  <p class="hg-note" style="margin-top:12px">加入後仍無法使用：請確認未封鎖官方帳號，或改用手機 LINE 開啟本頁。</p>
+</div></div>
+
+<div class="hg-global">
+  <div class="hg-global-top">
+    <a class="hg-global-brand" href="https://homegoestate.github.io/" target="_blank" rel="noopener noreferrer"><span class="hg-global-mark" aria-hidden="true">HG</span><span><strong>宏國・易丞</strong><small>不動產決策工具</small></span></a>
+    <nav class="hg-global-actions" aria-label="品牌服務導覽">
+      <a href="https://homegoestate.github.io/anxin-city/?start=legacy-family" target="_blank" rel="noopener noreferrer">回安心城</a>
+      <a href="https://homegoestate.github.io/" target="_blank" rel="noopener noreferrer">公司官網</a>
+      <a href="https://line.me/R/ti/p/%40604gpqef" target="_blank" rel="noopener noreferrer">官方 LINE</a>
+    </nav>
+  </div>
+  <nav class="hg-tool-nav" aria-label="不動產試算工具">
+    <a href="https://homegoestate.github.io/loan-forecast/">房貸規劃</a>
+    <a href="https://homegoestate.github.io/test-Property-tax/">賣屋實拿</a>
+    <a href="https://homegoestate.github.io/inheritance-tax-issues/" aria-current="page">傳承稅務</a>
+    <a href="https://homegoestate.github.io/holding-tax.html">持有稅</a>
+    <a href="https://homegoestate.github.io/repurchase-refund.html">重購退稅</a>
+  </nav>
+</div>
+
+<header class="hg-hero">
+  <span class="hg-eyebrow">家族傳承｜遺產稅</span>
+  <h1>先把遺產稅算清楚，<br>再談怎麼傳承。</h1>
+  <p class="lead">邊填邊算，右側即時更新。已納入 116 年起免稅額 1,492 萬元、未成年子女加扣、身心障礙扣除、夫妻剩餘財產差額分配與死亡前二年贈與。</p>
+  <div class="hg-chips"><span class="hg-chip gold">116 年規定已更新</span><span class="hg-chip">金額單位：萬元</span><span class="hg-chip">免登入・不上傳</span></div>
+</header>
+
+<div class="hg-layout">
+<main class="hg-main">
+
+  <section class="hg-card" aria-labelledby="s1">
+    <h2 id="s1"><span class="step">01</span>繼承年度與身分</h2>
+    <p class="sub">以「被繼承人死亡日」所屬年度適用規定。</p>
+    <div class="hg-field"><span class="lbl">繼承發生年度</span>
+      <div class="hg-seg" id="yearSeg" role="group" aria-label="繼承發生年度">
+        <button type="button" data-year="113">113 年</button><button type="button" data-year="114">114 年</button><button type="button" data-year="115">115 年</button><button type="button" data-year="116">116 年起</button>
+      </div>
+      <input type="hidden" id="year">
+      <small id="yearHint"></small>
+    </div>
+    <div class="hg-field" style="margin-top:14px"><span class="lbl">被繼承人經常居住</span>
+      <div class="hg-seg" id="resSeg" role="group" aria-label="經常居住地">
+        <button type="button" data-res="in" aria-pressed="true">中華民國境內</button><button type="button" data-res="out">境外</button>
+      </div>
+      <input type="hidden" id="res" value="in">
+      <small>境外居住者不適用配偶、子女、父母、身障、受扶養親屬及農業用地扣除。</small>
+    </div>
+  </section>
+
+  <section class="hg-card" aria-labelledby="s2">
+    <h2 id="s2"><span class="step">02</span>家庭成員</h2>
+    <p class="sub">拋棄繼承的人，不計入親屬扣除額。順位依民法第 1138 條自動鎖定。</p>
+    <div class="hg-grid">
+      <div class="hg-counter"><span><b>配偶</b><br><small class="hg-note">有＝1</small></span><div class="ctl"><button type="button" data-step="spouse:-1" aria-label="配偶減少">−</button><output id="o_spouse">0</output><button type="button" data-step="spouse:1" aria-label="配偶增加">＋</button></div></div>
+      <label class="hg-check" id="spouseWaiveBox" hidden><input type="checkbox" id="spouseWaive"> 配偶拋棄繼承</label>
+      <div class="hg-counter"><span><b>子女（第一順位）</b><br><small class="hg-note">含代位繼承之孫子女</small></span><div class="ctl"><button type="button" data-step="kids:-1" aria-label="子女減少">−</button><output id="o_kids">0</output><button type="button" data-step="kids:1" aria-label="子女增加">＋</button></div></div>
+      <div class="hg-counter" id="kidsWaiveRow" hidden><span>其中拋棄繼承</span><div class="ctl"><button type="button" data-step="kidsWaive:-1" aria-label="拋棄人數減少">−</button><output id="o_kidsWaive">0</output><button type="button" data-step="kidsWaive:1" aria-label="拋棄人數增加">＋</button></div></div>
+      <div class="hg-counter" id="parentsRow"><span><b>父母</b><br><small class="hg-note">有子女時不是繼承人，但仍可扣 138 萬／人</small></span><div class="ctl"><button type="button" data-step="parents:-1" aria-label="父母減少">−</button><output id="o_parents">0</output><button type="button" data-step="parents:1" aria-label="父母增加">＋</button></div></div>
+      <div class="hg-counter" id="siblingsRow"><span><b>兄弟姊妹（第三順位）</b></span><div class="ctl"><button type="button" data-step="siblings:-1" aria-label="兄弟姊妹減少">−</button><output id="o_siblings">0</output><button type="button" data-step="siblings:1" aria-label="兄弟姊妹增加">＋</button></div></div>
+    </div>
+    <div id="minorBox" style="margin-top:12px" hidden>
+      <div class="hg-counter"><span><b>未繼承拋棄的子女中，未成年人數</b><br><small class="hg-note">每人依距滿 18 歲年數，每年加扣 56 萬</small></span><div class="ctl"><button type="button" data-step="minors:-1" aria-label="未成年減少">−</button><output id="o_minors">0</output><button type="button" data-step="minors:1" aria-label="未成年增加">＋</button></div></div>
+      <div class="minor-ages" id="minorAges"></div>
+    </div>
+    <details class="hg-more"><summary>身心障礙、受扶養親屬</summary><div class="in hg-grid">
+      <label class="hg-field"><span class="lbl">重度以上身心障礙的配偶、子女、父母或受扶養親屬人數</span><div class="hg-input"><input type="number" id="disabled" min="0" step="1" inputmode="numeric" placeholder="0"><span class="unit">人</span></div><small>每人加扣 693 萬，限可受扣除的親屬。</small></label>
+      <label class="hg-field"><span class="lbl">受被繼承人扶養的兄弟姊妹、祖父母</span><div class="hg-input"><input type="number" id="dependents" min="0" step="1" inputmode="numeric" placeholder="0"><span class="unit">人</span></div><small>每人 56 萬；須有扶養事實。</small></label>
+    </div></details>
+  </section>
+
+  <section class="hg-card" aria-labelledby="s3">
+    <h2 id="s3"><span class="step">03</span>遺產內容</h2>
+    <p class="sub">遺產稅是以「公告現值」計算不動產，不是市價。</p>
+    <div class="hg-grid">
+      <label class="hg-field"><span class="lbl">存款、股票、保單等</span><div class="hg-input"><input type="number" id="cash" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>上市櫃股票以死亡日收盤價計。</small></label>
+      <div class="hg-field"><span class="lbl">不動產怎麼填？</span>
+        <div class="hg-seg" id="reSeg" role="group" aria-label="不動產填寫方式"><button type="button" data-re="value" aria-pressed="true">我知道公告現值</button><button type="button" data-re="market">只知道市價</button></div>
+        <input type="hidden" id="reMode" value="value">
+      </div>
+    </div>
+    <div id="reValueBox" class="hg-grid" style="margin-top:12px">
+      <label class="hg-field"><span class="lbl">土地公告現值合計</span><div class="hg-input"><input type="number" id="landValue" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div></label>
+      <label class="hg-field"><span class="lbl">房屋評定現值合計</span><div class="hg-input"><input type="number" id="houseValue" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>可看房屋稅單、地價稅單或謄本。</small></label>
+    </div>
+    <div id="reMarketBox" style="margin-top:12px" hidden>
+      <label class="hg-field"><span class="lbl">不動產市價合計（估）</span><div class="hg-input"><input type="number" id="marketValue" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div></label>
+      <div class="hg-range" style="margin-top:10px"><div class="top"><span>公告現值約占市價</span><b id="ratioOut">40%</b></div><input type="range" id="ratio" min="20" max="80" step="1" value="40" aria-label="公告現值占市價比例"><div class="ends"><span>20%</span><span>臺南市區常見 30～50%</span><span>80%</span></div></div>
+      <small class="hg-note">這是估算用。正式申報請以地政及稅單上的現值為準。</small>
+    </div>
+
+    <details class="hg-more" id="moreAdv"><summary>死亡前二年贈與、債務、農地、夫妻剩餘財產</summary><div class="in">
+      <div class="hg-grid">
+        <label class="hg-field"><span class="lbl">死亡前 2 年內，贈與配偶、子女等繼承人的財產</span><div class="hg-input"><input type="number" id="gift2y" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>依遺贈稅法第 15 條視為遺產，要加回來。</small></label>
+        <label class="hg-field"><span class="lbl">上述贈與已繳的贈與稅</span><div class="hg-input"><input type="number" id="giftTaxPaid" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>可在應納遺產稅內扣抵。</small></label>
+        <label class="hg-field"><span class="lbl">未償債務、應納未納稅捐</span><div class="hg-input"><input type="number" id="debt" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>需有證明；境外居住者限境內發生。</small></label>
+        <label class="hg-field" id="agriBox"><span class="lbl">農業用地（繼續作農業使用）</span><div class="hg-input"><input type="number" id="agri" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>承受人需 5 年內繼續農用。</small></label>
+      </div>
+      <h3>夫妻剩餘財產差額分配請求權（民法第 1030 條之 1）</h3>
+      <label class="hg-check"><input type="checkbox" id="claimOn"> 配偶主張差額分配（法定財產制、婚後財產）</label>
+      <div class="hg-grid" id="claimBox" style="margin-top:10px" hidden>
+        <label class="hg-field"><span class="lbl">被繼承人婚後財產淨額</span><div class="hg-input"><input type="number" id="claimA" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>不含繼承、受贈及慰撫金。</small></label>
+        <label class="hg-field"><span class="lbl">配偶婚後財產淨額</span><div class="hg-input"><input type="number" id="claimB" min="0" inputmode="decimal" placeholder="0"><span class="unit">萬元</span></div><small>差額的一半可從遺產總額扣除。</small></label>
+      </div>
+    </div></details>
+  </section>
+
+  <section class="hg-card" aria-labelledby="s4">
+    <h2 id="s4"><span class="step">04</span>法定應繼分與特留分</h2>
+    <p class="sub">依目前填的家庭成員，扣除拋棄繼承者後計算。</p>
+    <div class="hg-chart" id="shareChart"></div>
+    <p class="hg-note" id="shareNote"></p>
+  </section>
+
+  <section class="hg-card" aria-labelledby="s5">
+    <h2 id="s5">計算明細</h2>
+    <table class="hg-table" id="detail"></table>
+    <p class="hg-basis">依據：遺產及贈與稅法第 13、15、17、17-1 條；財政部公告 113～116 年免稅額、扣除額及課稅級距（116 年免稅額 1,492 萬元，扣除額與級距不變）。申報期限：死亡之日起 6 個月內。試算不含公共設施保留地、信託、保險給付是否計入等個案判斷。</p>
+  </section>
+</main>
+
+<aside class="hg-aside" aria-label="試算結果">
+  <div class="hg-result" aria-live="polite">
+    <div class="k">預估應納遺產稅</div>
+    <div class="big"><span id="rTax">0</span><small>萬元</small></div>
+    <div class="note" id="rLine">課稅淨額 0 萬元・稅率 0%</div>
+    <div class="compare" id="cmp"></div>
+    <div class="hg-btns">
+      <button type="button" class="hg-btn gold" id="btnCard" data-ic="image">產生品牌評估圖卡</button>
+      <a class="hg-btn ghost-light" href="https://line.me/R/ti/p/%40604gpqef" target="_blank" rel="noopener" data-ic="line">預約傳承健檢</a>
+    </div>
+  </div>
+  <div class="hg-card" style="margin-top:16px">
+    <h2>30 秒傳承診斷</h2>
+    <div class="hg-lights" id="lights"></div>
+  </div>
+  <div class="hg-btns"><button type="button" class="hg-btn" id="btnDemo" data-ic="calc">帶入示範</button><button type="button" class="hg-btn" id="btnReset" data-ic="reset">清除重算</button></div>
+</aside>
+</div>
+
+<div class="hg-bar" aria-hidden="true"><div><div class="l">預估遺產稅</div><div class="v"><span id="barTax">0</span> 萬</div></div><button type="button" id="barCard">產生圖卡</button></div>
+
+<footer class="hg-footer">
+  <b>宏國地政｜易丞地政</b>　06-2582589　台南市北區文賢路1080巷11號<br>
+  本工具為初步試算，不構成稅務意見；實際稅額以國稅局核定為準。法規資料更新：<span id="rulesVer"></span>。
+</footer>
+
+<script src="hg-kit/hg-kit.js"></script>
+<script>
+(function(){
+'use strict';
+const R=HG.RULES.estate, $=id=>document.getElementById(id), n=id=>Math.max(0,HG.val(id)||0);
+const st={spouse:0,kids:0,kidsWaive:0,parents:0,siblings:0,minors:0,ages:[]};
+const defaultYear = HG.rocYear()>=116?116:Math.max(113,Math.min(116,HG.rocYear()));
+$('rulesVer').textContent=HG.RULES.version;
+
+/* ---------- 計算引擎（純函式，可測試） ---------- */
+function computeEstate(x){
+  const Y=R[x.year]; const inland=x.res==='in';
+  const spouseHeir=x.spouse>0&&!x.spouseWaive;
+  const kidsHeir=Math.max(0,x.kids-x.kidsWaive);
+  const order=kidsHeir>0?1:(x.parents>0?2:(x.siblings>0?3:0));
+  const realEstate=x.reMode==='market'?x.market*x.ratio/100:x.land+x.house;
+  const gross=x.cash+realEstate+x.gift2y;
+  const d={exempt:Y.exempt,funeral:Y.funeral,spouse:0,lineal:0,minor:0,parent:0,disabled:0,dependent:0,agri:0,debt:x.debt,claim:0};
+  if(inland){
+    if(spouseHeir) d.spouse=Y.spouse;
+    if(order===1){ d.lineal=kidsHeir*Y.lineal; d.minor=x.ages.slice(0,Math.min(x.minors,kidsHeir)).reduce((s,a)=>s+Math.max(0,Math.ceil(18-a))*Y.minorPerYear,0); }
+    d.parent=x.parents*Y.parent; // 父母扣除不以繼承人為限（遺有父母即可）
+    d.disabled=x.disabled*Y.disabled; d.dependent=x.dependents*Y.dependent; d.agri=x.agri;
+  }
+  if(x.claimOn&&spouseHeir) d.claim=Math.max(0,(x.claimA-x.claimB)/2);
+  const deductTotal=Object.entries(d).filter(([k])=>k!=='exempt').reduce((s,[,v])=>s+v,0);
+  const net=Math.max(0,Math.round((gross-d.exempt-deductTotal)*100)/100);
+  let tax=0,rate=0; for(const [lim,r,diff] of Y.brackets){ if(net<=lim){ tax=net*r-diff; rate=r; break; } }
+  if(net<=0){tax=0;rate=0;}
+  tax=Math.max(0,Math.round(tax*100)/100);
+  const credit=Math.min(tax,x.giftTaxPaid); const payable=Math.round((tax-credit)*100)/100;
+  return {gross,realEstate,d,deductTotal,net,tax,credit,payable,rate,order,spouseHeir,kidsHeir};
+}
+window.computeEstate=computeEstate;
+
+/* 法定應繼分（民法第1144條）與特留分（第1223條） */
+function shares(x){
+  const sp=x.spouse>0&&!x.spouseWaive; const kids=Math.max(0,x.kids-x.kidsWaive);
+  const list=[]; let others=0,label='',spShare=0,resv=0.5;
+  if(kids>0){ others=kids; label='子女'; spShare=sp?1/(kids+1):0; resv=.5; }
+  else if(x.parents>0){ others=x.parents; label='父母'; spShare=sp?1/2:0; resv=.5; }
+  else if(x.siblings>0){ others=x.siblings; label='兄弟姊妹'; spShare=sp?1/2:0; resv=1/3; }
+  else { spShare=sp?1:0; }
+  const rest=others?(1-spShare)/others:0;
+  if(sp) list.push({label:'配偶',share:spShare,reserve:spShare/2});
+  for(let i=0;i<others;i++) list.push({label:label+(others>1?' '+(i+1):''),share:rest,reserve:rest*resv});
+  return list;
+}
+
+/* ---------- 讀取畫面 ---------- */
+function read(){
+  return {year:Number($('year').value),res:$('res').value,spouse:st.spouse,spouseWaive:$('spouseWaive').checked,kids:st.kids,kidsWaive:st.kidsWaive,parents:st.parents,siblings:st.siblings,minors:st.minors,ages:HG.$$('#minorAges input').map(i=>Math.min(17.99,Math.max(0,HG.num(i.value)??0))),
+    disabled:n('disabled'),dependents:n('dependents'),cash:n('cash'),reMode:$('reMode').value,land:n('landValue'),house:n('houseValue'),market:n('marketValue'),ratio:Number($('ratio').value),
+    gift2y:n('gift2y'),giftTaxPaid:n('giftTaxPaid'),debt:n('debt'),agri:$('res').value==='in'?n('agri'):0,claimOn:$('claimOn').checked,claimA:n('claimA'),claimB:n('claimB')};
+}
+const W=v=>HG.fmt.wan(v,2);
+let last=null;
+function render(){
+  const x=read(); const r=computeEstate(x); last={x,r};
+  HG.animate($('rTax'),r.payable,v=>HG.fmt.wan(v,1)); $('barTax').textContent=HG.fmt.wan(r.payable,1);
+  $('rLine').textContent=`課稅遺產淨額 ${W(r.net)} 萬元・適用稅率 ${HG.fmt.pct(r.rate,0)}`+(r.credit?`・已扣抵贈與稅 ${W(r.credit)} 萬`:'');
+  // 年度比較：115 與 116
+  const other=x.year===116?115:116; const r2=computeEstate({...x,year:other});
+  const diff=r2.payable-r.payable;
+  $('cmp').innerHTML=`<div class="${x.year===116?'hl':''}"><div class="l">${x.year}年規定</div><div class="v">${HG.fmt.wan(r.payable,1)} 萬</div></div><div class="${other===116?'hl':''}"><div class="l">若適用${other}年規定</div><div class="v">${HG.fmt.wan(r2.payable,1)} 萬</div></div>`+(Math.abs(diff)>0.005?`<div style="grid-column:1/-1" class="note">${other===116?'116年起免稅額提高159萬，同樣條件少繳 '+HG.fmt.wan(-diff,1)+' 萬元':'與115年相比少繳 '+HG.fmt.wan(diff,1)+' 萬元'}</div>`:'');
+  // 明細
+  const d=r.d, rows=[
+    ['遺產總額',W(r.gross),'',x.reMode==='market'?`不動產以市價 ${W(x.market)} 萬 × ${x.ratio}% 估公告現值 ${W(r.realEstate)} 萬`:''],
+    x.gift2y?['　其中：死亡前二年贈與加回',W(x.gift2y),'','']:null,
+    ['免稅額',W(d.exempt),'minus',`${x.year}年`],
+    d.spouse?['配偶扣除額',W(d.spouse),'minus','']:null,
+    d.lineal?['子女扣除額',W(d.lineal),'minus',`${r.kidsHeir} 人 × ${R[x.year].lineal} 萬`]:null,
+    d.minor?['未成年加扣',W(d.minor),'minus','距滿 18 歲年數 × 56 萬']:null,
+    d.parent?['父母扣除額',W(d.parent),'minus','']:null,
+    d.disabled?['身心障礙特別扣除',W(d.disabled),'minus','']:null,
+    d.dependent?['受扶養親屬扣除',W(d.dependent),'minus','']:null,
+    ['喪葬費扣除額',W(d.funeral),'minus',''],
+    d.agri?['農業用地扣除',W(d.agri),'minus','']:null,
+    d.debt?['債務、未納稅捐',W(d.debt),'minus','']:null,
+    d.claim?['配偶剩餘財產差額分配',W(d.claim),'minus',`（${W(x.claimA)} − ${W(x.claimB)}）÷ 2`]:null,
+    ['課稅遺產淨額',W(r.net),'total',''],
+    ['應納稅額',W(r.tax),'',`稅率 ${HG.fmt.pct(r.rate,0)}`],
+    r.credit?['減：已繳贈與稅扣抵',W(r.credit),'minus','']:null,
+    ['預估應納遺產稅',W(r.payable),'total','']
+  ].filter(Boolean);
+  $('detail').innerHTML=rows.map(([a,b,c,m])=>`<tr class="${c}"><td>${HG.esc(a)}${m?`<span class="m">${HG.esc(m)}</span>`:''}</td><td>${c==='minus'?'− ':''}${b} 萬</td></tr>`).join('');
+  // 應繼分
+  const sh=shares(x); const colors=['#0F172A','#B48A5A','#475569','#C9A97F','#94A3B8','#7C6A55','#CBD5E1','#E7C99F'];
+  const base=Math.max(0,r.gross-r.d.claim-r.d.debt-r.payable);
+  if(sh.length){ HG.chart.donut($('shareChart'),sh.map((s,i)=>({label:`${s.label} 應繼分 ${frac(s.share)}・特留分 ${frac(s.reserve)}`,value:s.share,color:colors[i%colors.length],note:base?`約 ${HG.fmt.wan(base*s.share,0)} 萬`:''})),sh.length+' 位繼承人','法定應繼分');
+    $('shareNote').textContent='金額以「遺產總額扣除差額分配、債務及遺產稅後」粗估，且以稅務現值計算，非市價；實際分配可由全體繼承人協議。'; }
+  else { $('shareChart').innerHTML='<p class="hg-note">請在「家庭成員」填入繼承人。</p>'; $('shareNote').textContent=''; }
+  // 紅綠燈
+  HG.lights($('lights'),diagnose(x,r));
+}
+function frac(v){ const ds=[1,2,3,4,5,6,8,9,10,12]; for(const d of ds){ const k=Math.round(v*d); if(Math.abs(k/d-v)<1e-6) return k===d?'全部':`${k}/${d}`; } return (v*100).toFixed(1)+'%'; }
+
+function diagnose(x,r){
+  const L=[];
+  if(r.gross<=0) return [{level:'warn',text:'先填入遺產內容，診斷會即時出現。'}];
+  if(r.payable<=0) L.push({level:'ok',text:`依目前資料在免稅範圍內（還有約 ${HG.fmt.wan(r.d.exempt+r.deductTotal-r.gross,0)} 萬元空間）。仍須在死亡後 6 個月內申報，取得核定通知書才能辦繼承登記。`});
+  else L.push({level:r.rate>=.15?'bad':'warn',text:`預估遺產稅 ${HG.fmt.wan(r.payable,1)} 萬元，適用 ${HG.fmt.pct(r.rate,0)} 級距。現金是否足夠繳稅、是否要以實物抵繳，應先安排。`});
+  if(x.reMode==='market'&&x.market>0){ const gap=x.market-r.realEstate; L.push({level:'warn',text:`不動產以市價 ${HG.fmt.wan(x.market,0)} 萬、現值約 ${HG.fmt.wan(r.realEstate,0)} 萬估算。繼承後若再出售，房地合一稅的成本多半以繼承時現值（依物價指數調整）計，帳面差距約 ${HG.fmt.wan(gap,0)} 萬元可能變成所得，出售前請先試算。`}); }
+  if(r.spouseHeir&&!x.claimOn&&r.payable>0) L.push({level:'warn',text:'有配偶且需繳稅：若被繼承人婚後財產多於配偶，主張「剩餘財產差額分配請求權」可合法扣除差額的一半，常是節稅關鍵，請攜帶婚後財產資料諮詢。'});
+  if(x.claimOn&&r.d.claim>0) L.push({level:'ok',text:`已試算差額分配扣除 ${HG.fmt.wan(r.d.claim,0)} 萬元。國稅局要求請求權在申報時主張並提出計算資料，分配後配偶取得的財產，將來也可能列入配偶的遺產。`});
+  if(x.gift2y>0) L.push({level:'warn',text:`死亡前二年內贈與繼承人的 ${HG.fmt.wan(x.gift2y,0)} 萬元已加回遺產；已繳贈與稅可扣抵。生前規劃要提早，避開這兩年的時間差。`});
+  if(x.res==='out') L.push({level:'warn',text:'境外居住者只就境內財產課稅，也不能扣親屬扣除額；「經常居住」認定以戶籍及居留天數判斷，需個案確認。'});
+  if(x.year<116&&HG.rocYear()>=115) { const r2=computeEstate({...x,year:116}); if(r.payable-r2.payable>0.005) L.push({level:'ok',text:`116 年起免稅額提高為 1,492 萬元，同樣條件可少繳約 ${HG.fmt.wan(r.payable-r2.payable,1)} 萬元（以死亡日判斷，不能自行選年度）。`}); }
+  if(x.spouseWaive||x.kidsWaive>0) L.push({level:'warn',text:'有人拋棄繼承：須在知悉得繼承起 3 個月內向法院具狀，拋棄者不計扣除額，也可能讓下一順位遞補，稅負可能反而增加。'});
+  return L.slice(0,5);
+}
+
+/* ---------- 互動 ---------- */
+function setYear(y){ $('year').value=y; HG.$$('#yearSeg button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.year)===y))); $('yearHint').textContent=y===116?'116 年起：免稅額 1,492 萬元；扣除額與級距不變。':y===113?'113 年級距：5,000 萬／1 億元。':'114～115 年：免稅額 1,333 萬元，級距 5,621 萬／1 億 1,242 萬元。'; render(); }
+HG.$$('#yearSeg button').forEach(b=>b.addEventListener('click',()=>setYear(Number(b.dataset.year))));
+HG.$$('#resSeg button').forEach(b=>b.addEventListener('click',()=>{ $('res').value=b.dataset.res; HG.$$('#resSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o===b))); $('agriBox').hidden=b.dataset.res!=='in'; render(); }));
+HG.$$('#reSeg button').forEach(b=>b.addEventListener('click',()=>{ $('reMode').value=b.dataset.re; HG.$$('#reSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o===b))); syncRe(); render(); }));
+function syncRe(){ const m=$('reMode').value==='market'; $('reMarketBox').hidden=!m; $('reValueBox').hidden=m; HG.$$('#reSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o.dataset.re===$('reMode').value))); }
+$('ratio').addEventListener('input',()=>{ $('ratioOut').textContent=$('ratio').value+'%'; render(); });
+$('claimOn').addEventListener('change',()=>{ $('claimBox').hidden=!$('claimOn').checked; render(); });
+$('spouseWaive').addEventListener('change',render);
+document.addEventListener('input',e=>{ if(e.target.matches('input[type=number]')) render(); });
+HG.$$('[data-step]').forEach(b=>b.addEventListener('click',()=>{ const [k,dlt]=b.dataset.step.split(':'); st[k]=Math.max(0,st[k]+Number(dlt)); clampState(); syncState(); render(); }));
+function clampState(){ st.spouse=Math.min(1,st.spouse); st.kidsWaive=Math.min(st.kidsWaive,st.kids); st.minors=Math.min(st.minors,Math.max(0,st.kids-st.kidsWaive)); st.parents=Math.min(2,st.parents); }
+function syncState(){
+  ['spouse','kids','kidsWaive','parents','siblings','minors'].forEach(k=>$('o_'+k).textContent=st[k]);
+  $('spouseWaiveBox').hidden=st.spouse<1; if(st.spouse<1) $('spouseWaive').checked=false;
+  $('kidsWaiveRow').hidden=st.kids<1;
+  const kidsHeir=st.kids-st.kidsWaive; $('minorBox').hidden=kidsHeir<1;
+  $('siblingsRow').classList.toggle('locked',kidsHeir>0||st.parents>0);
+  const box=$('minorAges'), cur=HG.$$('input',box).map(i=>i.value);
+  box.innerHTML=Array.from({length:st.minors},(_,i)=>`<label>第 ${i+1} 位 <input type="number" min="0" max="17" step="1" inputmode="numeric" value="${cur[i]??''}" placeholder="歲" aria-label="未成年子女${i+1}年齡"> 歲</label>`).join('');
+}
+function openCard(){
+  if(!last) render();
+  HG.gate.require(()=>HG.share.open(({referrer})=>{ const {x,r}=last; const m=HG.reportMeta(); const fam=[r.spouseHeir?'配偶':'',r.kidsHeir?'子女'+r.kidsHeir+'人':'',(!r.kidsHeir&&x.parents)?'父母'+x.parents+'人':'',(!r.kidsHeir&&!x.parents&&x.siblings)?'兄弟姊妹'+x.siblings+'人':''].filter(Boolean).join('、')||'未填';
+    return {...m,referrer,demo,title:'家族傳承遺產稅評估',subtitle:'家族傳承・遺產稅試算',fileTag:'遺產稅',tag:'家族傳承',
+      highlights:[{label:'預估應納遺產稅',value:HG.fmt.wan(r.payable,1)+' 萬元'},{label:'課稅遺產淨額',value:HG.fmt.wan(r.net,0)+' 萬元'},{label:'適用規定',value:x.year+' 年・稅率 '+HG.fmt.pct(r.rate,0)}],
+      sections:[{title:'試算條件',rows:[['繼承年度',x.year+' 年'],['居住身分',x.res==='in'?'境內':'境外'],['繼承人',fam],['遺產總額',HG.fmt.wan(r.gross,0)+' 萬元'+(x.reMode==='market'?'（不動產以市價估）':'')]]},
+                {title:'扣除項目',rows:[['免稅額',HG.fmt.wan(r.d.exempt,0)+' 萬'],['各項扣除合計',HG.fmt.wan(r.deductTotal,0)+' 萬'],...(r.d.claim?[['剩餘財產差額分配',HG.fmt.wan(r.d.claim,0)+' 萬']]:[])]}],
+      lights:diagnose(x,r).slice(0,3).map(l=>({level:l.level,text:l.text})),
+      basis:'依遺產及贈與稅法及財政部公告'+x.year+'年標準估算；不動產以公告現值計。實際以國稅局核定為準。'}; }));
+}
+let demo=false;
+$('btnCard').addEventListener('click',openCard); $('barCard').addEventListener('click',openCard);
+$('btnDemo').addEventListener('click',()=>{ demo=true; Object.assign(st,{spouse:1,kids:2,kidsWaive:0,parents:0,siblings:0,minors:1}); syncState(); HG.$$('#minorAges input')[0].value=12; $('cash').value=3000; $('reMode').value='market'; syncRe(); $('marketValue').value=6000; $('ratio').value=40; $('ratioOut').textContent='40%'; $('claimOn').checked=true; $('claimBox').hidden=false; $('claimA').value=2400; $('claimB').value=600; render(); HG.toast('已帶入示範資料（虛構）'); });
+$('btnReset').addEventListener('click',()=>{ demo=false; Object.assign(st,{spouse:0,kids:0,kidsWaive:0,parents:0,siblings:0,minors:0}); HG.$$('input[type=number]').forEach(i=>i.value=''); $('claimOn').checked=false; $('claimBox').hidden=true; $('spouseWaive').checked=false; $('reMode').value='value'; syncRe(); syncState(); render(); });
+
+HG.paintIcons(); syncState(); syncRe(); setYear(defaultYear);
+// 軟門禁（楊總 2026-12-15）：先算免費，下載圖卡才驗證；驗證往返保留人數、年齡與年度
+let pendingAges=null;
+HG.form.extra=()=>({st:{...st},ages:HG.$$('#minorAges input').map(i=>i.value),demo});
+HG.form.applyExtra=e=>{ if(e.st) Object.assign(st,e.st); pendingAges=e.ages||null; demo=!!e.demo; };
+HG.gate.init({mode:'soft',key:'hg_line_auth_inheritance',resume:openCard,onRestore:()=>{ syncState(); if(pendingAges) HG.$$('#minorAges input').forEach((i,k)=>{ i.value=pendingAges[k]??''; }); syncRe(); setYear(Number($('year').value)||defaultYear); }});
+})();
+</script>
+</body>
+</html>
