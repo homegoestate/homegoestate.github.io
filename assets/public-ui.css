@@ -31,3 +31,50 @@ input[type=range]{cursor:pointer}
 main p>a[href]{display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
 .result-primary>div[style],[style*="font-size: 11px"],[style*="font-size: 10px"]{font-size:14px!important}
 .policy-card b,.policy-card p{font-size:14px!important}
+
+/* Home page only */
+.home-check-hero .hero-content { padding-block: 54px 48px; }
+.home-check {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 12px 32px; max-width: 720px; margin-bottom: 22px; padding: 16px 20px;
+  background: #0b3d4c; border: 1px solid #65838b; border-left: 4px solid var(--gold); border-radius: 16px;
+}
+.home-check h2 { margin: 0; font-size: 23px; line-height: 1.4; letter-spacing: .02em; }
+.home-check-rate { font-size: 16px; font-weight: 700; line-height: 1.6; }
+.home-check-rate strong { color: var(--gold-light); font-size: 19px; }
+.home-check-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.home-check-links a {
+  display: flex; justify-content: center; align-items: center; gap: 16px;
+  background: var(--ivory); color: var(--navy-900); border-radius: 11px;
+  padding: 12px 24px; font-size: 18px; font-weight: 900; line-height: 1.5; text-decoration: none;
+}
+.home-check-links a::after {
+  content: ""; width: 8px; height: 8px; border: solid currentColor;
+  border-width: 2px 2px 0 0; transform: rotate(45deg);
+}
+.home-check-links a:hover { background: #d9f4ec; }
+.home-check-links a:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 3px; }
+@media (max-width: 700px) {
+  .home-check-hero .hero-content { padding-block: 28px 32px; }
+  .home-check-hero .hero-kicker { letter-spacing: .06em; }
+  .home-check-hero h1 { margin: 12px 0 14px; line-height: 1.2; }
+  .home-check-hero .hero-content > p { font-size: 17px; line-height: 1.6; margin-bottom: 18px; }
+  .home-check { padding: 12px; gap: 10px; margin-bottom: 14px; }
+  .home-check h2 { font-size: 20px; }
+  .home-check-rate { font-size: 15px; }
+  .home-check-rate strong { font-size: 17px; }
+  .home-check-links, .home-check-hero .button-row {
+    display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+  }
+  .home-check-links a, .home-check-hero .button-row .button {
+    font-size: 16px; line-height: 1.5; padding: 11px 2px; gap: 8px; border-radius: 10px;
+  }
+  .home-check-hero .hero-proof { margin-top: 24px; }
+}
+
+/* Keep the home page's gold accents legible on both paper and photographs. */
+.home-check-hero::before { filter: brightness(.82); }
+.home-check-hero .hero-proof { color: #fff; }
+.home-check-hero ~ section :is(.journey-card > b, .preview-no, .expertise-grid article > span, .home-partner-links a > b) { color: #805d22; }
+.home-check-hero ~ section .journey-card.featured > b { color: #fff; }
+.home-check-hero ~ section .process-copy .section-label { color: var(--gold-light); }

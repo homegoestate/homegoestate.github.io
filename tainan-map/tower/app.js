@@ -70,7 +70,12 @@ function workspace(b,around){
   $('map').href=mapURL;
   $('app').innerHTML=`
     <div class="heading"><div><h1>${e(b.name||b.door)}</h1><p>${top}　·　${year}　·　${b.rows.length} 筆成交</p></div>
-      <div class="actions"><a href="#comparison" class="btn">收藏比較 <b id="summaryCount">0</b></a><button id="share">分享這層 ↗</button></div></div>
+      <div class="actions"><a href="#comparison" class="btn">收藏比較 <b id="summaryCount">0</b></a><button id="share">分享這層 ↗</button></div>
+      <div class="tower-plan">
+        <div><strong>出價前先算清楚<small>・決定前 30 分鐘健檢</small></strong><span>1,500 元・上班日當天回覆</span></div>
+        <a class="primary btn" id="towerPlan" referrerpolicy="no-referrer" aria-label="預約健檢，決定前 30 分鐘健檢">預約健檢</a>
+      </div>
+    </div>
     ${c?`<div class="community-picker"><select id="communityDoor" aria-label="切換本社區門牌">${b.model.doors.map(d=>`<option value="${e(d.address)}" ${d.address===b.address?'selected':''}>${e(d.address)} · ${d.rows.length} 筆</option>`).join('')}</select>
     <select id="use" aria-label="切換成交用途" ${b.types.length<2?'disabled':''}>${(b.types.length?b.types:[b.use]).map(t=>`<option value="${t}" ${b.use===t?'selected':''}>${typeLabel[t]}</option>`).join('')}</select></div>`:''}
     <div class="grid">
@@ -138,6 +143,15 @@ function workspace(b,around){
   const lightText=()=>level<0?'地下層不估算日照。':`${date(day)}，若窗戶朝西，午後估計有 ${sunAt(level).afternoon} 分鐘直射。${around?'周邊高度多為推估。':'未計周邊遮蔽，僅表示無遮擋時的上限。'}實際窗向未知，請到現場確認。`;
   const clearAnswer=ask(b,around,lightText);
   const phone=matchMedia('(max-width:850px)');
+  // 矮橫向把同一個預約連結移到樓層列後，保留當下的房子與樓層。
+  const shortLandscape=matchMedia('(orientation:landscape) and (max-height:500px)');
+  const planBar=$('towerPlan').parentElement,planHeading=planBar.parentElement;
+  function placePlan(){
+    if(shortLandscape.matches)$('save').parentElement.after(planBar);
+    else planHeading.append(planBar);
+  }
+  shortLandscape.addEventListener('change',placePlan);
+  if(shortLandscape.matches)placePlan();
   function placeSun(){
     if(phone.matches)$('mobileSun').append($('sun'));
     else $('near').before($('sun'));
@@ -191,6 +205,23 @@ function workspace(b,around){
   }).join('');
   const reveal=()=>{if($('stage').getBoundingClientRect().top<0)$('stage').scrollIntoView({block:'start'})};
   $('near').onclick=ev=>{const btn=ev.target.closest('[data-place]');if(btn&&view){view.visit(places[+btn.dataset.place]);reveal()}};
+  function updateConsultation(i){
+    consultation(b,i);
+    // Preserve the original booking link's sale pair for this floor.
+    const url=new URL($('advisor').href);
+    url.searchParams.set('plan','buyer');
+    url.searchParams.set('from','tower');
+    if(c){
+      // 只轉換名冊中可辨認的字形與分隔符號，保留畫面原名。無法辨認時由預約頁提示補充。
+      const marks={'.':'．','&':'AND','+':'加','_':'－','〈':'（','〉':'）','、':'·','，':'·'};
+      const name=b.name.replace(/[Ａ-Ｚａ-ｚⅠ-Ⅻⅰ-ⅻ]/gu,ch=>ch.normalize('NFKC'))
+        .replace(/[.&+_〈〉、，]/gu,ch=>marks[ch]);
+      const place=name+' '+floor(i);
+      if(name.trim() && /^[\p{Script=Han}A-Za-z0-9０-９ ·．－（）()-]{2,60}$/u.test(place) && !place.includes('HG-ID'))
+        url.searchParams.set('place',place);
+    }
+    $('towerPlan').href=url.href;
+  }
   function select(i){
     if(!levels.includes(i))return;
     level=i;
@@ -204,7 +235,7 @@ function workspace(b,around){
     $('sales').scrollTop=0;
     $('tag').textContent=i>0?i+' F':floor(i);
     for(const btn of $('flat').querySelectorAll('button'))btn.setAttribute('aria-pressed',+btn.dataset.level===i);
-    view?.select(i);consultation(b,i);sunSummary();clearAnswer();
+    view?.select(i);updateConsultation(i);sunSummary();clearAnswer();
     const url=new URL(location.href);url.searchParams.set('floor',i);history.replaceState(history.state,'',url);
   }
   const step=d=>select(levels[levels.indexOf(level)+d]);

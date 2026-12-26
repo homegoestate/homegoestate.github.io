@@ -30,6 +30,27 @@ small,.caption,footer,.kicker,label,span.neutral{font-size:14px}
 .heading{padding:20px 0 17px;flex-wrap:wrap}
 .heading p{margin:3px 0 0}
 .actions{flex-wrap:wrap}
+.tower-plan{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 10px 8px 15px;background:#e9f3eb;border-radius:12px;line-height:1.4}
+.tower-plan strong,.tower-plan span{display:block}
+.tower-plan span{font-size:14px;color:var(--green)}
+.tower-plan .btn{flex:none}
+@media(min-width:851px){
+.heading .actions{margin-left:auto}
+.tower-plan{margin-left:6px}
+}
+.panel .tower-plan{flex:none;margin:0;gap:8px;padding:8px 10px}
+.panel .tower-plan strong{text-wrap:balance}
+@media(max-width:850px){
+html:has(.heading .tower-plan){--plan-height:calc(64px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--plan-height)}
+body:has(.heading .tower-plan){padding-bottom:calc(var(--plan-height) + 2px)}
+:where(.heading) .tower-plan{position:fixed;inset:auto 0 0;z-index:2;min-height:var(--plan-height);padding:5px max(12px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:10px;border-radius:0;background:#10282d;color:white;box-shadow:0 -3px 12px #10282d20}
+.panel .tower-plan{background:#10282d;color:white}
+.tower-plan small{display:none}
+.tower-plan span{color:#e9f3eb}
+.tower-plan .btn{color:#183c37;background:var(--mint);border-color:var(--mint)}
+.tower-plan .btn:hover{background:#d5f6e4}
+#app:has(dialog[open]) .tower-plan{visibility:hidden}
+}
 #summaryCount{margin-left:7px;color:#11644f}
 .grid,.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,34%);align-items:start;gap:20px}
 .viewer,.paper,.panel,#proof,.welcome,.tile{background:#fffefa;border-radius:18px;border:1px solid var(--line);box-shadow:0 4px 15px #183a2f06}
@@ -207,3 +228,65 @@ footer{padding:30px 0;color:#50736b;text-align:center}
 .names strong{color:var(--ink);font-size:17px}
 .names span{color:var(--muted);font-size:14px}
 @media(max-width:600px){#proof table{font-size:14px}#proof th,#proof td{padding:6px 2px}.timebar{gap:10px;padding-inline:10px}.timebar strong{font-size:15px}.legend .neutral{margin-left:auto}}
+
+#app:has(.tower-plan) :is(.community-picker select,button):disabled{opacity:.9;background:#e8efeb;color:#284f45}
+
+/* 矮橫向沿用原場景、日照與樓層列的位置，無須為固定列留位。 */
+@media not all and (orientation:landscape) and (max-height:500px){
+@media(max-width:850px){
+/* 先保留樓層列、日照滑桿和底部健檢列的空間，再讓場景使用剩餘高度。 */
+#app:has(.tower-plan){
+  --scene-normal:clamp(370px,49svh,580px);
+  --menu-height:0px;
+  --picker-space:max(60px,1.6em + 34px);
+  --sun-space:55px;
+  --scene-height:min(var(--scene-normal),max(150px,100svh - var(--plan-height) - 64px - var(--menu-height) - 8em - var(--picker-space) - var(--sun-space)));
+}
+#app:has(.tower-plan):has(.community-picker){--menu-height:54px}
+#app:has(.tower-plan) .grid{position:relative}
+#app:has(.tower-plan) .stage{height:var(--scene-height);margin-bottom:var(--picker-space)}
+#app:has(.tower-plan) .picker{position:absolute;inset:calc(1px + var(--scene-height)) 14px auto;height:var(--picker-space);flex-wrap:nowrap}
+#app:has(.tower-plan) #floor{min-width:44px}
+#app:has(.tower-plan) #save{flex:none}
+@supports(grid-template-rows:subgrid){
+/* 前兩列依標題、選單實高排版。跨列的空白格分配首屏高度，第三列會隨換行縮放。 */
+#app:has(.tower-plan){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content minmax(0,1fr)}
+#app:has(.tower-plan)::before{
+  content:"";grid-area:1/1/4/2;pointer-events:none;
+  min-height:min(100svh - 62px - var(--plan-height) - var(--sun-space),var(--scene-normal) + 105px + var(--menu-height) + var(--picker-space));
+}
+#app:has(.tower-plan) .heading{grid-area:1/1}
+#app:has(.tower-plan) .community-picker{grid-area:2/1}
+#app:has(.tower-plan) :is(.grid,.viewer){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;gap:0}
+#app:has(.tower-plan) .grid{grid-area:3/1/span 6}
+#app:has(.tower-plan) .viewer{grid-row:1/span 5}
+#app:has(.tower-plan) .panel{grid-area:6/1}
+#app:has(.tower-plan) .stage{height:auto;min-height:150px}
+#app:has(.tower-plan) :is(#scene,#flat){position:absolute;inset:0}
+#app:has(.tower-plan) .picker{grid-row:1/2;inset:auto 14px 0}
+}
+}
+@media(max-width:600px){
+#app:has(.tower-plan){--scene-normal:clamp(356px,46svh,458px)}
+/* 預約和說明靠攏，尾端多留一個觸控目標的空間，和右側收藏錯開。 */
+.tower-plan{justify-content:center}
+.tower-plan .btn{margin-inline-end:clamp(0px,100% - 18em,44px)}
+}
+@media(max-width:850px) and (max-height:639px){
+/* 更短的畫面保留看房所需高度，讓整列滑桿在首次捲動後出現。 */
+#app:has(.tower-plan){--sun-space:0px}
+@supports not (grid-template-rows:subgrid){#app:has(.tower-plan) .timebar{margin-top:3em}}
+}
+@media(max-width:370px) and (max-height:660px){
+#app:has(.tower-plan) .heading{padding:4px 0}
+#app:has(.tower-plan) .heading h1{font-size:18px;line-height:1.18}
+#app:has(.tower-plan) .heading p{line-height:1.35}
+#app:has(.tower-plan) .community-picker{margin-bottom:5px}
+.tower-plan{justify-content:space-between}
+.tower-plan .btn{margin-inline-end:0}
+}
+@media(max-width:340px){
+.tower-plan{justify-content:flex-start;gap:1em}
+.tower-plan .btn{padding:2px 6px;line-height:1.25;width:3.25em}
+}
+}
