@@ -1,0 +1,607 @@
+{
+  "date": "2026-12-26",
+  "scope": "A2 本機候選版。Chrome 無頭模式。390 × 844，DPR 2。768 × 844 與 1280 × 900，DPR 1。關閉快取，HTTP 伺服器不另行壓縮。社區沿用原站分區 gzip。首幅記錄畫完後兩次 requestAnimationFrame，拖曳取最後約 2.2 秒 WebGL 畫面提交。未測實機或線上服務。",
+  "community": {
+    "summary": {
+      "asOf": "2026-12-21",
+      "catalog": 3813,
+      "total": 49172,
+      "hidden": 6,
+      "height": 1,
+      "location": 73,
+      "noSales": 1460,
+      "unlocated": 820,
+      "active": 1453,
+      "assigned": 43827,
+      "unplaced": 3469,
+      "excluded": 1876,
+      "estimated": 144
+    },
+    "excludedRows": {
+      "hidden": 0,
+      "height": 2,
+      "location": 103,
+      "noSales": 0,
+      "unlocated": 1771
+    },
+    "checked": {
+      "rows": 49172,
+      "candidateRows": 47296,
+      "missingDate": 5,
+      "outsidePeriod": 249,
+      "doors": 2151,
+      "doorsWithSales": 1768,
+      "multiDoor": 143,
+      "priced": 12039,
+      "neutral": 31788,
+      "unplacedEligible": 684,
+      "aboveRegistry": 29,
+      "basements": 22,
+      "coloredFloors": 4826,
+      "neutralFloors": 18511
+    },
+    "mismatches": 0
+  },
+  "doors": "{\n  asOf: '2026-12-21',\n  activeDistricts: 24,\n  activeDoors: 4055,\n  highRise: 1831,\n  rows: 34772,\n  officialPriceRows: 6519,\n  unreconciled: 250,\n  pricedRows: 6269,\n  pricedDoors: 2185,\n  missingDate: 3,\n  basementRows: 6,\n  pairs: 901,\n  repeatPairs: 340,\n  demosWithoutPrices: 9,\n  mismatches: 0\n}",
+  "sample": {
+    "seed": 20261226,
+    "batches": ["{ doors: 40, rows: 432, priced: 74, mismatches: 0, errors: 0 }","{ doors: 40, rows: 310, priced: 45, mismatches: 0, errors: 0 }","{ doors: 40, rows: 717, priced: 118, mismatches: 0, errors: 0 }","{ doors: 40, rows: 277, priced: 48, mismatches: 0, errors: 0 }","{ doors: 40, rows: 401, priced: 72, mismatches: 0, errors: 0 }"]
+  },
+  "language": ["{ total: 40, matched: 40, failed: [], none: 8, wrongNone: [] }","{ total: 60, matched: 60, failed: [], none: 20, wrongNone: [] }","External/HTTP questions: 0"],
+  "static": {
+    "pages": 100,
+    "links": 101,
+    "distinctTitles": 100,
+    "distinctDescriptions": 100,
+    "maxChars": 26,
+    "images": 100,
+    "maxNamed": 55611,
+    "maxDoor": 93403,
+    "records": 500,
+    "rows": 1319,
+    "pairs": 4950,
+    "top5": [
+      {
+        "a": "t58550d70",
+        "b": "tc72c7301",
+        "jaccard": 0.5406779661016949
+      },
+      {
+        "a": "t2a63ba39",
+        "b": "tc72c7301",
+        "jaccard": 0.5346869712351946
+      },
+      {
+        "a": "t58550d70",
+        "b": "tbc69a9c6",
+        "jaccard": 0.5220949263502455
+      },
+      {
+        "a": "t2a63ba39",
+        "b": "t75483c5b",
+        "jaccard": 0.5203252032520326
+      },
+      {
+        "a": "t75483c5b",
+        "b": "tff033882",
+        "jaccard": 0.5061728395061729
+      }
+    ]
+  },
+  "similarity": "去除 #proof 的標籤及非文字數字，取相連四字的相異集合，計算交集大小除以聯集大小，含各頁共同說明、來源與表格。",
+  "share": ["{ count: 24, shareLinks: 24, max: 93403, errors: [] }","{ count: 26, shareLinks: 26, max: 55611, errors: [] }","{ count: 25, shareLinks: 25, max: 55391, errors: [] }","{ count: 25, shareLinks: 25, max: 55094, errors: [] }"],
+  "smoke": "PASS: 23 baseline resources present; 48 internal asset/page/anchor references checked; critical entry points retained.",
+  "navigationAndUI": [
+    ["node scripts/tower-ui.mjs 390","{\n  width: 390,\n  checks: 12,\n  maxOverflow: 0,\n  picked: 13,\n  summer: '2026/06/21　14:00',\n  winter: '2026/12/22　14:00',\n  dimensions: [ 1080, 1350 ],\n  questions: 8,\n  offsite: [],\n  errors: []\n}"],
+    ["node scripts/tower-ui.mjs 768","{\n  width: 768,\n  checks: 12,\n  maxOverflow: 0,\n  picked: 13,\n  summer: '2026/06/21　14:00',\n  winter: '2026/12/22　14:00',\n  dimensions: [ 1080, 1350 ],\n  questions: 8,\n  offsite: [],\n  errors: []\n}"],
+    ["node scripts/tower-ui.mjs 1280","{\n  width: 1280,\n  checks: 12,\n  maxOverflow: 0,\n  picked: 13,\n  summer: '2026/06/21　14:00',\n  winter: '2026/12/22　14:00',\n  dimensions: [ 1080, 1350 ],\n  questions: 8,\n  offsite: [],\n  errors: []\n}"],
+    ["node scripts/tower-map.mjs 390","PASS {\n  width: 390,\n  clicks: 2,\n  entryHeight: 48,\n  pairs: 2,\n  communityColumns: 2,\n  errors: []\n}"],
+    ["node scripts/tower-map.mjs 768","PASS {\n  width: 768,\n  clicks: 2,\n  entryHeight: 48,\n  pairs: 2,\n  communityColumns: 2,\n  errors: []\n}"],
+    ["node scripts/tower-map.mjs 1280","PASS {\n  width: 1280,\n  clicks: 2,\n  entryHeight: 48,\n  pairs: 2,\n  communityColumns: 2,\n  errors: []\n}"],
+    ["node scripts/tower-entry.mjs 390","PASS {\n  width: 390,\n  clicks: 2,\n  visits: 3,\n  addresses: 2,\n  entryHeight: 48,\n  sameSuffix: 2,\n  excluded: 2,\n  indexRequests: 1,\n  errors: []\n}"],
+    ["node scripts/tower-entry.mjs 768","PASS {\n  width: 768,\n  clicks: 2,\n  visits: 3,\n  addresses: 2,\n  entryHeight: 48,\n  sameSuffix: 2,\n  excluded: 2,\n  indexRequests: 1,\n  errors: []\n}"],
+    ["node scripts/tower-entry.mjs 1280","PASS {\n  width: 1280,\n  clicks: 2,\n  visits: 3,\n  addresses: 2,\n  entryHeight: 48,\n  sameSuffix: 2,\n  excluded: 2,\n  indexRequests: 1,\n  errors: []\n}"]
+  ],
+  "interactions": {
+    "day": 202.61,
+    "morning": 187.73,
+    "earlier": "08:39",
+    "night": 79.88,
+    "searches": 3,
+    "shares": 4,
+    "bookmarks": 2,
+    "options": 14,
+    "flat": true,
+    "errors": []
+  },
+  "around": "檢查 24/24 棟；最大 112715 bytes；超過 400KB：0",
+  "facts": "{\n  tested: 32440,\n  repeat: 159,\n  examples: 24,\n  checks: 72,\n  maxDifferenceMinutes: 6,\n  links: 901\n}",
+  "matrix": {
+    "summary": [
+      {
+        "width": 390,
+        "items": 44,
+        "unique": 44,
+        "ms": 889,
+        "bytes": 1124703,
+        "overflow": 0,
+        "errors": 0,
+        "sliders": 44,
+        "bottom": 657,
+        "fps": [75,120.04]
+      },
+      {
+        "width": 768,
+        "items": 44,
+        "unique": 44,
+        "ms": 667,
+        "bytes": 1124703,
+        "overflow": 0,
+        "errors": 0,
+        "sliders": 44,
+        "bottom": 665,
+        "fps": null
+      },
+      {
+        "width": 1280,
+        "items": 44,
+        "unique": 44,
+        "ms": 841,
+        "bytes": 1124703,
+        "overflow": 0,
+        "errors": 0,
+        "sliders": 44,
+        "bottom": 826,
+        "fps": null
+      }
+    ],
+    "fields": ["id","group","height","count","visibleMs","transferBytes","overflowPx","hourVisible","sliderBottom","fps390","frames390","elapsedMs390","moves390"],
+    "batches": [
+      {
+        "width": 390,
+        "range": [0,8],
+        "durationMs": 24912,
+        "errors": [],
+        "values": [
+          ["door-b3a7b10c75452ee6","door",22,194,625,233979,0,true,603,119.57,264,2200,310],
+          ["door-0eab9796587a0138","door",24,296,129,250864,0,true,603,119.58,264,2199,312],
+          ["door-8f6b0400ac00b8d8","door",26,220,172,299943,0,true,603,115.95,256,2199,303],
+          ["door-ff033882d55c77d8","door",23,217,163,230838,0,true,603,116.4,257,2199,305],
+          ["door-d3d2f9ce1d47d81f","door",29,210,178,239622,0,true,603,118.22,261,2199,308],
+          ["door-738b38b12fa33f5f","door",24,169,169,238077,0,true,603,120.04,264,2191,308],
+          ["door-bc69a9c6b9da90e1","door",15,132,139,207268,0,true,603,114.58,253,2199,301],
+          ["door-72629174b08d4668","door",14,129,192,267618,0,true,603,117.75,260,2200,307]
+        ]
+      },
+      {
+        "width": 390,
+        "range": [8,16],
+        "durationMs": 24740,
+        "errors": [],
+        "values": [
+          ["door-4598672a8d3302a2","door",15,127,651,212303,0,true,603,115.04,254,2199,302],
+          ["door-58550d708b1b52f7","door",15,117,166,196883,0,true,603,116.4,257,2199,303],
+          ["door-67f43fad7e20ac2f","door",19,116,177,213773,0,true,603,119.58,264,2199,311],
+          ["door-75483c5b1460983f","door",14,113,133,201127,0,true,603,114.12,252,2200,295],
+          ["door-be39404011cd4346","door",15,112,171,191108,0,true,603,115.03,254,2200,302],
+          ["door-2a63ba395603a0c9","door",14,111,149,190771,0,true,603,119.58,264,2199,312],
+          ["door-c72c7301c63d4266","door",14,110,132,202472,0,true,603,117.29,259,2200,298],
+          ["door-2615b0755cc54a5c","door",15,105,243,297415,0,true,603,108.68,240,2199,287]
+        ]
+      },
+      {
+        "width": 390,
+        "range": [16,24],
+        "durationMs": 31042,
+        "errors": [],
+        "values": [
+          ["door-f4adc219eec0a8b1","door",15,104,671,206281,0,true,603,117.29,259,2200,305],
+          ["door-540e4beec3076274","door",14,95,229,247489,0,true,603,111.39,246,2199,292],
+          ["door-1a31d69475fc4b56","door",24,95,198,203028,0,true,603,119.12,263,2199,311],
+          ["door-1453cf4f87779638","door",13,93,154,197300,0,true,603,112.75,249,2200,295],
+          ["door-2d4382316d77e282","door",15,90,130,188015,0,true,603,119.57,264,2200,312],
+          ["door-ee7313d5d46248c0","door",13,88,126,188245,0,true,603,75,166,2200,212],
+          ["door-269737542c8c06bd","door",15,87,233,198275,0,true,603,95.02,210,2200,243],
+          ["door-f67c045f71dee0e4","door",14,84,220,199074,0,true,603,84.41,186,2192,231]
+        ]
+      },
+      {
+        "width": 390,
+        "range": [24,32],
+        "durationMs": 26678,
+        "errors": [],
+        "values": [
+          [1001559,"tall",34,428,889,845911,0,true,657,109.12,241,2199,281],
+          [3424,"tall",29,278,340,846135,0,true,657,109.13,241,2199,275],
+          [2969,"tall",29,127,251,846027,0,true,657,118.65,262,2200,310],
+          [3012,"tall",27,212,254,845928,0,true,657,119.13,263,2199,311],
+          [3063,"tall",27,134,269,845898,0,true,657,114.59,253,2199,289],
+          [3081,"multiple",12,36,176,378049,0,true,657,118.68,262,2199,305],
+          [1000081,"multiple",16,233,283,1124703,0,true,657,116.39,257,2200,305],
+          [1002203,"multiple",5,20,160,432430,0,true,657,113.67,251,2199,299]
+        ]
+      },
+      {
+        "width": 390,
+        "range": [32,40],
+        "durationMs": 25229,
+        "errors": [],
+        "values": [
+          [3082,"multiple",14,364,642,1124602,0,true,657,120.03,265,2200,310],
+          [1002369,"multiple",6,20,192,377848,0,true,657,100.95,223,2199,271],
+          [230,"single-sale",7,1,260,663149,0,true,657,111.85,247,2199,285],
+          [239,"single-sale",5,1,229,431671,0,true,657,115.52,255,2199,302],
+          [329,"single-sale",7,1,173,377117,0,true,657,105.93,234,2200,282],
+          [397,"single-sale",17,1,202,610737,0,true,657,101.38,224,2200,270],
+          [434,"single-sale",5,1,266,845905,0,true,657,116.84,258,2200,300],
+          [1000106,"busy",20,600,354,1124444,0,true,657,105.93,234,2200,280]
+        ]
+      },
+      {
+        "width": 390,
+        "range": [40,44],
+        "durationMs": 15011,
+        "errors": [],
+        "values": [
+          [3358,"busy",18,518,798,845946,0,true,657,116.83,258,2200,302],
+          [1001223,"busy",26,314,302,1124069,0,true,657,115.48,254,2191,288],
+          [1001563,"busy",22,269,245,846104,0,true,657,105.95,234,2199,279],
+          [1000701,"long-name",5,10,228,465779,0,true,657,114.11,252,2200,290]
+        ]
+      },
+      {
+        "width": 768,
+        "range": [0,8],
+        "durationMs": 3231,
+        "errors": [],
+        "values": [
+          ["door-b3a7b10c75452ee6","door",22,194,585,233979,0,true,611],
+          ["door-0eab9796587a0138","door",24,296,349,250864,0,true,611],
+          ["door-8f6b0400ac00b8d8","door",26,220,201,299943,0,true,611],
+          ["door-ff033882d55c77d8","door",23,217,141,230838,0,true,611],
+          ["door-d3d2f9ce1d47d81f","door",29,210,152,239622,0,true,611],
+          ["door-738b38b12fa33f5f","door",24,169,146,238077,0,true,611],
+          ["door-bc69a9c6b9da90e1","door",15,132,135,207268,0,true,611],
+          ["door-72629174b08d4668","door",14,129,175,267618,0,true,611]
+        ]
+      },
+      {
+        "width": 768,
+        "range": [8,16],
+        "durationMs": 3455,
+        "errors": [],
+        "values": [
+          ["door-4598672a8d3302a2","door",15,127,664,212303,0,true,611],
+          ["door-58550d708b1b52f7","door",15,117,388,196883,0,true,611],
+          ["door-67f43fad7e20ac2f","door",19,116,181,213773,0,true,611],
+          ["door-75483c5b1460983f","door",14,113,160,201127,0,true,611],
+          ["door-be39404011cd4346","door",15,112,166,191108,0,true,611],
+          ["door-2a63ba395603a0c9","door",14,111,158,190771,0,true,611],
+          ["door-c72c7301c63d4266","door",14,110,155,202472,0,true,611],
+          ["door-2615b0755cc54a5c","door",15,105,249,297415,0,true,611]
+        ]
+      },
+      {
+        "width": 768,
+        "range": [16,24],
+        "durationMs": 3263,
+        "errors": [],
+        "values": [
+          ["door-f4adc219eec0a8b1","door",15,104,623,206281,0,true,611],
+          ["door-540e4beec3076274","door",14,95,395,247489,0,true,611],
+          ["door-1a31d69475fc4b56","door",24,95,139,203028,0,true,611],
+          ["door-1453cf4f87779638","door",13,93,142,197300,0,true,611],
+          ["door-2d4382316d77e282","door",15,90,138,188015,0,true,611],
+          ["door-ee7313d5d46248c0","door",13,88,140,188245,0,true,611],
+          ["door-269737542c8c06bd","door",15,87,146,198275,0,true,611],
+          ["door-f67c045f71dee0e4","door",14,84,139,199074,0,true,611]
+        ]
+      },
+      {
+        "width": 768,
+        "range": [24,32],
+        "durationMs": 3670,
+        "errors": [],
+        "values": [
+          [1001559,"tall",34,428,667,845911,0,true,665],
+          [3424,"tall",29,278,445,846135,0,true,665],
+          [2969,"tall",29,127,207,846027,0,true,665],
+          [3012,"tall",27,212,200,845928,0,true,665],
+          [3063,"tall",27,134,196,845898,0,true,665],
+          [3081,"multiple",12,36,160,378049,0,true,665],
+          [1000081,"multiple",16,233,250,1124703,0,true,665],
+          [1002203,"multiple",5,20,148,432430,0,true,665]
+        ]
+      },
+      {
+        "width": 768,
+        "range": [32,40],
+        "durationMs": 3600,
+        "errors": [],
+        "values": [
+          [3082,"multiple",14,364,653,1124602,0,true,665],
+          [1002369,"multiple",6,20,390,377848,0,true,665],
+          [230,"single-sale",7,1,169,663149,0,true,665],
+          [239,"single-sale",5,1,147,431671,0,true,665],
+          [329,"single-sale",7,1,173,377117,0,true,665],
+          [397,"single-sale",17,1,171,610737,0,true,665],
+          [434,"single-sale",5,1,219,845905,0,true,665],
+          [1000106,"busy",20,600,271,1124444,0,true,665]
+        ]
+      },
+      {
+        "width": 768,
+        "range": [40,44],
+        "durationMs": 2718,
+        "errors": [],
+        "values": [
+          [3358,"busy",18,518,594,845946,0,true,665],
+          [1001223,"busy",26,314,454,1124069,0,true,665],
+          [1001563,"busy",22,269,197,846104,0,true,665],
+          [1000701,"long-name",5,10,224,465779,0,true,665]
+        ]
+      },
+      {
+        "width": 1280,
+        "range": [0,8],
+        "durationMs": 3604,
+        "errors": [],
+        "values": [
+          ["door-b3a7b10c75452ee6","door",22,194,673,233979,0,true,772],
+          ["door-0eab9796587a0138","door",24,296,381,250864,0,true,772],
+          ["door-8f6b0400ac00b8d8","door",26,220,209,299943,0,true,772],
+          ["door-ff033882d55c77d8","door",23,217,178,230838,0,true,772],
+          ["door-d3d2f9ce1d47d81f","door",29,210,160,239622,0,true,772],
+          ["door-738b38b12fa33f5f","door",24,169,167,238077,0,true,772],
+          ["door-bc69a9c6b9da90e1","door",15,132,152,207268,0,true,772],
+          ["door-72629174b08d4668","door",14,129,209,267618,0,true,772]
+        ]
+      },
+      {
+        "width": 1280,
+        "range": [8,16],
+        "durationMs": 3630,
+        "errors": [],
+        "values": [
+          ["door-4598672a8d3302a2","door",15,127,601,212303,0,true,772],
+          ["door-58550d708b1b52f7","door",15,117,431,196883,0,true,772],
+          ["door-67f43fad7e20ac2f","door",19,116,172,213773,0,true,772],
+          ["door-75483c5b1460983f","door",14,113,162,201127,0,true,772],
+          ["door-be39404011cd4346","door",15,112,136,191108,0,true,772],
+          ["door-2a63ba395603a0c9","door",14,111,141,190771,0,true,772],
+          ["door-c72c7301c63d4266","door",14,110,153,202472,0,true,772],
+          ["door-2615b0755cc54a5c","door",15,105,237,297415,0,true,772]
+        ]
+      },
+      {
+        "width": 1280,
+        "range": [16,24],
+        "durationMs": 3465,
+        "errors": [],
+        "values": [
+          ["door-f4adc219eec0a8b1","door",15,104,641,206281,0,true,772],
+          ["door-540e4beec3076274","door",14,95,416,247489,0,true,772],
+          ["door-1a31d69475fc4b56","door",24,95,149,203028,0,true,772],
+          ["door-1453cf4f87779638","door",13,93,155,197300,0,true,772],
+          ["door-2d4382316d77e282","door",15,90,143,188015,0,true,772],
+          ["door-ee7313d5d46248c0","door",13,88,147,188245,0,true,772],
+          ["door-269737542c8c06bd","door",15,87,181,198275,0,true,772],
+          ["door-f67c045f71dee0e4","door",14,84,183,199074,0,true,772]
+        ]
+      },
+      {
+        "width": 1280,
+        "range": [24,32],
+        "durationMs": 4005,
+        "errors": [],
+        "values": [
+          [1001559,"tall",34,428,641,845911,0,true,826],
+          [3424,"tall",29,278,522,846135,0,true,826],
+          [2969,"tall",29,127,239,846027,0,true,826],
+          [3012,"tall",27,212,234,845928,0,true,826],
+          [3063,"tall",27,134,244,845898,0,true,826],
+          [3081,"multiple",12,36,178,378049,0,true,826],
+          [1000081,"multiple",16,233,289,1124703,0,true,826],
+          [1002203,"multiple",5,20,175,432430,0,true,826]
+        ]
+      },
+      {
+        "width": 1280,
+        "range": [32,40],
+        "durationMs": 4389,
+        "errors": [],
+        "values": [
+          [3082,"multiple",14,364,841,1124602,0,true,826],
+          [1002369,"multiple",6,20,423,377848,0,true,826],
+          [230,"single-sale",7,1,193,663149,0,true,826],
+          [239,"single-sale",5,1,160,431671,0,true,826],
+          [329,"single-sale",7,1,163,377117,0,true,826],
+          [397,"single-sale",17,1,170,610737,0,true,826],
+          [434,"single-sale",5,1,197,845905,0,true,826],
+          [1000106,"busy",20,600,316,1124444,0,true,826]
+        ]
+      },
+      {
+        "width": 1280,
+        "range": [40,44],
+        "durationMs": 3024,
+        "errors": [],
+        "values": [
+          [3358,"busy",18,518,672,845946,0,true,826],
+          [1001223,"busy",26,314,537,1124069,0,true,826],
+          [1001563,"busy",22,269,250,846104,0,true,826],
+          [1000701,"long-name",5,10,185,465779,0,true,826]
+        ]
+      }
+    ]
+  },
+  "speed": {
+    "order": "examples.json",
+    "fields": ["transferBytes","visibleMs","moves","elapsedMs","frames","fps"],
+    "values": [
+      [240659,678,256,2199,210,95.03],
+      [257544,470,289,2200,243,110.03],
+      [306623,260,279,2200,234,105.92],
+      [237518,201,287,2199,239,108.22],
+      [246302,223,291,2199,244,110.49],
+      [244757,201,304,2199,257,116.41],
+      [213948,166,312,2199,265,120.03],
+      [274298,224,312,2200,264,119.57],
+      [218983,192,312,2200,264,119.57],
+      [200223,160,312,2200,264,119.57],
+      [217113,180,311,2199,264,119.58],
+      [204467,153,312,2200,264,119.57],
+      [197788,138,313,2199,265,120.05],
+      [197451,161,312,2200,264,119.57],
+      [209152,181,312,2199,264,119.58],
+      [300755,244,313,2199,265,120.04],
+      [209621,168,313,2199,265,120.04],
+      [254169,226,312,2199,264,119.58],
+      [206368,201,300,2199,264,119.58],
+      [203980,177,294,2199,246,111.4],
+      [191355,157,311,2199,264,119.58],
+      [194925,160,299,2199,251,113.68],
+      [201615,188,310,2199,263,119.14],
+      [205754,167,312,2200,264,119.57]
+    ],
+    "overview": "{ maxBytes: 306623, maxVisibleMs: 678, landingBytes: 154041 }",
+    "touch": "{\n  start: 20.518699999999995,\n  end: 28.069000000000003,\n  autoStopped: true\n}\n{ errors: [] }",
+    "heapFields": ["MB","documents","nodes","listeners"],
+    "heap": [
+      [2.79,1,986,63],
+      [2.821,1,1054,63],
+      [2.996,1,995,63],
+      [2.828,1,979,63],
+      [2.847,1,975,63],
+      [2.85,1,854,63],
+      [2.802,1,899,63],
+      [2.961,1,891,63],
+      [2.811,1,865,63],
+      [2.765,1,799,63]
+    ]
+  },
+  "rebuild": ["OK data.cjs 2640ms","OK communities.mjs 4250ms","轉檔 24/24 棟；最大 112715 bytes；超過 400KB：0","OK around.cjs 360ms","OK pages.mjs 2353ms","OK og.mjs 0 24 9314ms","OK og.mjs 24 50 11082ms","OK og.mjs 50 75 11588ms","OK og.mjs 75 100 11845ms","Managed outputs 1605, retired 0","OK check.mjs 2972ms","OK static.mjs 1992ms"],
+  "check": [
+    {
+      "asOf": "2026-12-21",
+      "catalog": 3813,
+      "communityRows": 49172,
+      "active": 1453,
+      "activeRows": 47296,
+      "doors": 4055,
+      "doorRows": 34772,
+      "pages": 100,
+      "elapsedMs": 2312,
+      "wallSeconds": 2.901
+    },
+    {
+      "asOf": "2026-12-21",
+      "catalog": 3813,
+      "communityRows": 49172,
+      "active": 1453,
+      "activeRows": 47296,
+      "doors": 4055,
+      "doorRows": 34772,
+      "pages": 100,
+      "elapsedMs": 2705,
+      "wallSeconds": 3.296
+    },
+    {
+      "asOf": "2026-12-21",
+      "catalog": 3813,
+      "communityRows": 49172,
+      "active": 1453,
+      "activeRows": 47296,
+      "doors": 4055,
+      "doorRows": 34772,
+      "pages": 100,
+      "elapsedMs": 6866,
+      "wallSeconds": 8.366
+    }
+  ],
+  "negative": [
+    {
+      "file": "communities/stats.json",
+      "message": "date mismatch",
+      "status": 1
+    },
+    {
+      "file": "communities/stats.json",
+      "message": "row count mismatch",
+      "status": 1
+    },
+    {
+      "file": "data/search.json",
+      "message": "row count mismatch",
+      "status": 1
+    },
+    {
+      "file": "published.json",
+      "message": "row count mismatch",
+      "status": 1
+    }
+  ],
+  "scopeCheck": {
+    "originalFiles": 893,
+    "identical": 892,
+    "addedScriptLine": "tainan-map/index.html",
+    "missing": 0,
+    "outOfScopeAdditions": 0
+  },
+  "commands": "在網站副本逐行執行。每行依次為指令、結束碼、經過秒數。重建包含分段繪圖與檢查，另列於 rebuild。",
+  "runs": [
+    ["node scripts/site-smoke.mjs",0,11.831],
+    ["node scripts/tower-community-verify.mjs",0,8.545],
+    ["node scripts/tower-verify.cjs",0,6.835],
+    ["node scripts/tower-sample.mjs 1",0,14.822],
+    ["node scripts/tower-sample.mjs 2",0,15.419],
+    ["node scripts/tower-sample.mjs 3",0,11.75],
+    ["node scripts/tower-sample.mjs 4",0,10.376],
+    ["node scripts/tower-sample.mjs 5",0,10.625],
+    ["node scripts/tower-static.mjs",0,1.9],
+    ["node scripts/tower-facts.mjs",0,1.919],
+    ["node scripts/tower-preview.mjs --check",0,0.725],
+    ["node scripts/tower-around.cjs --check",0,0.679],
+    ["node scripts/tower-ui.mjs 390",0,5.477],
+    ["node scripts/tower-ui.mjs 768",0,4.922],
+    ["node scripts/tower-ui.mjs 1280",0,7.103],
+    ["node scripts/tower-map.mjs 390",0,13.617],
+    ["node scripts/tower-map.mjs 768",0,9.778],
+    ["node scripts/tower-map.mjs 1280",0,9.449],
+    ["node scripts/tower-entry.mjs 390",0,8.973],
+    ["node scripts/tower-entry.mjs 768",0,11.65],
+    ["node scripts/tower-entry.mjs 1280",0,13.585],
+    ["node scripts/tower-language.mjs",0,3.426],
+    ["node scripts/tower-interaction.mjs",0,8.018],
+    ["node scripts/tower-speed.mjs open",0,8.454],
+    ["node scripts/tower-speed.mjs touch",0,3.884],
+    ["node scripts/tower-speed.mjs memory",0,6.094],
+    ["node scripts/tower-speed.mjs drag 0 6",0,20.048],
+    ["node scripts/tower-speed.mjs drag 6 12",0,19.048],
+    ["node scripts/tower-speed.mjs drag 12 18",0,18.923],
+    ["node scripts/tower-speed.mjs drag 18 24",0,19.336],
+    ["node scripts/tower-matrix.mjs 390 0 8",0,25.422],
+    ["node scripts/tower-matrix.mjs 390 8 16",0,25.364],
+    ["node scripts/tower-matrix.mjs 390 16 24",0,31.926],
+    ["node scripts/tower-matrix.mjs 390 24 32",0,28.139],
+    ["node scripts/tower-matrix.mjs 390 32 40",0,25.84],
+    ["node scripts/tower-matrix.mjs 390 40 44",0,15.836],
+    ["node scripts/tower-matrix.mjs 768 0 8",0,3.816],
+    ["node scripts/tower-matrix.mjs 768 8 16",0,4.059],
+    ["node scripts/tower-matrix.mjs 768 16 24",0,3.87],
+    ["node scripts/tower-matrix.mjs 768 24 32",0,4.337],
+    ["node scripts/tower-matrix.mjs 768 32 40",0,4.204],
+    ["node scripts/tower-matrix.mjs 768 40 44",0,3.318],
+    ["node scripts/tower-matrix.mjs 1280 0 8",0,4.267],
+    ["node scripts/tower-matrix.mjs 1280 8 16",0,4.236],
+    ["node scripts/tower-matrix.mjs 1280 16 24",0,4.133],
+    ["node scripts/tower-matrix.mjs 1280 24 32",0,4.62],
+    ["node scripts/tower-matrix.mjs 1280 32 40",0,5.072],
+    ["node scripts/tower-matrix.mjs 1280 40 44",0,3.713],
+    ["node scripts/tower-check.mjs",0,2.901],
+    ["node scripts/tower-check-negative.mjs",0,3.443],
+    ["node scripts/tower-check.mjs",0,3.296],
+    ["node scripts/tower-rebuild.mjs",0,61.916],
+    ["node scripts/tower-check.mjs",0,8.366]
+  ]
+}

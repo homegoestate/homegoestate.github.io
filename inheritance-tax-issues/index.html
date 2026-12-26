@@ -2,11 +2,35 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
+<!-- HG:public -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-vUTuKZSGUuUSvpwmdHIlBbFEaHHqY5bvpJeoECBUh+s='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>遺產稅怎麼算？免稅額與扣除額試算｜宏國地政｜易丞地政</title>
+<link rel="canonical" href="https://homegoestate.github.io/inheritance-tax-issues/">
+<meta name="description" content="依繼承年度、家庭成員、資產與債務估算遺產稅，查看法定應繼分與特留分。試算結果僅供參考。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="宏國地政｜易丞地政">
+<meta property="og:title" content="遺產稅怎麼算？免稅額與扣除額試算｜宏國地政｜易丞地政">
+<meta property="og:description" content="依繼承年度、家庭成員、資產與債務估算遺產稅，查看法定應繼分與特留分。試算結果僅供參考。">
+<meta property="og:url" content="https://homegoestate.github.io/inheritance-tax-issues/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/inheritance.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="家人留下的財產，遺產稅怎麼算？">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="遺產稅怎麼算？免稅額與扣除額試算｜宏國地政｜易丞地政">
+<meta name="twitter:description" content="依繼承年度、家庭成員、資產與債務估算遺產稅，查看法定應繼分與特留分。試算結果僅供參考。">
+<meta name="twitter:image" content="https://homegoestate.github.io/assets/og/inheritance.jpg">
+<meta name="twitter:image:alt" content="家人留下的財產，遺產稅怎麼算？">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"遺產稅試算","url":"https://homegoestate.github.io/inheritance-tax-issues/","description":"依繼承年度、家庭成員、資產與債務估算遺產稅，查看法定應繼分與特留分。試算結果僅供參考。","applicationCategory":"FinanceApplication","operatingSystem":"Web"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://homegoestate.github.io/"},{"@type":"ListItem","position":2,"name":"免費試算工具","item":"https://homegoestate.github.io/tools.html"},{"@type":"ListItem","position":3,"name":"遺產稅試算","item":"https://homegoestate.github.io/inheritance-tax-issues/"}]}]}</script>
+<!-- /HG:public -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>家族傳承遺產稅試算｜宏國・易丞</title>
-<meta name="description" content="依 113～116 年遺產稅規定試算：免稅額、配偶與子女扣除、未成年加扣、身心障礙、夫妻剩餘財產差額分配、死亡前二年贈與，並看法定應繼分與特留分。宏國地政・易丞地政。">
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" data-hg-font>
 <link rel="stylesheet" href="brand-shell.css">
 <link rel="stylesheet" href="hg-kit/hg-kit.css">
 <style>
@@ -20,6 +44,9 @@
 .compare .l{font-size:12px;color:#CBD5E1}.compare .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
 .compare .hl{border-color:#E7C99F}
 </style>
+<script>document.querySelectorAll('link[data-hg-font]').forEach(function(font){if(font.sheet)font.media='all';else font.addEventListener('load',function(){font.media='all'},{once:true})});</script>
+
+<link rel="stylesheet" href="../assets/public-ui.css">
 </head>
 <body class="hg">
 <div class="hg-gate" id="hg-gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><div class="box">
@@ -167,6 +194,16 @@
     <div class="hg-lights" id="lights"></div>
   </div>
   <div class="hg-btns"><button type="button" class="hg-btn" id="btnDemo" data-ic="calc">帶入示範</button><button type="button" class="hg-btn" id="btnReset" data-ic="reset">清除重算</button></div>
+  <nav class="hg-card" style="margin-top:16px" aria-label="傳承試算後下一步">
+    <h2>算完後的下一步</h2>
+    <p class="sub">繼承房屋後，想保留可以先算每年的持有稅，考慮出售則可估算賣屋實拿。</p>
+    <div class="hg-btns">
+      <a class="hg-btn" href="https://homegoestate.github.io/test-Property-tax/" rel="noopener noreferrer">繼承後出售實拿</a>
+      <a class="hg-btn" href="https://homegoestate.github.io/holding-tax.html" rel="noopener noreferrer">持有稅與出租成本</a>
+      <a class="hg-btn" href="https://homegoestate.github.io/tainan-map/" rel="noopener noreferrer">台南房產地圖</a>
+      <a class="hg-btn" href="https://homegoestate.github.io/line-member-booking/?v=3" rel="noopener noreferrer">付費專人諮詢</a>
+    </div>
+  </nav>
 </aside>
 </div>
 
@@ -308,7 +345,7 @@ function syncState(){
   const kidsHeir=st.kids-st.kidsWaive; $('minorBox').hidden=kidsHeir<1;
   $('siblingsRow').classList.toggle('locked',kidsHeir>0||st.parents>0);
   const box=$('minorAges'), cur=HG.$$('input',box).map(i=>i.value);
-  box.innerHTML=Array.from({length:st.minors},(_,i)=>`<label>第 ${i+1} 位 <input type="number" min="0" max="17" step="1" inputmode="numeric" value="${cur[i]??''}" placeholder="歲" aria-label="未成年子女${i+1}年齡"> 歲</label>`).join('');
+  box.innerHTML=Array.from({length:st.minors},(_,i)=>`<label>第 ${i+1} 位 <input type="number" min="0" max="17" step="1" inputmode="numeric" value="${HG.esc(cur[i]??'')}" placeholder="歲" aria-label="未成年子女${i+1}年齡"> 歲</label>`).join('');
 }
 function openCard(){
   if(!last) render();

@@ -30,6 +30,8 @@ jobs:
           node --check tainan-map/buyer-comparison-ui.js
       - name: Website structure and links
         run: node scripts/site-smoke.mjs
+      - name: Public metadata, links, script policies and sensitive data
+        run: node scripts/check-public.mjs --ci
       - name: Deployed site stays under 400 MB
         run: |
           set -euo pipefail

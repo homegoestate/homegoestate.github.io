@@ -1,0 +1,33 @@
+/* Keep the brand hierarchy. Give short links, steps and small form controls a usable target. */
+:where(a[href],button,summary,select,textarea,input:not([type="hidden"]),[role="button"]){
+  min-height:44px!important;min-width:44px!important;box-sizing:border-box
+}
+:where(.site-footer,.service-actions,.fb-post-card,.contact-practice-note,.notice-bar,.tools-breadcrumb,.tools-back,.hg-callout,.hg-card li,.hg-footer,.hg-gate-links) a[href],
+a.breadcrumb,a.tools-text-link,.brand-service a[href],.mp-sources a[href],.city-legend-source a[href]{
+  display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;overflow-wrap:anywhere
+}
+.site-footer .social-row{flex-wrap:wrap}
+.site-footer .social-row a{justify-content:center}
+:where(.brand span span,.main-nav .nav-highlight::after,.home-map-visual-label>span,.home-map-visual figcaption,.journey-copy small,
+.tools-breadcrumb,.tools-breadcrumb a,.tools-breadcrumb span,.tools-kicker,.tools-tile-index,.tools-tile-tag,
+.hg-global-brand small,.hg-hero .hg-eyebrow,.hg-chip,.hg-card .step,.hg-field small,.hg-input .unit,
+.hg-note,.hg-basis,.hg-result .k,.hg-result .note,.hg-bar .l,.hg-kpi .l,.hg-result .l,
+.hg-result td .m,.hg-footer,.hg-card .marks,.hg-range .ends,.hg-card .ends span,.hg-card .marks span,
+.gate-eyebrow,.text-xs,.text-\[11px\],.text-\[13px\]){font-size:14px!important}
+.hg-seg{flex-wrap:wrap}
+.hg-seg button,.ctl button{flex-shrink:0}
+label.hg-check,label.check{min-height:44px;align-items:center}
+label.hg-check input[type=checkbox],label.check input[type=checkbox]{min-width:22px!important;min-height:22px!important}
+input[type=range]{cursor:pointer}
+.hg-global-top,.hg-tool-nav,.tools-breadcrumb{row-gap:6px}
+.hg-tool-nav a{justify-content:center}
+:where(.hg-result .m,.hg-result .hl .l,.hg-card td span.m,.hg-bar .l,.hg .hg-note,.hg .hg-footer *,.hg .hg-field .unit){font-size:14px!important}
+@media(max-width:700px){
+  .brand span span{letter-spacing:.02em}
+  .hg-bar{height:auto}
+}
+:where([style*="font-size:10px"],[style*="font-size:11px"],[style*="font-size:12px"],[style*="font-size:13px"],
+[style*="font-size: 12px"],[style*="font-size: 13px"],.text-\[10px\],.text-\[9px\],.hg-legend,.hg-chart [role="img"] div>span,.hg-chart [role="img"] div>b,.result-primary .label){font-size:14px!important}
+main p>a[href]{display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}
+.result-primary>div[style],[style*="font-size: 11px"],[style*="font-size: 10px"]{font-size:14px!important}
+.policy-card b,.policy-card p{font-size:14px!important}

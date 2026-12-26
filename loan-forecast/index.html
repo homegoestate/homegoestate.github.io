@@ -2,10 +2,34 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- HG:public -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-V/O89mfhAeay1tbJ68AcP74+OnKdl3vwKpq4UFpdBQQ=' 'sha256-iAz9E3GpCpZ25aKUbBuBGw++3xdZI8+UyHC9VKx7jl4=' 'sha256-yYQfkAwVPn+K7s4Apb478LvHs4zR2rYUbthZdqirmbc=' 'sha256-IfUDmkzw36l0TcudvU5mCCzoFmnsECMYsxXLOCoslJs=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>房貸試算｜能貸多少、每月要繳多少？｜宏國地政｜易丞地政</title>
+<link rel="canonical" href="https://homegoestate.github.io/loan-forecast/">
+<meta name="description" content="輸入收入、負債及貸款條件，估算每月還款金額與收支比，比較不同房貸方案。試算結果僅供參考，實際條件依銀行核定。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="宏國地政｜易丞地政">
+<meta property="og:title" content="房貸試算｜能貸多少、每月要繳多少？｜宏國地政｜易丞地政">
+<meta property="og:description" content="輸入收入、負債及貸款條件，估算每月還款金額與收支比，比較不同房貸方案。試算結果僅供參考，實際條件依銀行核定。">
+<meta property="og:url" content="https://homegoestate.github.io/loan-forecast/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/loan.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="買房能貸多少？，每月要繳多少？">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="房貸試算｜能貸多少、每月要繳多少？｜宏國地政｜易丞地政">
+<meta name="twitter:description" content="輸入收入、負債及貸款條件，估算每月還款金額與收支比，比較不同房貸方案。試算結果僅供參考，實際條件依銀行核定。">
+<meta name="twitter:image" content="https://homegoestate.github.io/assets/og/loan.jpg">
+<meta name="twitter:image:alt" content="買房能貸多少？，每月要繳多少？">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"房貸規劃","url":"https://homegoestate.github.io/loan-forecast/","description":"輸入收入、負債及貸款條件，估算每月還款金額與收支比，比較不同房貸方案。試算結果僅供參考，實際條件依銀行核定。","applicationCategory":"FinanceApplication","operatingSystem":"Web"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://homegoestate.github.io/"},{"@type":"ListItem","position":2,"name":"免費試算工具","item":"https://homegoestate.github.io/tools.html"},{"@type":"ListItem","position":3,"name":"房貸規劃","item":"https://homegoestate.github.io/loan-forecast/"}]}]}</script>
+<!-- /HG:public -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#082f49">
-    <meta name="description" content="宏國地政｜易丞地政 專業房貸與新青安3.0評估系統">
-    <title>房貸規劃｜宏國地政・易丞地政</title>
+    
+    
 
     <script>
         // 越早辨識執行環境，越不會在本機開啟時閃出好友門禁
@@ -1292,6 +1316,8 @@ body.report-open { overflow: hidden; }
     <link rel="stylesheet" href="./brand-shell.css">
     <link rel="stylesheet" href="./tool-ui.css">
     <link rel="stylesheet" href="vendor/tailwind-3.4.17-loan.css">
+
+<link rel="stylesheet" href="../assets/public-ui.css">
 </head>
 
 <body class="auth-locked">
@@ -1327,13 +1353,13 @@ body.report-open { overflow: hidden; }
                 </div>
 
                 <div class="gate-actions">
-                    <button type="button" onclick="nexusOpenOfficialLine()" class="gate-btn secondary">
+                    <button type="button" data-gate-action="nexusOpenOfficialLine" class="gate-btn secondary">
                         <i class="fa-brands fa-line"></i> 先加入官方好友
                     </button>
-                    <button type="button" onclick="nexusLoginWithLine()" class="gate-btn primary">
+                    <button type="button" data-gate-action="nexusLoginWithLine" class="gate-btn primary">
                         <i class="fa-solid fa-unlock-keyhole"></i> LINE 驗證並繼續
                     </button>
-                    <button type="button" onclick="nexusShowTool()" class="gate-btn secondary" style="background:#fff;color:#334155;border:1px solid #cbd5e1">
+                    <button type="button" data-gate-action="nexusShowTool" class="gate-btn secondary" style="background:#fff;color:#334155;border:1px solid #cbd5e1">
                         先回到試算
                     </button>
                 </div>
@@ -2154,6 +2180,24 @@ body.report-open { overflow: hidden; }
                         </div>
                     </div>
 
+                    <section class="panel" aria-labelledby="loan-next-step-title">
+                        <div class="panel-heading">
+                            <div class="panel-title">
+                                <div class="panel-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                                <div>
+                                    <h2 id="loan-next-step-title">算完後的下一步</h2>
+                                    <p>確認每月能負擔的金額後，查查看附近成交價，或再估算換屋的稅費。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="policy-list">
+                            <a class="policy-card" href="https://homegoestate.github.io/test-Property-tax/" rel="noopener noreferrer"><i class="fa-solid fa-house-circle-check" aria-hidden="true"></i><b>出售時看賣屋實拿</b><p>把預計售價、費用、房貸清償與預留稅款放在一起看。</p></a>
+                            <a class="policy-card" href="https://homegoestate.github.io/repurchase-refund.html" rel="noopener noreferrer"><i class="fa-solid fa-calculator" aria-hidden="true"></i><b>換屋再看重購退稅</b><p>先核對兩年期限、名義與設籍條件。</p></a>
+                            <a class="policy-card" href="https://homegoestate.github.io/tainan-map/" rel="noopener noreferrer"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><b>到台南房產地圖比對</b><p>輸入社區或門牌，看看附近房屋的成交紀錄。</p></a>
+                            <a class="policy-card" href="https://homegoestate.github.io/line-member-booking/?v=3" rel="noopener noreferrer"><i class="fa-solid fa-comments" aria-hidden="true"></i><b>申請付費專人諮詢</b><p>整理收入、貸款條件與想確認的問題，再和專人討論。</p></a>
+                        </div>
+                    </section>
+
                     <div class="footer">
                         服務專線：06-2582589｜台南市北區文賢路1080巷11號<br>
                         本工具為初步評估，實際貸款條件與額度仍以承貸銀行正式核准為準。<br>
@@ -2281,11 +2325,11 @@ body.report-open { overflow: hidden; }
         if (!alertBox) return;
         if (!message) {
             alertBox.style.display = "none";
-            alertBox.innerHTML = "";
+            alertBox.textContent = "";
             return;
         }
         alertBox.dataset.type = type;
-        alertBox.innerHTML = message;
+        alertBox.textContent = message;
         alertBox.style.display = "block";
     }
 
@@ -2387,6 +2431,9 @@ body.report-open { overflow: hidden; }
         }
     }
 
+    document.querySelector('[data-gate-action="nexusOpenOfficialLine"]').addEventListener("click", nexusOpenOfficialLine);
+    document.querySelector('[data-gate-action="nexusLoginWithLine"]').addEventListener("click", nexusLoginWithLine);
+    document.querySelector('[data-gate-action="nexusShowTool"]').addEventListener("click", nexusShowTool);
     document.addEventListener("DOMContentLoaded", nexusInitLineGate);
 
     </script>

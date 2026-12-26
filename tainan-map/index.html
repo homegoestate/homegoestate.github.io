@@ -1,10 +1,35 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12384b">
-<title>台南房產地圖｜社區樓價、區域人口與地方故事｜宏國地政・易丞地政</title><link rel="canonical" href="https://homegoestate.github.io/tainan-map/"><meta name="description" content="宏國地政｜易丞地政整理的台南房產地圖。查同門牌樓層成交價差、比較全市 37 區人口，從臺南臺地一路讀到安平古運河。"><link rel="stylesheet" href="styles.css?v=20261102-mobile1"><link rel="stylesheet" href="brand.css?v=20261104-search1"><link rel="stylesheet" href="floor-sales.css?v=20261212"><link rel="stylesheet" href="environment.css?v=20261125">
+<meta charset="utf-8">
+<!-- HG:public -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>台南實價登錄地圖｜查門牌、社區與樓層成交價｜宏國地政｜易丞地政</title>
+<link rel="canonical" href="https://homegoestate.github.io/tainan-map/">
+<meta name="description" content="輸入台南門牌、路名或社區，比較同棟不同樓層的成交紀錄。也能查看預售交易、各區人口與地方故事。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="宏國地政｜易丞地政">
+<meta property="og:title" content="台南實價登錄地圖｜查門牌、社區與樓層成交價｜宏國地政｜易丞地政">
+<meta property="og:description" content="輸入台南門牌、路名或社區，比較同棟不同樓層的成交紀錄。也能查看預售交易、各區人口與地方故事。">
+<meta property="og:url" content="https://homegoestate.github.io/tainan-map/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/map.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="台南這棟房子，各樓層賣多少？">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="台南實價登錄地圖｜查門牌、社區與樓層成交價｜宏國地政｜易丞地政">
+<meta name="twitter:description" content="輸入台南門牌、路名或社區，比較同棟不同樓層的成交紀錄。也能查看預售交易、各區人口與地方故事。">
+<meta name="twitter:image" content="https://homegoestate.github.io/assets/og/map.jpg">
+<meta name="twitter:image:alt" content="台南這棟房子，各樓層賣多少？">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"台南房產地圖","url":"https://homegoestate.github.io/tainan-map/","description":"輸入台南門牌、路名或社區，比較同棟不同樓層的成交紀錄。也能查看預售交易、各區人口與地方故事。","applicationCategory":"MapsApplication","operatingSystem":"Web"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首頁","item":"https://homegoestate.github.io/"},{"@type":"ListItem","position":2,"name":"台南房產地圖","item":"https://homegoestate.github.io/tainan-map/"}]}]}</script>
+<!-- /HG:public -->
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12384b">
+<link rel="stylesheet" href="styles.css?v=20261102-mobile1"><link rel="stylesheet" href="brand.css?v=20261104-search1"><link rel="stylesheet" href="floor-sales.css?v=20261212"><link rel="stylesheet" href="environment.css?v=20261125">
 <link rel="stylesheet" href="scene-city.css?v=20261126-guide"><link rel="stylesheet" href="scene-building.css?v=20261125-geo"><link rel="stylesheet" href="atlas-studio.css?v=20261125-geo"><link rel="stylesheet" href="studio-sales.css?v=20261125"><link rel="stylesheet" href="community-ground.css?v=20261125-geo">
-<meta property="og:type" content="website"><meta property="og:site_name" content="宏國地政｜易丞地政"><meta property="og:title" content="台南房產地圖｜查樓價、比人口、讀地方故事"><meta property="og:description" content="用同門牌實價比較樓層，找出人口最多的行政區，讀懂臺南臺地與安平港的變遷。"><meta property="og:url" content="https://homegoestate.github.io/tainan-map/"><meta property="og:image" content="https://homegoestate.github.io/tainan-map/og-image.png?v=20261126-guide"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+
 <script defer src="presale-units.js?v=20261125-geo"></script>
 <link rel="stylesheet" href="market-ledger.css?v=20261127-floors"><link rel="stylesheet" href="floor-gaps.css?v=20261127-floors"><link rel="stylesheet" href="district-stories.css?v=20261126"><link rel="stylesheet" href="atlas-guide.css?v=20261126-market">
 <link rel="stylesheet" href="market-pulse.css?v=20261127-floors">
@@ -24,6 +49,7 @@
 <script src="community-comparisons.js?v=20261212" defer></script>
 <script src="door-map.js?v=20261212" defer></script>
 <script src="address-search.js?v=20261212" defer></script>
+
 </head>
 <body class="catalog-loading" data-guide="price"><div id="catalogLoadStatus" class="catalog-load-status" role="status" aria-live="polite"><strong>正在開啟台南房產地圖</strong><p>先載入社區名冊與均價；點開社區後，再下載該區成交明細。</p><button id="catalogRetry" type="button" hidden>重新載入</button><a href="../index.html">回官網首頁</a></div><noscript><p>互動地圖需要啟用 JavaScript。<a href="https://lvr.land.moi.gov.tw/">也可前往內政部實價登錄查詢。</a></p></noscript>
 <header class="masthead">
@@ -88,4 +114,5 @@
 <div id="compareTray" class="compare-tray" hidden><span id="compareNames"></span><button id="compareButton">比較</button><button id="clearCompare" aria-label="清除比較">×</button></div>
 <dialog id="infoDialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="closeDialog" aria-label="關閉視窗">×</button></div><div id="dialogBody"></div></dialog>
 <script src="data-loader.js?v=20261212"></script><script src="district-boundaries.js?v=20261119"></script><script src="life-data.js?v=20261221"></script><script src="analytics-client.js"></script><script src="feedback.js?v=20261119"></script><script src="estimated-positions.js?v=20261104"></script><script src="floor-sales.js?v=20261212"></script><script src="environment-sun.js?v=20261125" defer></script><script src="environment-fault.js?v=20261125-geo" defer></script><script src="environment-records.js?v=20261212" defer></script><script src="environment.js?v=20261125-geo" defer></script><script src="ground-subsidence.js?v=20261125-geo" defer></script><script src="city-geo-layers.js?v=20261125-geo" defer></script><script src="community-ground.js?v=20261130-guide" defer></script><script src="detail-sheet.js?v=20261125-geo" defer></script><script src="population.js?v=20261212" defer></script><script src="district-stories.js?v=20261126" defer></script><script src="atlas-guide.js?v=20261126" defer></script><script src="market-pulse.js?v=20261212" defer></script><script src="address-floors.js?v=20261130-guide" defer></script><script src="market-ledger.js?v=20261212" defer></script><script src="floor-gaps.js?v=20261212" defer></script><script src="scene-city.js?v=20261130-guide" defer></script><script src="scene-building.js?v=20261130-guide" defer></script><script src="studio-sales.js?v=20261212" defer></script><script src="app.js?v=20261212" defer></script>
+<script src="tower/entry.js?v=20261226" defer></script>
 </body></html>

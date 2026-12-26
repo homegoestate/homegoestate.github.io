@@ -67,7 +67,7 @@
     mount.innerHTML = posts.map(function (post) {
       const title = escapeHtml(post.title || "最新不動產觀點");
       const excerpt = escapeHtml(truncate(post.text, 120));
-      const url = safeUrl(post.url);
+      const url = post.internal ? newsUrl : safeUrl(post.url);
       const target = post.internal ? "" : ' target="_blank" rel="noopener"';
       return '<article class="fb-post-card">' +
         '<small>' + escapeHtml(post.date) + '</small>' +
@@ -119,7 +119,13 @@
   function safeUrl(value) {
     try {
       const url = new URL(value, location.href);
-      return ["http:", "https:"].includes(url.protocol) ? url.href : facebookUrl;
+      const host = url.hostname.toLowerCase();
+      const sameSite = url.origin === location.origin;
+      const allowedFacebook = host === "facebook.com" || host === "www.facebook.com" || host === "m.facebook.com";
+      const allowedArchive = host === "homegoycl.com.tw" || host === "www.homegoycl.com.tw";
+      return url.protocol === "https:" && (sameSite || allowedFacebook || allowedArchive)
+        ? escapeHtml(url.href)
+        : facebookUrl;
     } catch (_) {
       return facebookUrl;
     }
