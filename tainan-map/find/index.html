@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<title>台南智慧找房｜說出預算，查社區歷史成交｜宏國地政・易丞地政</title>
+<meta name="description" content="用語音或文字說出台南行政區、預算與格局，從同一筆住宅成交找出符合需求的社區。可跨區比較、回查樓層和 3D，非即時待售清單。">
+<link rel="canonical" href="https://homegoestate.github.io/tainan-map/find/">
+<meta property="og:type" content="website"><meta property="og:title" content="台南智慧找房｜說出需求，找有成交的社區">
+<meta property="og:description" content="用預算、格局、屋齡和車位交叉比對歷史成交，可跨區比較三個社區。">
+<meta property="og:url" content="https://homegoestate.github.io/tainan-map/find/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/map.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="台南智慧找房｜說出需求，找有成交的社區">
+<meta name="twitter:description" content="依需求篩選台南住宅歷史成交，回到地圖核對，不代表在售。"><meta name="twitter:image" content="https://homegoestate.github.io/assets/og/map.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"台南智慧找房","url":"https://homegoestate.github.io/tainan-map/find/","description":"依行政區、預算、屋齡和格局，查詢台南住宅的歷史成交。","applicationCategory":"MapsApplication","operatingSystem":"Web","isAccessibleForFree":true}</script>
+<link rel="stylesheet" href="find.css?v=1226a"><link rel="icon" href="data:,"><script src="find.js?v=1226a" defer></script></head><body>
+
+<header><div><b><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke-width="2"><path d="M1 9L16 2L31 9L16 16Z" stroke="#fcf3d8"/><path d="M1 16L16 23L31 16" stroke="#75dec9"/><path d="M1 23L16 30L31 23" stroke="#eac478"/></svg>宏國地政 ｜ 易丞地政</b><a href="../">← 回地圖</a></div></header>
+<main><div class="hero"><p class="kicker">台南房產地圖　／　智慧找房</p>
+<h1>這個預算，哪些社區有成交？</h1>
+<p class="sub">說出行政區和預算，找出符合條件的<b>歷史成交</b>。沒有即時待售資訊。</p>
+<p id="version" role="status"></p></div>
+<p id="load" role="status">正在載入成交樣本。若久未顯示，請重新整理或<a href="../">回到房產地圖</a>。</p>
+<section class="panel" id="entry" hidden>
+<form id="ask" class="search">
+<div class="row"><label for="query">你想找什麼樣的房子？</label><button type="button" id="clear">清空</button></div>
+<textarea rows="2" id="query" maxlength="210" autocomplete="off" enterkeyhint="search" spellcheck="false" aria-describedby="privacy voiceMessage" placeholder="例如，東區或永康區，1,500 萬內，三房兩廳，要有車位"></textarea>
+<button type="button" id="voice" aria-pressed="false" aria-describedby="privacy"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg><span id="voiceText">說出條件</span></button>
+<button id="submit" class="primary" type="submit">找社區　→</button></form>
+<p id="voiceMessage" role="status"></p>
+<p id="privacy">語音可能由瀏覽器或系統送往雲端辨識，請勿說個資。本站不保存錄音或搜尋內容。</p>
+<div class="presets" aria-label="試用範例"><button data-q="東區1500萬內 屋齡10年內 3房2廳">東區三房</button><button data-q="永康區 1500 萬內 10 年內 3 房 2 廳">永康三房</button><button data-q="東區或永康區 1500萬內 屋齡10年內 三房兩廳">兩區一起看</button></div>
+<details id="manual"><summary>手動選條件　<small>區域、預算、屋齡、格局、車位</small></summary>
+<div class="params"><label>行政區<select id="area"></select></label><label>總價上限（萬）<input type="number" min="1" max="99999" id="budget" placeholder="例 1500" step="1" inputmode="numeric"></label><label>屋齡上限（年）<input id="age" type="number" min="0" max="100" placeholder="不限" inputmode="numeric"></label><label>房數<select id="rooms"></select></label><label>廳數<select id="halls"></select></label><label>衛浴<select id="baths"></select></label><label>車位<select id="park"><option value="">不限</option><option value="1">有車位</option><option value="0">無車位</option></select></label></div>
+<button class="primary" id="goManual">套用欄位條件</button></details><div class="hint" id="notice" role="status"></div></section>
+<div id="out" hidden><div class="sum"><div id="result" aria-live="polite"></div><div id="tradeoff"></div></div>
+<section class="panel" id="scope"><details id="areas"><summary id="areaHeadline"></summary><p class="sub">只換地區，其他條件相同。橫條代表符合的社區數，樣本較多不代表更值得買。點一下就能切換。</p><div id="areaBars" class="bars"></div></details></section>
+<section class="panel" id="compare" hidden><div class="row"><h2>買方社區比較單</h2><button class="primary" id="print">列印／另存 PDF</button></div><p id="conf"></p><small>2023/12/21 至 2026/12/21 的部分歷史成交，非目前待售。屋齡以 2026/12/21 為準。</small><div class="shorts" id="shorts"></div><p>帶看前先核對實際物件的坪數、樓層、屋況、車位類型與車位款，再確認貸款條件和可用自備款。</p><p class="sub">社區成交總價含已計入的車位款。只看單一成交或總價高低，無法判斷市價與是否划算。</p><div class="onlyPaper"><div class="notes">看屋後要追問的事</div><div class="notes">下次聯絡前要確認的資料</div><p id="source">資料依據為內政部實價登錄及宏國台南房產地圖 2026/12/21 版，收錄 22 區部分住宅樣本。成交金額不代表銀行鑑價或核貸承諾。</p></div><div class="act"><button id="unpick">清空比較</button><small>可跨區選 3 個社區，修改其他條件時會重選。</small></div></section>
+<p class="onlyPaper unselected">請先在結果中加入想比較的社區，再按「列印／另存 PDF」。</p><div class="row" id="listing"><h2>符合條件的社區</h2><select id="order" aria-label="排序"><option value="recent">最近成交優先</option><option value="freq">樣本較多優先</option><option value="low">最低總價優先</option></select></div>
+<div class="list" id="cards"></div><button id="more" class="more" hidden>繼續看</button>
+<button id="backTop">回到上方改條件 ↑</button><section id="brief" hidden class="panel"><h3>詢問草稿</h3><p class="sub">先核對內容。請自行決定是否複製給服務人員，本站不會自動送出。</p><textarea id="draft" aria-label="詢問草稿"></textarea><div class="row"><button class="primary" id="copy">複製草稿</button><span id="response" role="status"></span><button id="close">收起草稿</button></div></section></div>
+<div class="tray" id="tray" hidden><span id="trayMsg" aria-live="polite"></span><button id="jump">查看比較單</button></div><div class="foot"><b>樣本怎麼選</b>　取自公司台南房產地圖 2026/12/21 版的已配對社區。只納入2023/12/21 至 2026/12/21、原資料標示可比且用途為住宅的 2,126 筆，涵蓋 617 個社區、22 個行政區。這是部分樣本，查無結果也可能是資料未涵蓋。<br>
+<b>怎麼讀價格</b>　每筆交易必須同時符合所有指定條件。總價採登錄交易總額，有車位時含車位款。車位以登錄標的判定，沒有篩車位種類。屋齡門檻從 2026/12/21 往前推算完工日。社區名稱與樓層依原地圖。原站連結會顯示更廣的全棟資料。<br>
+<b>使用範圍</b>　文字條件在此裝置比對。語音由瀏覽器或鍵盤服務處理，可能需要網路。請勿填個資。比較名單只留在本頁，重新載入就清空。標有 ↗ 的地圖、3D 和資料來源需自行點開並連網。<br>
+<details id="footlinks"><summary>查看外部資料來源 ↗</summary><a href="https://homegoestate.github.io/tainan-map/" target="_blank" rel="noopener noreferrer">宏國台南房產地圖</a>　·　<a href="https://lvr.land.moi.gov.tw/" target="_blank" rel="noopener noreferrer">內政部實價登錄</a>　·　<a href="https://data.gov.tw/dataset/56347" target="_blank" rel="noopener noreferrer">資料欄位與來源</a>　·　<a href="https://data.gov.tw/license" target="_blank" rel="noopener noreferrer">政府資料開放授權條款第 1 版</a></details></div></main>
+
+</body></html>

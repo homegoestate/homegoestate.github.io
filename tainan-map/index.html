@@ -50,6 +50,7 @@
 <script src="door-map.js?v=20261212" defer></script>
 <script src="address-search.js?v=20261212" defer></script>
 
+<style>body:not([data-guide="price"]) #smartFinder,body.door-mode #smartFinder,.search-results:not([hidden]) ~ #smartFinder{display:none!important}@media(max-width:900px){.explorer #smartFinder{order:-2;margin-inline:max(16px,calc((100vw - 660px)/2))!important}}@media(max-width:365px){#smartFinder span{font-size:12px!important}#smartFinder strong{font-size:14px!important}}</style>
 </head>
 <body class="catalog-loading" data-guide="price"><div id="catalogLoadStatus" class="catalog-load-status" role="status" aria-live="polite"><strong>正在開啟台南房產地圖</strong><p>先載入社區名冊與均價；點開社區後，再下載該區成交明細。</p><button id="catalogRetry" type="button" hidden>重新載入</button><a href="../index.html">回官網首頁</a></div><noscript><p>互動地圖需要啟用 JavaScript。<a href="https://lvr.land.moi.gov.tw/">也可前往內政部實價登錄查詢。</a></p></noscript>
 <header class="masthead">
@@ -72,6 +73,7 @@
 <div class="search-box" role="search" aria-label="房產查詢"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="輸入門牌、社區名稱或路名" autocomplete="off" enterkeyhint="search"><button id="clearSearch" hidden aria-label="清除搜尋" type="button">×</button></div>
 <div id="searchResults" class="search-results" hidden></div>
 <div class="lookup-example"><span>手上沒有地址？</span><button id="tryDoorSearch" type="button">試查建平七街560號 <span aria-hidden="true">→</span></button></div>
+<a id="smartFinder" href="find/" style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#175941;color:white;padding:11px 13px;min-height:48px;margin:4px 0 12px;border-radius:10px;text-decoration:none;line-height:1.5;flex-wrap:wrap"><strong style="font-size:16px">智慧找房</strong><span style="font-size:14px;color:#f1fff5">說出或輸入預算，找成交社區 →</span></a>
 <details id="priceTools" class="price-tools">
   <summary>其他查詢方式 <small>依區找門牌、查預售</small></summary>
   <div class="door-entry"><button id="doorMapToggle" type="button" aria-pressed="false" aria-controls="doorBrowser">依行政區找門牌</button><button id="doorComparableBrowse" type="button">只找可逐筆比較的門牌</button><button id="openDistrictBuyerExamples" type="button" aria-haspopup="dialog">看各區樓層成交實例</button><div class="buyer-entry-help"><button type="button" id="buyerLegendGuide" data-buyer-legend="samples" aria-haspopup="dialog">小燈怎麼判定？</button><button id="doorPairLocate" type="button">在地圖定位建平七街560號</button></div></div>

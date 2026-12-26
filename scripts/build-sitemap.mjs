@@ -6,7 +6,7 @@ export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const origin = 'https://homegoestate.github.io';
 // Explicit public inventory. A checkout timestamp or a build date is not a content date.
 export const owned = ['/', '/about.html', '/services.html', '/documents.html', '/news.html',
-  '/contact.html', '/tools.html', '/tainan-map/', '/loan-forecast/', '/inheritance-tax-issues/',
+  '/contact.html', '/tools.html', '/tainan-map/', '/tainan-map/find/', '/loan-forecast/', '/inheritance-tax-issues/',
   '/test-Property-tax/', '/holding-tax.html', '/repurchase-refund.html', '/property-tax.html'];
 export const related = ['/anxin-city/', '/anxin-city/detective/', '/anxin-city/atlas/',
   '/anxin-city/first-day/', '/anxin-city/first-day/handover/', '/anxin-city/first-day/lantern/',
