@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-V/O89mfhAeay1tbJ68AcP74+OnKdl3vwKpq4UFpdBQQ=' 'sha256-iAz9E3GpCpZ25aKUbBuBGw++3xdZI8+UyHC9VKx7jl4=' 'sha256-yYQfkAwVPn+K7s4Apb478LvHs4zR2rYUbthZdqirmbc=' 'sha256-IfUDmkzw36l0TcudvU5mCCzoFmnsECMYsxXLOCoslJs=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-V/O89mfhAeay1tbJ68AcP74+OnKdl3vwKpq4UFpdBQQ=' 'sha256-iAz9E3GpCpZ25aKUbBuBGw++3xdZI8+UyHC9VKx7jl4=' 'sha256-YZ64Xr2+yuvCj+mZYsEiZtZUrpE5tmvCk6MRhWTC+LA=' 'sha256-OMEpPy0YS5S/A5hOhTJIK3QGOif4Kgrn/qXaNy/9tMQ=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>房貸試算｜能貸多少、每月要繳多少？｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/loan-forecast/">
@@ -1566,7 +1566,7 @@ body.report-open { overflow: hidden; }
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="field-tip" style="margin:-4px 0 12px">每人每月最低生活費 {{ livingCost.toLocaleString() }} 元（衛福部公告），扶養 {{ dependents }} 人合計扣除 {{ ((dependents + 1) * livingCost).toLocaleString() }} 元／月。</div>
+                                    <div class="field-tip" style="margin:-4px 0 12px">每人每月最低生活費 {{ livingCost.toLocaleString() }} 元（衛福部公告），扶養 {{ dependents === 4 ? "4 人以上按 4" : dependents }} 人，含本人合計扣除 {{ ((dependents + 1) * livingCost).toLocaleString() }} 元／月。</div>
 
                                     <div v-if="houseCount >= 1" class="alert danger">
                                         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1622,38 +1622,40 @@ body.report-open { overflow: hidden; }
                             <div class="result-hero">
                                 <div class="result-primary">
                                     <div class="label">宏國建議｜55%穩健收支比</div>
-                                    <div class="value">{{ safeLoan.toLocaleString() }}<span>萬元</span></div>
+                                    <div class="value">{{ creditReady ? safeLoan.toLocaleString() : "待補資料" }}<span v-if="creditReady">萬元</span></div>
                                     <div style="margin-top:15px;color:rgba(255,255,255,.66);font-size:11px;line-height:1.65;">
-                                        以每百萬元月付 {{ perMillion.toLocaleString() }} 元（{{ customTerm }}年、{{ customRate }}%，PMT 精算）反推，優先保留家庭生活、利率上升與突發支出的安全空間。
+                                        <span v-if="creditReady">以每百萬元月付約 {{ perMillion.toLocaleString() }} 元（{{ customTerm }}年、{{ customRate }}%）反推，實際額度依銀行核定。</span>
+                                        <span v-else-if="!rateReady">請至「月付多少」填寫有效年限及利率（0～100%）。</span>
+                                        <span v-else>請填月收入（1～1億元）與既有負債月付（0～1億元）。沒有負債請填0。</span>
                                     </div>
                                 </div>
 
                                 <div class="result-secondary">
                                     <div class="metric-card">
                                         <div class="metric-label">市場極限｜70%</div>
-                                        <div class="metric-value">{{ limitLoan.toLocaleString() }}<span>萬元</span></div>
+                                        <div class="metric-value">{{ creditReady ? limitLoan.toLocaleString() : "待補資料" }}<span v-if="creditReady">萬元</span></div>
                                     </div>
                                     <div class="metric-card">
                                         <div class="metric-label">公股銀行嚴格180%</div>
-                                        <div class="metric-value">{{ publicLoan.toLocaleString() }}<span>萬元</span></div>
+                                        <div class="metric-value">{{ creditReady ? publicLoan.toLocaleString() : "待補資料" }}<span v-if="creditReady">萬元</span></div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="stress-box" style="margin-top:14px;padding:12px 14px;border:1px solid rgba(15,23,42,.12);border-radius:12px;background:#fbfaf7">
-                                <label for="loan-stress" style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>升息壓力測試</span><span>+{{ stressSteps }} 碼（+{{ (stressSteps*0.125).toFixed(3) }}%）</span></label>
+                                <label for="loan-stress" style="display:flex;justify-content:space-between;font-weight:700;font-size:14px"><span>升息壓力測試</span><span>+{{ stressSteps }} 碼（+{{ (stressSteps*0.25).toFixed(3) }}%）</span></label>
                                 <input id="loan-stress" type="range" min="0" max="8" step="1" v-model.number="stressSteps" style="width:100%;accent-color:#b48a5a" aria-label="升息碼數">
                                 <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b"><span>不升息</span><span>拖拉看看額度怎麼縮水</span><span>+2%</span></div>
-                                <div style="font-size:13px;margin-top:6px">同樣收入，升息後 55% 額度少 <b>{{ Math.max(0, safeLoan - safeLoan4100).toLocaleString() }} 萬元</b><template v-if="Number(targetLoan)>0">；預計貸款 {{ Number(targetLoan).toLocaleString() }} 萬元，月付增加約 <b>{{ stressPayDiff.toLocaleString() }} 元</b></template>。</div>
+                                <div style="font-size:13px;margin-top:6px"><template v-if="creditReady">同樣收入，升息後 55% 額度少 <b>{{ Math.max(0, safeLoan - safeLoan4100).toLocaleString() }} 萬元</b>。</template><template v-if="paymentReady">預計貸款 {{ Number(targetLoan).toLocaleString() }} 萬元，月付增加約 <b>{{ stressPayDiff.toLocaleString() }} 元</b>。</template></div>
                             </div>
                             <div class="content-grid-3" style="margin-top:14px;">
                                 <div class="mini-metric">
                                     <div class="top">升息{{ stressSteps }}碼後｜55%</div>
-                                    <div class="num">{{ safeLoan4100.toLocaleString() }}<span>萬元</span></div>
+                                    <div class="num">{{ creditReady ? safeLoan4100.toLocaleString() : "待補資料" }}<span v-if="creditReady">萬元</span></div>
                                 </div>
                                 <div class="mini-metric">
                                     <div class="top">升息{{ stressSteps }}碼後｜70%</div>
-                                    <div class="num">{{ limitLoan4100.toLocaleString() }}<span>萬元</span></div>
+                                    <div class="num">{{ creditReady ? limitLoan4100.toLocaleString() : "待補資料" }}<span v-if="creditReady">萬元</span></div>
                                 </div>
                                 <div class="mini-metric">
                                     <div class="top">扶養生活費扣除</div>
@@ -1662,8 +1664,8 @@ body.report-open { overflow: hidden; }
                             </div>
 
                             <div class="formula-note">
-                                試算假設：額度以「詳細月付」頁的利率與年限，用本息平均攤還公式反推（目前每百萬元月付 {{ perMillion.toLocaleString() }} 元）；
-                                升息情境為同年限、利率加 {{ (stressSteps*0.125).toFixed(3) }}%（每百萬元 {{ perMillionStress.toLocaleString() }} 元）；公股銀行依月收÷（負債＋生活費＋房貸）≧180%估算，生活費採{{ livingLabels[livingRegion] }} {{ livingYear }} 年標準。
+                                <template v-if="rateReady">試算依「月付多少」的利率與年限，用本息平均攤還公式反推，最後取整萬元。每百萬元月付約 {{ perMillion.toLocaleString() }} 元。
+                                同年限升息 {{ (stressSteps*0.25).toFixed(3) }} 個百分點，每百萬元月付約 {{ perMillionStress.toLocaleString() }} 元。</template>公股銀行情境依月收÷（負債＋生活費＋房貸）≧180%估算，生活費採{{ livingLabels[livingRegion] }} {{ livingYear }} 年標準。
                             </div>
                         </div>
                     </div>
@@ -1716,15 +1718,17 @@ body.report-open { overflow: hidden; }
 
                                 <div class="loan-result-card">
                                     <div style="color:rgba(255,255,255,.62);font-size:11px;font-weight:800;">估算每月本息</div>
-                                    <div class="loan-payment">${{ exactMonthlyPay.toLocaleString() }} <small>元／月</small></div>
+                                    <div class="loan-payment"><template v-if="paymentReady">${{ exactMonthlyPay.toLocaleString() }} <small>元／月</small></template><template v-else>待補資料</template></div>
 
-                                    <div v-if="targetLoan > 0" class="loan-status">
-                                        <template v-if="needsGuarantor">
+                                    <div v-if="paymentReady" class="loan-status">
+                                        <template v-if="!incomeReady">請先填有效月收入與既有債務月付，資料未齊不判定還款負擔。</template>
+                                        <template v-else-if="needsGuarantor">
                                             <div style="color:#f2d3a2;font-size:12px;font-weight:900;">
-                                                <i class="fa-solid fa-triangle-exclamation"></i> 收支比偏高或收入資料不足
+                                                <i class="fa-solid fa-triangle-exclamation"></i> 超過55%參考線，是否需要保人由銀行審核
                                             </div>
 
-                                            <div class="guarantor-grid">
+                                            <p v-if="!guarantorReady">請確認保人負債的金額與單位，沒有負債可填0或留白。</p>
+                                            <div v-else class="guarantor-grid">
                                                 <div class="guarantor-card">
                                                     <span>50%穩健水準｜保人建議月收</span>
                                                     <b>{{ guarantorIncomeSafe }}<small>萬元</small></b>
@@ -1738,13 +1742,13 @@ body.report-open { overflow: hidden; }
 
                                         <template v-else>
                                             <div style="color:#bff1d7;font-size:13px;font-weight:900;">
-                                                <i class="fa-solid fa-circle-check"></i> 目前收支比低於55%，原則上不需保人
+                                                <i class="fa-solid fa-circle-check"></i> 目前未超過55%參考線，是否需要保人由銀行審核
                                             </div>
                                         </template>
                                     </div>
 
                                     <div v-else class="loan-status" style="color:rgba(255,255,255,.68);font-size:11px;line-height:1.65;">
-                                        請先輸入預計貸款金額，系統會即時計算月付與保人收入缺口。
+                                        請補上有效貸款金額（至少0.01萬元）、年限及利率（0～100%）。
                                     </div>
                                 </div>
                             </div>
@@ -1753,7 +1757,7 @@ body.report-open { overflow: hidden; }
                                 <summary>查看保人收入缺口公式</summary>
                                 <div class="details-body">
                                     （精算房貸月付＋借款人負債＋保人負債）÷收支比－借款人收入＝保人月收缺口。
-                                    本頁分別以50%穩健值與60%極限值估算。
+                                    本頁以50%與60%分別估算。保人負債留白按0計，月收缺口無條件進位至千元。
                                 </div>
                             </details>
                         </div>
@@ -1775,11 +1779,11 @@ body.report-open { overflow: hidden; }
                             </div>
                             <div>
                                 <span>政策額度初估</span>
-                                <b>{{ Number(chinganHousePrice)>0 && Number(chinganAppraisalPrice)>0 ? chinganConservativeLoanCap.toLocaleString()+"萬" : "待補資料" }}</b>
+                                <b>{{ chinganCapReady ? chinganConservativeLoanCap.toLocaleString()+"萬" : chinganHardFails.length ? "暫不試算" : "待補資料" }}</b>
                             </div>
                             <div>
-                                <span>目前試算月付</span>
-                                <b>{{ chinganSchedule.length ? '$' + chinganSchedule[0].payment.toLocaleString() : '待確認' }}</b>
+                                <span>首年合計月付</span>
+                                <b>{{ chinganMixed ? '$' + chinganMixed.first.total.toLocaleString() : chinganSchedule.length && chinganLoanAmount <= chinganConservativeLoanCap ? '$' + chinganSchedule[0].payment.toLocaleString() : '待確認' }}</b>
                             </div>
                         </div>
 
@@ -1903,7 +1907,7 @@ body.report-open { overflow: hidden; }
                                             <div class="chingan-answer-main"><span>本案最高政策試算額</span><strong>{{ chinganReport.cap.toLocaleString() }} 萬元</strong><small>家庭額度、總價八成、鑑價八成取低；不是銀行保證核貸額。</small></div>
                                             <div class="chingan-answer-grid">
                                               <div><span>房價最低自備款</span><b>{{ chinganReport.downPayment.toLocaleString() }} 萬元</b><small>尚未加稅費、裝修及其他支出</small></div>
-                                              <div><span>最高額度月付壓力</span><b>{{ Math.round(chinganReport.capPayment).toLocaleString() }} 元</b><small>以無補貼利率、寬限期後估算</small></div>
+                                              <div><span>最高額度月付壓力</span><b>{{ chinganReport.capPayment === null ? "待補資料" : Math.round(chinganReport.capPayment).toLocaleString() + " 元" }}</b><small>以無補貼利率、寬限期後估算</small></div>
                                               <div><span>本案估算成數</span><b>{{ chinganReport.ltv.toFixed(1) }}%</b><small>實際成數仍由銀行授信</small></div>
                                             </div>
                                             <button type="button" @click="applyChinganCap" class="chingan-apply-cap">把 {{ chinganReport.cap.toLocaleString() }} 萬帶入下方月付試算</button>
@@ -1944,7 +1948,7 @@ body.report-open { overflow: hidden; }
                                         </div>
                                         <div class="mini-metric">
                                             <div class="top">政策額度初估</div>
-                                            <div class="num">{{ Number(chinganHousePrice)>0 && Number(chinganAppraisalPrice)>0 ? chinganConservativeLoanCap.toLocaleString() : "待補資料" }}<span v-if="Number(chinganHousePrice)>0 && Number(chinganAppraisalPrice)>0">萬元</span></div>
+                                            <div class="num">{{ chinganCapReady ? chinganConservativeLoanCap.toLocaleString() : chinganHardFails.length ? "暫不試算" : "待補資料" }}<span v-if="chinganCapReady">萬元</span></div>
                                         </div>
                                     </div>
                                 </div>
@@ -1952,7 +1956,7 @@ body.report-open { overflow: hidden; }
 
                             <div class="formula-note">
                                 額度為工具保守估算（非銀行保證核貸公式）：家庭身分額度、買賣總價×80%、銀行鑑價×80%三者取低；
-                                未填鑑價時先以買賣總價估算。此為政策上限，不代表銀行保證核准。
+                                未填鑑價時，先保留資格初篩，補上鑑價後再估額度與優惠月付。
                             </div>
                         </div>
 
@@ -1982,7 +1986,7 @@ body.report-open { overflow: hidden; }
                                     <input id="loan-field-26" v-model.number="chinganLoanAmount" type="number" min="0" step="10" class="control">
                                 </div>
                                 <div class="field">
-                                    <label for="loan-field-27">原貸款利率（%） <small>目前試算2.275%</small></label>
+                                    <label for="loan-field-27">原貸款利率（%） <small>預設2.275%</small></label>
                                     <input id="loan-field-27" v-model.number="chinganOriginalRate" type="number" min="0" step="0.001" class="control">
                                 </div>
                             </div>
@@ -2009,7 +2013,8 @@ body.report-open { overflow: hidden; }
                                 </div>
                             </div>
 
-                            <div class="rate-timeline">
+                            <p v-if="!chinganRateReady" role="status">請填原貸款利率（0～100%），再試算月付。</p>
+                            <div v-else class="rate-timeline">
                                 <div class="rate-node highlight"><b>{{ Math.max(0, chinganOriginalRate-0.5).toFixed(3) }}%</b><span>第1～3年</span></div>
                                 <div class="rate-node"><b>{{ Math.max(0, chinganOriginalRate-0.375).toFixed(3) }}%</b><span>第4年</span></div>
                                 <div class="rate-node"><b>{{ Math.max(0, chinganOriginalRate-0.25).toFixed(3) }}%</b><span>第5年</span></div>
@@ -2047,7 +2052,7 @@ body.report-open { overflow: hidden; }
                                     ${{ chinganGraceJump.from.toLocaleString() }}
                                     上升至 <b>${{ chinganGraceJump.to.toLocaleString() }}</b>，
                                     每月增加 ${{ chinganGraceJump.diff.toLocaleString() }}
-                                    （約 {{ chinganGraceJump.percent.toFixed(1) }}%）。
+                                    <template v-if="chinganGraceJump.percent !== null">（約 {{ chinganGraceJump.percent.toFixed(1) }}%）</template>。
                                 </span>
                             </div>
 
@@ -2056,11 +2061,11 @@ body.report-open { overflow: hidden; }
                                 第1年每月合計約 <b>${{ chinganMixed.first.total.toLocaleString() }}</b><template v-if="chinganMixed.afterGrace">；寬限期結束後（第{{ chinganMixed.afterGrace.year }}年）合計約 <b>${{ chinganMixed.afterGrace.total.toLocaleString() }}</b></template>。
                                 <span style="display:block;font-size:12px;margin-top:4px">一般房貸利率取自「詳細月付」頁，可自行調整；超出部分是否核貸、成數與寬限期依銀行審核。</span>
                             </div>
-                            <div v-if="Number(chinganHousePrice)>0 && Number(chinganAppraisalPrice)>0 && Number(chinganLoanAmount) > chinganConservativeLoanCap && !chinganMixed" class="alert danger">
+                            <div v-if="chinganCapReady && Number(chinganLoanAmount) > chinganConservativeLoanCap && !chinganMixed" class="alert danger">
                                 <i class="fa-solid fa-circle-xmark"></i>
                                 <span>
                                     預計貸款 {{ Number(chinganLoanAmount).toLocaleString() }}萬元，
-                                    已超過目前保守額度初估 {{ chinganConservativeLoanCap.toLocaleString() }}萬元。
+                                    已超過目前保守額度初估 {{ chinganConservativeLoanCap.toLocaleString() }}萬元。<template v-if="!rateReady">請至「月付多少」補上一般貸款利率，才能合併試算。</template>
                                 </span>
                             </div>
 
@@ -2298,7 +2303,7 @@ body.report-open { overflow: hidden; }
             document.querySelectorAll("#app input[id], #app select[id], #app textarea[id]").forEach(el => {
                 if (el.type === "radio" || el.type === "checkbox") fields[el.id] = { c: el.checked }; else fields[el.id] = { v: el.value };
             });
-            sessionStorage.setItem(NEXUS_PENDING_KEY, JSON.stringify({ action, fields, t: Date.now() }));
+            sessionStorage.setItem(NEXUS_PENDING_KEY, JSON.stringify({ action, fields, flags:window.loanSessionFlags?.read(), t: Date.now() }));
         } catch (e) {}
     }
     function nexusRestore() {
@@ -2310,6 +2315,7 @@ body.report-open { overflow: hidden; }
             if ("c" in f) { if (el.checked !== f.c) { el.checked = f.c; el.dispatchEvent(new Event("change", { bubbles: true })); } }
             else if (el.value !== f.v) { el.value = f.v; el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); }
         });
+        window.loanSessionFlags?.restore(p);
         return p;
     }
     // 軟門禁：已驗證或本機預覽回 true；否則記下輸入並跳出驗證
@@ -2440,6 +2446,14 @@ body.report-open { overflow: hidden; }
 
     <script>
 
+// 用月利率及剩餘期數計算。極小利率也保留有效位數。
+function amortizedPayment(principal, annualRate, months) {
+    const r = annualRate / 1200;
+    return r === 0 ? principal / months : principal * r / -Math.expm1(-months * Math.log1p(r));
+}
+const missing = v => v === null || v === undefined || v === '';
+const valid = (v,min=0,max=1e8) => !missing(v) && Number.isFinite(Number(v)) && Number(v)>=min && Number(v)<=max;
+const roundYuan = v => Math.round(v + 1e-8);
 function evaluateChingan(x) {
   const invalid=[], pending=[], fails=[];
   const missing=v=>v===null||v===undefined||v==='';
@@ -2472,21 +2486,22 @@ function evaluateChingan(x) {
   if(priceOK&&regionCap&&Number(x.price)>regionCap) fails.push('買賣總價超過地區上限。');
   if(appraisalOK&&regionCap&&Number(x.appraisal)>regionCap) fails.push('銀行鑑價超過地區上限。');
   if(x.family!=='general'&&x.familyEvidence!=='yes') pending.push('增額家庭身分須確認結婚2年內，或未成年子女／孕期適用證明。');
-  const cap=priceOK&&appraisalOK&&familyCap ? Math.floor(Math.min(familyCap,Number(x.price)*.8,Number(x.appraisal)*.8)*100)/100 : null;
+  const cap=priceOK&&appraisalOK&&familyCap ? Math.floor(Math.min(familyCap*100,Number(x.price)*80,Number(x.appraisal)*80)+1e-9)/100 : null;
+  if(cap===0) invalid.push('試算上限不足0.01萬元，請確認總價與鑑價是否以萬元填寫。');
   const gap=cap!==null&&amountOK ? Math.max(0,Number(x.amount)-cap) : null;
   const downPayment=cap!==null&&priceOK ? Math.max(0,Number(x.price)-cap) : null;
   const ltv=cap!==null&&priceOK ? cap/Number(x.price)*100 : null;
   let payment=null, capPayment=null, ratio=null;
   if(amountOK&&termOK&&graceOK&&rateOK&&Number(x.grace)<Number(x.term)) {
     // Use unsubsidized rate after the grace period as a conservative affordability scenario.
-    const p=Number(x.amount)*10000, r=Number(x.rate)/1200, n=(Number(x.term)-Number(x.grace))*12;
-    payment=r===0?p/n:p*r/(1-Math.pow(1+r,-n));
+    const p=Number(x.amount)*10000, n=(Number(x.term)-Number(x.grace))*12;
+    payment=amortizedPayment(p,Number(x.rate),n);
   }
-  if(cap!==null&&termOK&&graceOK&&rateOK&&Number(x.grace)<Number(x.term)){ const p=cap*10000,r=Number(x.rate)/1200,n=(Number(x.term)-Number(x.grace))*12; capPayment=r===0?p/n:p*r/(1-Math.pow(1+r,-n)); }
+  if(cap!==null&&termOK&&graceOK&&rateOK&&Number(x.grace)<Number(x.term)){ capPayment=amortizedPayment(cap*10000,Number(x.rate),(Number(x.term)-Number(x.grace))*12); }
   let affordability='請補上每月可認列收入及既有月付債務，再評估還款負擔。';
   if(!missing(x.monthlyIncome)&&!missing(x.monthlyDebt)) {
     const inc=Number(x.monthlyIncome), debt=Number(x.monthlyDebt);
-    if(!Number.isFinite(inc)||!Number.isFinite(debt)||inc<=0||debt<0) affordability='月收入須大於0，既有月付債務須為0或正數。';
+    if(!valid(inc,1)||!valid(debt)) affordability='月收入須為1至1億元，既有月付債務須為0至1億元。';
     else if(payment!==null) { ratio=(payment+debt)/inc*100; affordability=ratio<=55?'估算收支比在本工具55%參考線內。':'估算收支比超過本工具55%參考線，需調整金額或由銀行確認。'; }
   }
   return {invalid,pending,fails,cap,gap,downPayment,ltv,capPayment,payment,ratio,affordability,status:invalid.length?'輸入需修正':fails.length?'初步不符合':pending.length?'資料待確認':'初步符合基本條件'};
@@ -2660,7 +2675,7 @@ async function renderAssessmentPng(report) {
                 if (chinganAgeHint.value?.canApply) chinganTerm.value = chinganSuggestedMaxTerm.value;
             };
             const generalAgeHint = computed(() => {
-                const raw = String(age.value ?? '').trim();
+                const raw = String(age.value ?? '').normalize('NFKC').trim();
                 if (!raw) return null;
                 const n = /^\d{1,3}\s*歲?$/.test(raw) ? Number(raw.replace(/\s*歲$/, '')) : NaN;
                 if (!Number.isInteger(n) || n < 18 || n > 120) return { kind: 'warning', text: '請輸入有效成年年齡，例如35或35歲。' };
@@ -2672,93 +2687,40 @@ async function renderAssessmentPng(report) {
             const LIVING = {115:{tainan:15515,taiwan:15515,taipei:20744,newTaipei:17750,taoyuan:17186,taichung:16431,kaohsiung:16970,fujian:15173},116:{tainan:16298,taiwan:16298,taipei:21399,newTaipei:18500,taoyuan:18045,taichung:17252,kaohsiung:17890,fujian:15510}};
             const livingLabels = {tainan:'臺南市',taiwan:'臺灣省各縣市（含新竹縣市）',taipei:'臺北市',newTaipei:'新北市',taoyuan:'桃園市',taichung:'臺中市',kaohsiung:'高雄市',fujian:'金門縣、連江縣'};
             const livingRegion = ref('tainan');
-            const livingYear = ref(new Date().getFullYear() - 1911 >= 116 ? 116 : 115);
+            const defaultLivingYear = () => Number(new Date().toLocaleDateString('en-US',{year:'numeric',timeZone:'Asia/Taipei'})) >= 2027 ? 116 : 115;
+            const livingYear = ref(defaultLivingYear());
             const livingCost = computed(() => (LIVING[livingYear.value] || LIVING[115])[livingRegion.value] || 15515);
-            const stressSteps = ref(2); // 升息碼數，1碼=0.125%
-            const pmtPerMillion = (rate, years) => { const n = Math.round(Number(years) || 30) * 12, r = Math.max(0, Number(rate) || 0) / 1200; return Math.round(r === 0 ? 1e6 / n : 1e6 * r / (1 - Math.pow(1 + r, -n))); };
-            const perMillion = computed(() => pmtPerMillion(customRate.value, customTerm.value));
-            const perMillionStress = computed(() => pmtPerMillion((Number(customRate.value) || 0) + stressSteps.value * 0.125, customTerm.value));
+            const stressSteps = ref(2); // 滑桿 8 碼為 2 個百分點
+            const rateReady = computed(() => valid(customRate.value,0,100) && valid(customTerm.value,1,40) && Number.isInteger(Number(customTerm.value)));
+            const incomeReady = computed(() => valid(monthlyIncome.value,1) && valid(monthlyDebt.value));
+            const creditReady = computed(() => rateReady.value && incomeReady.value);
+            const paymentReady = computed(() => rateReady.value && valid(targetLoan.value,.01));
+            const guarantorReady = computed(() => missing(guarantorDebt.value) || valid(guarantorDebt.value));
+            const stressedRate = computed(() => Number(customRate.value) + stressSteps.value * 0.25);
+            const payment = (principal,rate) => amortizedPayment(principal,rate,customTerm.value * 12);
+            const baseUnit = computed(() => rateReady.value ? payment(1e6,Number(customRate.value)) : null);
+            const stressUnit = computed(() => rateReady.value ? payment(1e6,stressedRate.value) : null);
+            const perMillion = computed(() => rateReady.value ? roundYuan(baseUnit.value) : null);
+            const perMillionStress = computed(() => rateReady.value ? roundYuan(stressUnit.value) : null);
+            // 額度用未取整的月付反推，最後才無條件捨去至萬元。
+            const capacity = (budget,unit) => creditReady.value ? Math.max(0, Math.floor(budget * 100 / unit + 1e-9)) : null;
+            const budget = pct => monthlyIncome.value * pct / 100 - monthlyDebt.value;
+            const safeLoan = computed(() => capacity(budget(55),baseUnit.value));
+            const limitLoan = computed(() => capacity(budget(70),baseUnit.value));
+            const safeLoan4100 = computed(() => capacity(budget(55),stressUnit.value));
+            const limitLoan4100 = computed(() => capacity(budget(70),stressUnit.value));
+            const publicLoan = computed(() => capacity(monthlyIncome.value / 1.8 - monthlyDebt.value - livingCost.value * (1 + dependents.value),baseUnit.value));
+            const exactMonthlyPay = computed(() => paymentReady.value ? roundYuan(payment(targetLoan.value * 10000,Number(customRate.value))) : null);
+            const stressPayDiff = computed(() => paymentReady.value ? Math.max(0,roundYuan(payment(targetLoan.value * 10000,stressedRate.value)) - exactMonthlyPay.value) : null);
 
-            // 1. Safe (55%) - Base 4000
-            const safeLoan = computed(() => {
-                if (!monthlyIncome.value) return 0;
-                let val = ((monthlyIncome.value * 0.55) - (monthlyDebt.value || 0));
-                return val > 0 ? Math.floor((val / perMillion.value) * 100) : 0;
-            });
-
-            // 2. Limit (70%) - Base 4000
-            const limitLoan = computed(() => {
-                if (!monthlyIncome.value) return 0;
-                let val = ((monthlyIncome.value * 0.70) - (monthlyDebt.value || 0));
-                return val > 0 ? Math.floor((val / perMillion.value) * 100) : 0;
-            });
-
-            // --- 升息情境（原 4,100 元基準改為 PMT＋升息碼數） 估算指標 ---
-            const safeLoan4100 = computed(() => {
-                if (!monthlyIncome.value) return 0;
-                let val = ((monthlyIncome.value * 0.55) - (monthlyDebt.value || 0));
-                return val > 0 ? Math.floor((val / perMillionStress.value) * 100) : 0;
-            });
-
-            const limitLoan4100 = computed(() => {
-                if (!monthlyIncome.value) return 0;
-                let val = ((monthlyIncome.value * 0.70) - (monthlyDebt.value || 0));
-                return val > 0 ? Math.floor((val / perMillionStress.value) * 100) : 0;
-            });
-
-            // 3. Public (180%)
-            const publicLoan = computed(() => {
-                if (!monthlyIncome.value) return 0;
-                let totalLiving = livingCost.value * (1 + dependents.value);
-                let val = (monthlyIncome.value / 1.8) - (monthlyDebt.value || 0) - totalLiving;
-                return val > 0 ? Math.floor((val / perMillion.value) * 100) : 0;
-            });
-
-            // --- 新增：動態本息平均攤還計算 ---
-            const exactMonthlyPay = computed(() => {
-                if (!targetLoan.value || !customTerm.value) return 0;
-                const P = targetLoan.value * 10000; // 本金轉為元
-                const r = (customRate.value || 0) / 100 / 12; // 月利率
-                const n = customTerm.value * 12; // 總期數(月)
-
-                if (r === 0) return Math.round(P / n);
-                
-                // PMT 公式計算
-                const pmt = P * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-                return Math.round(pmt);
-            });
-
-            const stressPayDiff = computed(() => { const P = (Number(targetLoan.value) || 0) / 100; return Math.max(0, Math.round(P * (perMillionStress.value - perMillion.value))); });
-
-            // 4. Guarantor Logic (全面改用精算結果)
-            const needsGuarantor = computed(() => {
-                if (!targetLoan.value) return false;
-                if (!monthlyIncome.value) return true; // 未填收入視同需要保人
-                
-                // 改用真實精算出來的月付金來判斷收支比
-                const payWan = exactMonthlyPay.value / 10000; 
-                const debtWan = (monthlyDebt.value || 0) / 10000;
-                const incomeWan = (monthlyIncome.value || 0) / 10000;
-                
-                const totalObligation = payWan + debtWan;
-                
-                return totalObligation > (incomeWan * 0.55);
-            });
-
+            const needsGuarantor = computed(() => paymentReady.value && incomeReady.value &&
+                (exactMonthlyPay.value + Number(monthlyDebt.value)) * 100 > Number(monthlyIncome.value) * 55);
             const calculateGuarantorNeed = (ratio) => {
-                if (!targetLoan.value) return 0;
-                
-                const incomeWan = (monthlyIncome.value || 0) / 10000;
-                const payWan = exactMonthlyPay.value / 10000; // 使用真實精算月付金
-                const debtWan = (monthlyDebt.value || 0) / 10000;
-                const gDebtWan = guarantorDebt.value || 0;
-                
-                const totalDebtWan = payWan + debtWan + gDebtWan;
-                
-                const incomeNeededWan = (totalDebtWan / ratio) - incomeWan;
-                return incomeNeededWan > 0 ? (incomeNeededWan).toFixed(1) : 0;
+                if (!paymentReady.value || !incomeReady.value || !guarantorReady.value) return null;
+                const totalDebt = exactMonthlyPay.value + Number(monthlyDebt.value) + Number(guarantorDebt.value || 0) * 10000;
+                const shortfall = (totalDebt / ratio - Number(monthlyIncome.value)) / 1000;
+                return shortfall > 0 ? (Math.ceil(shortfall - 1e-9) / 10).toFixed(1) : 0;
             };
-
             const guarantorIncomeSafe = computed(() => calculateGuarantorNeed(0.5)); // 50% DBR
             const guarantorIncomeLimit = computed(() => calculateGuarantorNeed(0.6)); // 60% DBR
 
@@ -2798,20 +2760,14 @@ async function renderAssessmentPng(report) {
                 return 0;
             };
 
-            const chinganPmt = (principal, annualRate, months) => {
-                if (!principal || !months) return 0;
-                const r = Math.max(0, annualRate) / 100 / 12;
-                if (r === 0) return principal / months;
-                const factor = Math.pow(1 + r, months);
-                return principal * (r * factor) / (factor - 1);
-            };
-
+            const chinganRateReady = computed(() => valid(chinganOriginalRate.value,0,100));
+            const chinganCapReady = computed(() => !chinganHardFails.value.length && chinganConservativeLoanCap.value > 0);
             const chinganSchedule = computed(() => {
                 const amount = Number(chinganLoanAmount.value);
                 const termYears = Number(chinganTerm.value);
                 const graceYears = Number(chinganGraceYears.value);
                 const originalRate = Number(chinganOriginalRate.value);
-                if (!(amount > 0) || !Number.isFinite(amount) || !Number.isInteger(termYears) || termYears < 1 || termYears > 40 || !Number.isInteger(graceYears) || graceYears < 0 || graceYears > 5 || graceYears >= termYears || !Number.isFinite(originalRate) || originalRate < 0 || originalRate > 100) return [];
+                if (!chinganRateReady.value || !(amount > 0) || !Number.isFinite(amount) || !Number.isInteger(termYears) || termYears < 1 || termYears > 40 || !Number.isInteger(graceYears) || graceYears < 0 || graceYears > 5 || graceYears >= termYears || !Number.isFinite(originalRate) || originalRate < 0 || originalRate > 100) return [];
 
                 const eligibility=evaluateChingan(chinganInput.value);
                 if(eligibility.invalid.length || eligibility.fails.length || eligibility.cap===null || !(eligibility.cap>0)) return [];
@@ -2831,7 +2787,7 @@ async function renderAssessmentPng(report) {
 
                     const payment = isGrace
                         ? balance * monthlyRate
-                        : chinganPmt(balance, rate, remainingMonths);
+                        : amortizedPayment(balance, rate, remainingMonths);
 
                     for (let m = 0; m < monthsThisYear; m++) {
                         const interest = balance * monthlyRate;
@@ -2844,7 +2800,7 @@ async function renderAssessmentPng(report) {
                         rate,
                         discount,
                         mode: isGrace ? "只繳利息" : "本息平均攤還",
-                        payment: Math.round(payment),
+                        payment: roundYuan(payment),
                         endBalanceWan: Math.round(balance / 10000),
                     });
                 }
@@ -2862,7 +2818,7 @@ async function renderAssessmentPng(report) {
                             from,
                             to,
                             diff,
-                            percent: from > 0 ? (diff / from) * 100 : 0,
+                            percent: from > 0 ? (diff / from) * 100 : null,
                         };
                     }
                 }
@@ -2872,11 +2828,11 @@ async function renderAssessmentPng(report) {
             // 混合貸：新青安上限內＋超出部分一般房貸（本息平均攤還、無寬限期，利率用「詳細月付」的一般房貸利率）
             const chinganMixed = computed(() => {
                 const amount = Number(chinganLoanAmount.value); const ev = evaluateChingan(chinganInput.value);
-                if (ev.invalid.length || ev.fails.length || ev.cap === null || !(amount > ev.cap) || !chinganSchedule.value.length) return null;
-                const extra = Math.round((amount - ev.cap) * 100) / 100; const rate = Number(customRate.value) || 0; const months = Number(chinganTerm.value) * 12;
-                const extraPay = Math.round(chinganPmt(extra * 10000, rate, months));
+                if (ev.invalid.length || ev.fails.length || ev.cap === null || !(amount > ev.cap) || !chinganSchedule.value.length || !rateReady.value) return null;
+                const extra = Number((amount - ev.cap).toFixed(8)); const rate = Number(customRate.value); const months = Number(chinganTerm.value) * 12;
+                const extraPay = roundYuan(amortizedPayment(extra * 10000, rate, months));
                 const rows = chinganSchedule.value.map(r => ({ year: r.year, chingan: r.payment, general: extraPay, total: r.payment + extraPay }));
-                return { cap: ev.cap, extra, rate, extraPay, rows, first: rows[0], afterGrace: rows.find(r => r.year === Number(chinganGraceYears.value) + 1) || null };
+                return { cap: ev.cap, extra, rate, extraPay, rows, first: rows[0], afterGrace: Number(chinganGraceYears.value) > 0 ? rows.find(r => r.year === Number(chinganGraceYears.value) + 1) || null : null };
             });
 
             const switchTab = (tab) => {
@@ -2887,7 +2843,9 @@ async function renderAssessmentPng(report) {
                 }, 30);
             };
 
+            const resetAssumptions = () => { livingYear.value = defaultLivingYear(); livingRegion.value = 'tainan'; stressSteps.value = 2; };
             const fillDemo = () => {
+                resetAssumptions();
                 isDemoData.value = true;
                 chinganReport.value = null;
                 chinganFamilyEvidence.value = chinganCitizen.value = chinganApplicationWindow.value = 'unknown';
@@ -2919,6 +2877,7 @@ async function renderAssessmentPng(report) {
             };
 
             const resetAll = () => {
+                resetAssumptions();
                 isDemoData.value = false;
                 chinganReport.value = null;
                 incomeSource.value = 'manual';
@@ -2954,10 +2913,20 @@ async function renderAssessmentPng(report) {
             };
 
             const isDemoData = ref(false);
+            // 驗證返回時，動態家庭證明欄位可能還沒掛載。示範標示及收入來源也不在輸入欄中。
+            window.loanSessionFlags = {
+                read: () => ({demo:isDemoData.value, source:incomeSource.value}),
+                restore: p => {
+                    isDemoData.value = p.flags?.demo === true;
+                    if (chinganFamilyType.value !== 'general') chinganFamilyEvidence.value = p.fields?.['loan-field-21']?.v === 'yes' ? 'yes' : 'unknown';
+                    if (p.flags?.source === 'annual') syncAnnualIncome();
+                    else if (p.flags?.source === 'manual') markIncomeManual();
+                }
+            };
             const shareDialog = ref(null), shareSnapshot = ref(null), shareImageUrl = ref('');
             const shareBusy = ref(false), shareFeedback = ref(''), shareView = ref('text');
             let shareImageBlob = null, shareRenderToken = 0, previousShareFocus = null;
-            const shareFingerprint = computed(() => JSON.stringify({ livingRegion:livingRegion.value, livingYear:livingYear.value, stressSteps:stressSteps.value, occupation:occupation.value, dependents:dependents.value, houseCount:houseCount.value, age:age.value, monthlyIncome:monthlyIncome.value, monthlyDebt:monthlyDebt.value, assets:assets.value, targetLoan:targetLoan.value, guarantorDebt:guarantorDebt.value, customTerm:customTerm.value, customRate:customRate.value, incomeSource:incomeSource.value, chingan:chinganInput.value, demo:isDemoData.value }));
+            const shareFingerprint = computed(() => JSON.stringify({ livingRegion:livingRegion.value, livingYear:livingYear.value, stressSteps:stressSteps.value, occupation:occupation.value, dependents:dependents.value, houseCount:houseCount.value, age:age.value, monthlyIncome:monthlyIncome.value, monthlyDebt:monthlyDebt.value, assets:assets.value, targetLoan:targetLoan.value, guarantorDebt:guarantorDebt.value, customTerm:customTerm.value, customRate:customRate.value, incomeSource:incomeSource.value, chingan:chinganInput.value, demo:isDemoData.value, policyChecked:Boolean(chinganReport.value) }));
             const shareIsStale = computed(() => Boolean(shareSnapshot.value && shareSnapshot.value.fingerprint !== shareFingerprint.value));
             const shareText = computed(() => shareSnapshot.value ? assessmentText(shareSnapshot.value) : '');
             // LINE official URL scheme accepts the encoded message directly after '?', not '?text='.
@@ -2965,31 +2934,32 @@ async function renderAssessmentPng(report) {
             const shareDownloadName = computed(() => (shareSnapshot.value?.demo ? '示範_' : '') + '宏國易丞_房貸評估_' + (shareSnapshot.value?.id || '') + '.png');
             const shareNativeAvailable = ref(false);
             const makeShareSnapshot = () => {
-                const missing = v => v === null || v === undefined || v === '';
-                const valid = (v,min=0,max=1e8) => !missing(v) && Number.isFinite(Number(v)) && Number(v)>=min && Number(v)<=max;
-                const fmt = (v,unit='') => missing(v) ? '待補資料' : valid(v) ? Number(v).toLocaleString('zh-TW',{maximumFractionDigits:3})+unit : '輸入需修正';
+                const fmt = (v,unit='',max=1e8) => missing(v) ? '待補資料' : valid(v,0,max) ? Number(v).toLocaleString('zh-TW',{maximumFractionDigits:3})+unit : '輸入需修正';
                 const yesNo = v => ({yes:'符合（依填寫）',no:'不符合（依填寫）',unknown:'待確認'}[v]||'待確認');
-                const ready = valid(monthlyIncome.value,1)&&valid(monthlyDebt.value);
-                const pmtReady = valid(targetLoan.value,.01)&&valid(customTerm.value,1,40)&&Number.isInteger(Number(customTerm.value))&&valid(customRate.value,0,100);
+                const ready = creditReady.value;
+                const pmtReady = paymentReady.value;
                 const check = evaluateChingan(chinganInput.value);
-                const hasPolicy = [chinganAge.value,chinganAnnualIncome.value,chinganHousePrice.value,chinganAppraisalPrice.value].some(v=>!missing(v)) || chinganNoHouse.value!=='unknown' || chinganFamilyType.value!=='general';
+                const hasPolicy = [chinganAge.value,chinganAnnualIncome.value,chinganHousePrice.value,chinganAppraisalPrice.value].some(v=>!missing(v)) ||
+                    [chinganNoHouse,chinganSelfUse,chinganNeverUsed,chinganCitizen,chinganApplicationWindow].some(field=>field.value!=='unknown') ||
+                    chinganRegion.value!=='other' || chinganFamilyType.value!=='general' || chinganLoanAmount.value!==1000 ||
+                    chinganTerm.value!==40 || chinganGraceYears.value!==5 || chinganOriginalRate.value!==2.275 || Boolean(chinganReport.value);
                 const policyResultOK = hasPolicy&&!check.invalid.length&&!check.fails.length;
                 const now=new Date(), date=now.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})+'（臺灣時間）';
                 const id='HG-'+now.toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
                 const sections=[{title:'01｜您提供的基本條件',rows:[
-                    ['職業',occupation.value||'待補資料'],['一般房貸年齡',age.value||'待補資料'],['扶養人數',dependents.value+'人'],['名下房產',houseCount.value===0?'0戶（不等同已確認青安資格）':houseCount.value===1?'1戶':'2戶以上'],
+                    ['職業',occupation.value||'待補資料'],['一般房貸年齡',age.value||'待補資料'],['扶養人數',dependents.value===4?'4人以上（按4人估算）':dependents.value+'人'],['名下房產',houseCount.value===0?'0戶（不等同已確認青安資格）':houseCount.value===1?'1戶':'2戶以上'],
                     ['每月可認列收入',fmt(monthlyIncome.value,'元')],['月收入來源',incomeSource.value==='annual'?'年所得（萬元）×10,000÷12換算，仍需銀行認列':'自行填寫，仍需銀行認列'],['既有債務月付',fmt(monthlyDebt.value,'元')],['資產備註',String(assets.value||'未提供')]
                 ]}];
                 sections.push({title:'02｜一般房貸額度參考',rows:ready?[
                     ['55%參考線',fmt(safeLoan.value,'萬元')+'（每百萬元月付'+perMillion.value.toLocaleString()+'元，'+customTerm.value+'年、'+customRate.value+'%）'],['55%升息'+stressSteps.value+'碼情境',fmt(safeLoan4100.value,'萬元')+'（每百萬元月付'+perMillionStress.value.toLocaleString()+'元）'],
                     ['70%高負擔參考線',fmt(limitLoan.value,'萬元')+'；升息'+stressSteps.value+'碼後為'+fmt(limitLoan4100.value,'萬元')],['公股180%收支比情境',fmt(publicLoan.value,'萬元')+'（生活費'+livingLabels[livingRegion.value]+livingYear.value+'年'+livingCost.value.toLocaleString()+'元／人）'],['判讀', '以上只按收入與支出概估，未合併擔保品成數、信用及銀行審核，不代表可核貸額度。']
-                ]:[['狀態','請補上有效月收入與既有債務月付；缺漏不當作0，不輸出額度結論。']]});
-                const detailRows=[['預計貸款',fmt(targetLoan.value,'萬元')],['試算年限／利率',fmt(customTerm.value,'年')+'／'+fmt(customRate.value,'%')],['本息平均月付',pmtReady?fmt(exactMonthlyPay.value,'元'):'待補有效本金、年限與利率']];
+                ]:[['狀態','請補上有效月收入、既有債務月付、年限與利率。缺漏不當作0，不輸出額度結論。']]});
+                const detailRows=[['預計貸款',fmt(targetLoan.value,'萬元')],['試算年限／利率',fmt(customTerm.value,'年')+'／'+fmt(customRate.value,'%')],['本息平均月付',pmtReady?fmt(exactMonthlyPay.value,'元',Number.MAX_SAFE_INTEGER):'待補有效本金、年限與利率']];
                 if(generalAgeHint.value)detailRows.push(['年齡與年限提醒',generalAgeHint.value.text]);
                 if(pmtReady&&ready){
                     detailRows.push(['還款負擔判讀',needsGuarantor.value?'超過工具55%參考線，可討論調整本金或補強收入；是否需保證人仍依銀行審核。':'未超過工具55%參考線；是否需保證人仍依銀行審核。']);
-                    detailRows.push(['保證人既有月付',fmt(guarantorDebt.value,'萬元／月')]);
-                    if(needsGuarantor.value&&valid(guarantorDebt.value))detailRows.push(['收入補強試算','50%參考：'+guarantorIncomeSafe.value+'萬元／月；60%參考：'+guarantorIncomeLimit.value+'萬元／月。']);
+                    detailRows.push(['保證人既有月付',missing(guarantorDebt.value)?'留白，按0計':fmt(guarantorDebt.value,'萬元／月')]);
+                    if(needsGuarantor.value&&guarantorReady.value)detailRows.push(['收入補強試算','50%參考：'+guarantorIncomeSafe.value+'萬元／月；60%參考：'+guarantorIncomeLimit.value+'萬元／月。']);
                 }else detailRows.push(['還款負擔判讀','資料未齊，不判定財務健康或是否需要保人。']);
                 sections.push({title:'03｜月付與收入補強',rows:detailRows});
                 if(hasPolicy){
@@ -3000,20 +2970,21 @@ async function renderAssessmentPng(report) {
                         rows.push(['以試算上限估算自備款',fmt(check.downPayment,'萬元')+'（未含稅費及其他成本）']);
                         if(check.gap>0)rows.push(['預計本金超出試算上限',fmt(check.gap,'萬元')+'，超出部分需另估。']);
                         if(check.ratio!==null)rows.push(['含既有債務收支比',check.ratio.toFixed(1)+'%（以寬限後、原利率估算）。'+check.affordability]);
-                        for(const year of [1,4,5,6,7]){const row=chinganSchedule.value.find(r=>r.year===year);if(row)rows.push(['第'+year+'年情境月付',fmt(row.payment,'元')+'／利率'+row.rate.toFixed(3)+'%／'+row.mode]);}
-                        if(chinganMixed.value)rows.push(['混合貸（新青安＋一般房貸）',fmt(chinganMixed.value.cap,'萬元')+'＋'+fmt(chinganMixed.value.extra,'萬元')+'；第1年合計'+fmt(chinganMixed.value.first.total,'元／月')+(chinganMixed.value.afterGrace?'，寬限期後'+fmt(chinganMixed.value.afterGrace.total,'元／月'):'')]);
+                        for(const year of [1,4,5,6,7]){const row=chinganSchedule.value.find(r=>r.year===year);if(row)rows.push(['第'+year+'年青安月付',fmt(row.payment,'元')+'／利率'+row.rate.toFixed(3)+'%／'+row.mode]);}
+                        if(check.gap>0&&!rateReady.value)rows.push(['混合貸','一般房貸利率需補正，暫不列合併月付。']);
+                        if(chinganMixed.value)rows.push(['混合貸（新青安＋一般房貸）',fmt(chinganMixed.value.cap,'萬元')+'＋'+fmt(chinganMixed.value.extra,'萬元')+'；第1年合計'+fmt(chinganMixed.value.first.total,'元／月',Number.MAX_SAFE_INTEGER)+(chinganMixed.value.afterGrace?'，寬限期後'+fmt(chinganMixed.value.afterGrace.total,'元／月',Number.MAX_SAFE_INTEGER):'')]);
                         if(chinganGraceJump.value)rows.push(['寬限期結束月付變化',fmt(chinganGraceJump.value.from,'元')+' → '+fmt(chinganGraceJump.value.to,'元')+'（增加'+fmt(chinganGraceJump.value.diff,'元／月')+'）']);
-                    }else rows.push(['額度與月付結果','資料需修正或資格不符，本報告暫不列政策額度及月付結論。']);
+                    }else rows.push(['額度與月付結果',policyResultOK?'尚缺買賣總價或銀行鑑價，補齊後再估算。':'資料需修正或資格不符，本報告暫不列政策額度及月付結論。']);
                     [...check.invalid,...check.fails,...check.pending].forEach(item=>rows.push(['待核對事項',item]));
                     sections.push({title:'04｜新青安3.0條件與情境',rows});
                 }else sections.push({title:'04｜新青安3.0',rows:[['狀態','尚未填寫，本次未納入新青安資格與月付評估。']]});
                 const next=[];
-                if(!ready)next.push(['先補齊資料','準備薪轉、所得資料與現有貸款月付，才能進一步評估負擔。']);
+                if(!ready)next.push(['先補齊資料','請核對可認列月收、既有債務月付及貸款年限與利率。']);
                 if(hasPolicy&&(check.pending.length||check.fails.length||check.invalid.length))next.push(['釐清適用方案','請宏國協助核對上述待確認或不符合項目，再討論可行方案。']);
                 if(hasPolicy&&policyResultOK&&chinganGraceJump.value)next.push(['確認長期月付','除了初期月付，也一起確認寬限期結束後的資金安排。']);
                 next.push(['諮詢方向','保留這份評估，與宏國一起核對貸款額度、自備款及交易流程。']);
                 sections.push({title:'05｜建議下一步',rows:next});
-                return {id,date,demo:isDemoData.value,fingerprint:shareFingerprint.value,sections,highlights:[{label:'一般額度・55%參考',value:ready?fmt(safeLoan.value,'萬'):'待補資料'},{label:'一般房貸・試算月付',value:pmtReady?fmt(exactMonthlyPay.value,'元'):'待補資料'},{label:'新青安・資格初篩',value:hasPolicy?check.status:'尚未評估'}]};
+                return {id,date,demo:isDemoData.value,fingerprint:shareFingerprint.value,sections,highlights:[{label:'一般額度・55%參考',value:ready?fmt(safeLoan.value,'萬'):'待補資料'},{label:'一般房貸・試算月付',value:pmtReady?fmt(exactMonthlyPay.value,'元',Number.MAX_SAFE_INTEGER):'待補資料'},{label:'新青安・資格初篩',value:hasPolicy?check.status:'尚未評估'}]};
             };
             const releaseShareImage = () => { if(shareImageUrl.value)URL.revokeObjectURL(shareImageUrl.value);shareImageUrl.value='';shareImageBlob=null;shareNativeAvailable.value=false; };
             const refreshShareReport = async () => {
@@ -3059,6 +3030,7 @@ async function renderAssessmentPng(report) {
                 activeTab, isLocalPreview, switchTab, fillDemo, resetAll,
                 occupation, dependents, houseCount, age,
                 monthlyIncome, monthlyDebt, assets,
+                rateReady, incomeReady, creditReady, paymentReady, guarantorReady, chinganRateReady, chinganCapReady,
                 targetLoan, guarantorDebt, customTerm, customRate, exactMonthlyPay,
                 safeLoan, limitLoan, safeLoan4100, limitLoan4100, publicLoan,
                 needsGuarantor, guarantorIncomeSafe, guarantorIncomeLimit,

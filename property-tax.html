@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-rMyvazmGkA0igMninwhwS7r2NtYZjUUZnxIKOlL6Wvk=' 'sha256-209tJPXvYYIT2RnYd5TH10x9/D6wsm82WdJKZyZu92w=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-rMyvazmGkA0igMninwhwS7r2NtYZjUUZnxIKOlL6Wvk=' 'sha256-le7LDtMBLOHL22VWaweuk2CF4Rflm0ELdVctMRh96to=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>賣屋實拿進階試算｜含預售屋換約｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/property-tax.html">
@@ -397,6 +397,7 @@
 
                                 <transition name="fade" mode="out-in">
                                     <div v-if="oldSystemMode === 'standard'" class="space-y-4">
+                                        <p class="text-sm">本表參考 114 年度標準，出售年度不同時請另行核對。</p>
                                         <div class="grid grid-cols-2 gap-4">
                                             <div class="input-wrapper"><label class="input-label">成交總價</label><input type="number" v-model.number="sellPrice" class="custom-input py-2.5" placeholder="0"><span class="unit-tag">萬</span></div>
                                             <div class="input-wrapper"><label class="input-label">專有坪數</label><input type="number" v-model.number="oldAreaPing" class="custom-input py-2.5" placeholder="0"><span class="unit-tag">坪</span></div>
@@ -536,7 +537,7 @@
                             <div v-if="!isOldSystem" class="p-3 rounded-lg transition-all" :class="isUsingStatutory ? 'bg-emerald-50 border border-emerald-200' : 'bg-blue-50 border border-blue-200'">
                                 <h4 class="text-xs font-black mb-1 flex items-center gap-1.5" :class="isUsingStatutory ? 'text-emerald-800' : 'text-blue-800'">
                                     <i class="fa-solid" :class="isUsingStatutory ? 'fa-wand-magic-sparkles' : 'fa-calculator'"></i>
-                                    {{ isUsingStatutory ? '系統自動切換【法定 3% 免舉證】申報！' : '系統採用【實際單據核實】申報！' }}
+                                    {{ isUsingStatutory ? '試算採用法定 3% 免舉證' : '試算採用實際單據' }}
                                 </h4>
                                 <p class="text-[10px] font-bold text-gray-600 mt-1">
                                     實際單據：{{ totalActualSellExpense.toFixed(4) }} 萬 ｜ 法定 3% 上限：{{ statutorySellExpense.toFixed(2) }} 萬
@@ -618,11 +619,11 @@
             </div>
 
             <div class="lg:col-span-6 lg:sticky lg:top-6">
-                <transition name="fade" mode="out-in">
+                <transition name="fade" mode="out-in" @after-enter="renderPieChart">
                     <div v-if="!isValid" class="glass-card p-10 text-center flex flex-col items-center justify-center min-h-[400px]">
                         <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-300 text-3xl"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                         <h4 class="font-black text-gray-500 text-base mb-1">系統待命中</h4>
-                        <p class="text-gray-400 text-xs font-bold">請完成左側參數設定</p>
+                        <p class="text-gray-400 text-xs font-bold">{{ inputError || '請完成試算資料' }}</p>
                     </div>
 
                     <div v-else>
@@ -649,7 +650,7 @@
                                             <span class="data-label">舊制計算方式</span><span class="data-value">{{ oldSystemMode === 'actual' ? '核實認定' : (isLuxury ? '高價房屋推計' : '標準率認定') }}</span>
                                         </div>
                                         <div class="data-row" style="border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 16px;">
-                                            <span class="data-label">核定財產交易所得</span>
+                                            <span class="data-label">預估財產交易所得</span>
                                             <span class="data-value">
                                                 <div class="value-block">
                                                     <span class="val-text highlight-val">{{ formatCurrencyNum(oldSystemIncomeYuan / 10000) }}</span>
@@ -663,7 +664,7 @@
                                             <span class="data-label">標的與持有期間</span><span class="data-value">{{ propertyType === 'presale' ? '預售屋換約' : '一般成屋' }} ｜ {{ holdingPeriodText }}</span>
                                         </div>
                                         <div class="data-row">
-                                            <span class="data-label">申報費用扣除方式</span><span class="data-value">{{ isUsingStatutory ? '法定 3% 免舉證' : '實際單據核定' }}</span>
+                                            <span class="data-label">申報費用扣除方式</span><span class="data-value">{{ isUsingStatutory ? '法定 3% 免舉證' : '實際單據試算' }}</span>
                                         </div>
                                         <div class="data-row">
                                             <span class="data-label">適用稅率</span><span class="data-value">{{ taxRate }}%</span>
@@ -679,7 +680,7 @@
                                         </div>
                                     </template>
 
-                                    <div class="section-title"><i class="fa-solid fa-building-columns"></i> 結案日真實現金流</div>
+                                    <div class="section-title"><i class="fa-solid fa-building-columns"></i> 預估現金流與成本</div>
                                     
                                     <div class="data-row">
                                         <span class="data-label">{{ propertyType === 'presale' ? '預估換約收款總額' : '預估售出總價' }}</span>
@@ -693,14 +694,14 @@
                                             <div class="value-block"><span class="val-text">{{ serviceFeeBaseWan || 0 }}</span><span class="val-unit">萬元</span></div>
                                         </span>
                                     </div>
-                                    <div class="data-row">
-                                        <span class="data-label">扣除：{{ propertyType === 'presale' ? '原已付工程款 / 取得成本' : (acquireType === 'inherit' ? '繼承/受贈成本基礎' : '原始取得成本') }}</span>
+                                    <div class="data-row" v-if="!standardOnly">
+                                        <span class="data-label">僅計淨利：{{ propertyType === 'presale' ? '原已付工程款 / 取得成本' : (acquireType === 'inherit' ? '繼承/受贈成本基礎' : '原始取得成本') }}</span>
                                         <span class="data-value">
                                             <div class="value-block"><span class="val-text negative-val">- {{ formatCurrencyNum(effectiveBuyPrice) }}</span><span class="val-unit negative-val">萬元</span></div>
                                         </span>
                                     </div>
                                     <div class="data-row" v-if="totalAcquireExpense > 0">
-                                        <span class="data-label">扣除：取得時必要費用</span>
+                                        <span class="data-label">僅計淨利：取得時必要費用</span>
                                         <span class="data-value">
                                             <div class="value-block"><span class="val-text negative-val">- {{ totalAcquireExpense.toFixed(4) }}</span><span class="val-unit negative-val">萬元</span></div>
                                         </span>
@@ -739,17 +740,18 @@
                                     </div>
 
                                     <div class="big-number-box">
-                                        <div class="big-number-label">結案日銀行真實入帳 (淨流入現金)</div>
+                                        <div class="big-number-label">預估淨流入現金（含估計稅負及退稅）</div>
                                         <div class="big-number-flex">
                                             <span class="big-number-val" :class="{ 'loss-val': netCashInBankWan < 0 }">{{ formatCurrencyNumCompact(netCashInBankWan) }}</span>
                                             <span class="big-number-unit" :class="{ 'loss-val': netCashInBankWan < 0 }">萬元</span>
                                         </div>
                                     </div>
-                                    <div class="net-profit-box">
+                                    <div v-if="!standardOnly" class="net-profit-box">
                                         <div class="net-profit-label">扣除取得成本後<br>預估淨利潤</div>
                                         <div class="net-profit-value" :class="{ 'loss-val': trueNetProfitWan < 0 }">{{ formatCurrencyNumCompact(trueNetProfitWan) }} 萬</div>
                                     </div>
-                                    <div class="net-profit-note">淨利潤已扣原始取得成本、取得費用、出售費用與稅金；房貸尾款屬現金流清償項，避免與取得成本重複列入。</div>
+                                    <div v-if="standardOnly" class="net-profit-note">參考 114 年度標準，請核對出售年度。未填取得成本，無法估算淨利。</div>
+                                    <div v-else class="net-profit-note">淨利潤已扣原始取得成本、取得費用、出售費用與稅金；房貸尾款屬現金流清償項，避免與取得成本重複列入。</div>
 
                                     <div class="report-footer">
                                         試算產出日期：{{ new Date().toLocaleDateString('zh-TW') }} ｜ 報告僅供內部參考，權益請以地政士正式契約為準
@@ -999,13 +1001,14 @@
 
             // 萬分之三履保費聯動
             watch(buyPrice, (val) => {
-                if(val && typeof val === 'number') { acqCosts.escrowFee = parseFloat((val * 0.0003).toFixed(4)); } else { acqCosts.escrowFee = null; }
+                if(val && typeof val === 'number') { acqCosts.escrowFee = roundYuan(val * 3) / 10000; } else { acqCosts.escrowFee = null; }
             });
             watch(sellPrice, (val) => {
-                if(val && typeof val === 'number') { sellExp.escrowFee = parseFloat((val * 0.0003).toFixed(4)); } else { sellExp.escrowFee = null; }
+                if(val && typeof val === 'number') { sellExp.escrowFee = roundYuan(val * 3) / 10000; } else { sellExp.escrowFee = null; }
             });
 
             const totalAcquireExpense = computed(() => {
+                if (standardOnly.value) return 0;
                 return (acqCosts.deedTax || 0) + (acqCosts.stampTax || 0) + (acqCosts.escrowFee || 0) + (acqCosts.agentFee || 0) + (acqCosts.renovation || 0);
             });
 
@@ -1014,7 +1017,7 @@
             });
 
             const exclusiveCheck = (checkedKey) => {
-                if (flags[checkedKey]) { Object.keys(flags).forEach(key => { if (key !== checkedKey && key !== 'isRepurchase') flags[key] = false; }); }
+                if (checkedKey !== 'isRepurchase' && flags[checkedKey]) { Object.keys(flags).forEach(key => { if (key !== checkedKey && key !== 'isRepurchase') flags[key] = false; }); }
             };
 
             const effectiveBuyPrice = computed(() => {
@@ -1026,7 +1029,34 @@
                 return buyPrice.value || 0;
             });
 
+            const standardOnly = computed(() => isOldSystem.value && oldSystemMode.value === 'standard');
+            const inputError = computed(() => {
+                if (!isOldSystem.value && acquireDate.value && sellDate.value && new Date(sellDate.value) < new Date(acquireDate.value))
+                    return '出售或轉讓日不能早於取得或簽約日';
+                const amounts = [sellPrice.value, ...Object.values(sellExp), actualLandTaxWan.value, payoffMortgageWan.value];
+                if (!standardOnly.value) amounts.push(...Object.values(acqCosts));
+                if (isOldSystem.value) {
+                    amounts.push(oldHouseValue.value, oldLandCurrentValueTotal.value);
+                    if (standardOnly.value) amounts.push(oldAreaPing.value);
+                    else amounts.push(buyPrice.value, oldLandPricePerSqm.value, oldLandArea.value);
+                } else {
+                    amounts.push(landValueIncrement.value, presaleTotalPrice.value);
+                    if (flags.isRepurchase) amounts.push(repurchasePrice.value);
+                    if (acquireType.value === 'buy') amounts.push(buyPrice.value);
+                    else amounts.push(assessedValue.value);
+                }
+                if (acquireType.value === 'inherit') amounts.push(assumedMortgage.value);
+                if (amounts.some(v => v != null && v !== '' && (v < 0 || !Number.isFinite(v) || v > Number.MAX_SAFE_INTEGER / 10000)))
+                    return '請確認金額與面積，不能為負數或超出可計算範圍';
+                if (!(sellExp.brokerRate >= 0 && sellExp.brokerRate <= 100)) return '請確認房仲服務費率（0 至 100%）';
+                if (!isOldSystem.value && acquireType.value === 'inherit' && !(assessedValue.value > 0))
+                    return '請填寫繼承或受贈現值';
+                if (!isOldSystem.value && acquireType.value === 'inherit' && (cpiRate.value <= -100 || !Number.isFinite(effectiveBuyPrice.value)))
+                    return '請確認物價漲幅，調整後的成本須大於零';
+                return '';
+            });
             const isValid = computed(() => {
+                if (inputError.value) return false;
                 if (eraStatus.value === 'unknown') return false;
                 if (!sellPrice.value) return false;
                 if (isOldSystem.value) {
@@ -1042,19 +1072,24 @@
                 return true;
             });
 
-            const holdingDuration = computed(() => {
-                const startDt = predecessorAcquireDate.value;
-                if (!startDt || !sellDate.value) return 0;
-                const start = new Date(startDt), end = new Date(sellDate.value);
-                return (isNaN(start) || isNaN(end) || end < start) ? 0 : (end - start) / (1000 * 60 * 60 * 24 * 365.25); 
+            // 依曆法比較足年與剩餘天數，以免跨閏日錯判整周年。
+            const holding = computed(() => {
+                if (!acquireDate.value || !sellDate.value) return null;
+                const start = new Date(acquireDate.value), end = new Date(sellDate.value);
+                if (isNaN(start) || isNaN(end) || end < start) return null;
+                const anniversary = years => {
+                    const day = new Date(start);
+                    day.setUTCFullYear(start.getUTCFullYear() + years);
+                    if (day.getUTCMonth() !== start.getUTCMonth()) day.setUTCDate(0);
+                    return day;
+                };
+                let years = end.getUTCFullYear() - start.getUTCFullYear();
+                if (end < anniversary(years)) years--;
+                const last = anniversary(years);
+                return { years, days: (end - last) / 86400000, duration: years + (end - last) / (anniversary(years + 1) - last) };
             });
-            
-            const holdingPeriodText = computed(() => {
-                if (holdingDuration.value <= 0) return "計算中...";
-                const y = Math.floor(holdingDuration.value);
-                const d = Math.floor((holdingDuration.value - y) * 365.25);
-                return `${y} 年 ${d} 天`;
-            });
+            const holdingDuration = computed(() => holding.value?.duration ?? 0);
+            const holdingPeriodText = computed(() => holding.value ? holding.value.years + ' 年 ' + holding.value.days + ' 天' : '待確認日期');
 
             const canUseSelfUseExemption = computed(() => holdingDuration.value >= 6);
             watch(canUseSelfUseExemption, (val) => { if (!val) flags.isSelfUsed = false; });
@@ -1100,7 +1135,7 @@
                     const houseSellExp = optimalSellExpense.value * houseLandRatio.value;
                     
                     const profitWan = houseSell - houseCost - houseAcqExp - houseSellExp;
-                    return profitWan <= 0 ? 0 : Math.round(profitWan * 10000);
+                    return profitWan <= 0 ? 0 : roundYuan(profitWan * 10000);
                 } else {
                     if (isLuxury.value) return Math.round((sellPrice.value || 0) * 10000 * houseLandRatio.value * 0.20); 
                     return Math.round((oldHouseValue.value || 0) * (oldDistrictRate.value / 100));
@@ -1124,9 +1159,10 @@
                 if (y <= 2) return 45; if (y > 2 && y <= 5) return 35; if (y > 5 && y <= 10) return 20; return 15;
             });
 
-            const baseTaxAmountYuan = computed(() => Math.round(profitWan.value * (taxRate.value / 100) * 10000));
+            const roundYuan = n => Math.round(n + Math.min(1e-6, Number.EPSILON * Math.max(1, Math.abs(n)) * 16));
+            const baseTaxAmountYuan = computed(() => roundYuan(profitWan.value * 100 * taxRate.value));
             const refundRatio = computed(() => (!flags.isRepurchase || !repurchasePrice.value || !sellPrice.value || isOldSystem.value) ? 0 : Math.min(repurchasePrice.value / sellPrice.value, 1));
-            const repurchaseRefundYuan = computed(() => Math.round(baseTaxAmountYuan.value * refundRatio.value));
+            const repurchaseRefundYuan = computed(() => roundYuan(baseTaxAmountYuan.value * refundRatio.value));
             const finalTaxAmountYuan = computed(() => Math.max(baseTaxAmountYuan.value - repurchaseRefundYuan.value, 0));
 
             const netCashInBankWan = computed(() => {
@@ -1139,6 +1175,7 @@
                 return cash;
             });
             const trueNetProfitWan = computed(() => {
+                if (standardOnly.value) return null;
                 // 財務獲利觀點：取得成本是成本；但房貸尾款只是清償負債，避免與買入成本重複扣除。
                 let taxWan = isOldSystem.value ? ((oldSystemIncomeYuan.value * 0.2) / 10000) : (finalTaxAmountYuan.value / 10000);
                 let profit = (sellPrice.value || 0) - effectiveBuyPrice.value - totalAcquireExpense.value - totalActualSellExpense.value - taxWan;
@@ -1174,6 +1211,10 @@
 
                 const dataValues = [actualSellExp, landTax, mortgage, taxWan, netCash];
 
+                if (chartInstance && chartInstance.canvas !== canvas) {
+                    chartInstance.destroy();
+                    chartInstance = null;
+                }
                 if (chartInstance) {
                     chartInstance.data.datasets[0].data = dataValues;
                     chartInstance.update();
@@ -1182,7 +1223,7 @@
                     chartInstance = new Chart(ctx, {
                         type: 'pie',
                         data: {
-                            labels: ['實際銷售費用', '土地增值稅', '清償舊有房貸', '政府稅留存', '結案真實入帳'],
+                            labels: ['實際銷售費用', '土地增值稅', '清償舊有房貸', '政府稅留存', '預估淨流入'],
                             datasets: [{
                                 data: dataValues,
                                 backgroundColor: ['#4B5563', '#EF4444', '#6366F1', '#F59E0B', '#10B981'],
@@ -1191,6 +1232,7 @@
                             }]
                         },
                         options: {
+                            animation: false,
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
@@ -1223,6 +1265,7 @@
                 if(typeof html2canvas === 'undefined') return;
                 const element = document.getElementById('tax-report-card');
                 if(!element) return;
+                renderPieChart();
                 triggerToast('私人級圖卡生成中...', 'fa-solid fa-spinner fa-spin', '#d97706');
                 try {
                     const canvas = await html2canvas(element, { 
@@ -1242,17 +1285,19 @@
             };
 
             const generateAndCopyReport = () => {
-                let report = `【宏國/易丞地政 真實結案入帳現金流】\n`;
+                let report = `【宏國/易丞地政 賣屋現金流試算】\n`;
                 report += `────────────────\n`;
                 report += `🏠 標的屬性：${propertyType.value === 'presale' ? '預售屋換約' : '成屋/土地'}\n`;
                 report += `💰 ${propertyType.value === 'presale' ? '預估換約收款' : '預估售出'}：${sellPrice.value || 0} 萬元\n`;
-                report += `📌 原始取得成本：${formatCurrencyWan(effectiveBuyPrice.value)}\n`;
-                report += `🧾 取得時必要費用：${formatCurrencyWan(totalAcquireExpense.value)}\n`;
+                if (!standardOnly.value) report += `📌 原始取得成本：${formatCurrencyWan(effectiveBuyPrice.value)}\n`;
+                if (!standardOnly.value) report += `🧾 取得時必要費用：${formatCurrencyWan(totalAcquireExpense.value)}\n`;
                 if (propertyType.value === 'presale') {
                     report += `📌 預售屋服務費計算基準：${serviceFeeBaseWan.value || 0} 萬元\n`;
                     report += `🤝 房仲服務費：${brokerFeeWan.value.toFixed(2)} 萬元\n`;
                 }
                 
+                report += '實際出售費用：' + formatCurrencyWan(totalActualSellExpense.value) + '\n';
+                if (actualLandTaxWan.value > 0) report += '實繳土增稅：' + formatCurrencyWan(actualLandTaxWan.value) + '\n';
                 if (propertyType.value === 'existing' && payoffMortgageWan.value > 0) {
                     report += `🏦 扣除房貸尾款：${payoffMortgageWan.value} 萬元\n`;
                 }
@@ -1266,8 +1311,9 @@
                 }
                 
                 report += `────────────────\n`;
-                report += `💸 結案日真實入帳現金：${formatCurrencyWan(netCashInBankWan.value)}\n`;
-                report += `📊 扣除取得成本後預估淨利潤：${formatCurrencyWan(trueNetProfitWan.value)}\n`;
+                report += `💸 預估淨流入現金（含估計稅負及退稅）：${formatCurrencyWan(netCashInBankWan.value)}\n`;
+                if (standardOnly.value) report += '參考 114 年度標準，請核對出售年度。未填取得成本，無法估算淨利。\n';
+                else report += `📊 扣除取得成本後預估淨利潤：${formatCurrencyWan(trueNetProfitWan.value)}\n`;
                 report += `────────────────\n`;
                 report += `💡 地政士您好，這是我經系統算出的財務戰報，再請協助評估節稅策略！`;
 
@@ -1278,14 +1324,14 @@
             };
 
             return {
-                isUnlocked, errorMessage, loginWithLine, openOfficialLine, verifyAfterFriend, authStep, authHelpOpen, predecessorAcquireDate, eraStatus, isOldSystem, propertyType,
+                inputError, standardOnly, isUnlocked, errorMessage, loginWithLine, openOfficialLine, verifyAfterFriend, authStep, authHelpOpen, predecessorAcquireDate, eraStatus, isOldSystem, propertyType,
                 oldSystemMode, oldCity, oldDistrictRate, oldAreaPing, oldHouseValue, oldLandArea, oldLandPricePerSqm, oldLandCurrentValueTotal, oldLandValue, availableDistricts, isLuxury, oldLuxuryThresholdText, houseLandRatio, oldSystemIncomeYuan,
                 acquireType, sellPrice, buyPrice, assessedValue, cpiRate, assumedMortgage, effectiveBuyPrice,
                 sellDate, acqCosts, sellExp, landValueIncrement, repurchasePrice, actualLandTaxWan, payoffMortgageWan, brokerFeeWan, totalActualSellExpense, totalAcquireExpense, statutorySellExpense, optimalSellExpense, isUsingStatutory, netCashInBankWan, trueNetProfitWan,
                 flags, exclusiveCheck, canUseSelfUseExemption, holdingDuration, holdingPeriodText, isValid, taxRate, baseTaxAmountYuan,
                 finalTaxAmountYuan, formatCurrency, formatCurrencyNum, formatCurrencyNumCompact, formatCurrencyWan,
                 presaleTotalPrice, serviceFeeBaseWan,
-                generateAndCopyReport, downloadJPG, showToast, toastMessage, toastIcon, toastColor
+                renderPieChart, generateAndCopyReport, downloadJPG, showToast, toastMessage, toastIcon, toastColor
             };
         }
     }).mount('#app');

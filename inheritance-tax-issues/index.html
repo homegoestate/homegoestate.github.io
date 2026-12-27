@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-vUTuKZSGUuUSvpwmdHIlBbFEaHHqY5bvpJeoECBUh+s='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-Wl+MyQg6CA4caIqSABJTM5na7WCPe514mMitwyFfz8U='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>遺產稅怎麼算？免稅額與扣除額試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/inheritance-tax-issues/">
@@ -39,9 +39,11 @@
 .minor-ages input{width:64px;min-height:36px;padding:4px 8px;border:1px solid var(--line-2);border-radius:8px;font-size:15px}
 .year-banner{display:flex;gap:12px;align-items:flex-start}
 .year-banner b.num{font-size:18px}
-.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere;gap:10px;margin-top:12px}
 .compare div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
 .compare .l{font-size:12px;color:#CBD5E1}.compare .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.hg-result .big,.hg-bar .v{overflow-wrap:anywhere}
+.hg-bar>div{min-width:0}.hg-bar button{flex:none}
 .compare .hl{border-color:#E7C99F}
 </style>
 <script>document.querySelectorAll('link[data-hg-font]').forEach(function(font){if(font.sheet)font.media='all';else font.addEventListener('load',function(){font.media='all'},{once:true})});</script>
@@ -241,9 +243,9 @@ function computeEstate(x){
   if(x.claimOn&&spouseHeir) d.claim=Math.max(0,(x.claimA-x.claimB)/2);
   const deductTotal=Object.entries(d).filter(([k])=>k!=='exempt').reduce((s,[,v])=>s+v,0);
   const net=Math.max(0,Math.round((gross-d.exempt-deductTotal)*100)/100);
-  let tax=0,rate=0; for(const [lim,r,diff] of Y.brackets){ if(net<=lim){ tax=net*r-diff; rate=r; break; } }
+  let tax=0,rate=0; for(const [lim,r,diff] of Y.brackets){ if(net<=lim){ tax=(Math.round(net*100)*Math.round(r*100)-Math.round(diff*10000))/10000; rate=r; break; } }
   if(net<=0){tax=0;rate=0;}
-  tax=Math.max(0,Math.round(tax*100)/100);
+  tax=Math.max(0,Math.round(Math.round(tax*10000)/100)/100);
   const credit=Math.min(tax,x.giftTaxPaid); const payable=Math.round((tax-credit)*100)/100;
   return {gross,realEstate,d,deductTotal,net,tax,credit,payable,rate,order,spouseHeir,kidsHeir};
 }
@@ -272,7 +274,22 @@ function read(){
 const W=v=>HG.fmt.wan(v,2);
 let last=null;
 function render(){
-  const x=read(); const r=computeEstate(x); last={x,r};
+  const x=read();
+  const badAge=x.res==='in'&&HG.$$('#minorAges input').some(i=>!i.value||!i.validity.valid);
+  const badCount=x.res==='in'&&['disabled','dependents'].some(id=>!$(id).validity.valid);
+  const missingGift=x.giftTaxPaid>0&&!x.gift2y;
+  const badAmount=HG.$$('.hg-main input[type=number]').some(i=>!i.closest('[hidden]')&&(i.validity.rangeUnderflow||i.validity.badInput));
+  if(badAge||badCount||missingGift||badAmount){
+    last=null;
+    cancelAnimationFrame($('rTax')._raf);
+    $('rTax').textContent=$('barTax').textContent='待填';
+    const text=badAmount&&!badAge&&!badCount?'請檢查金額，須為非負數':missingGift?'已填贈與稅，請補上二年內贈與額或清除該筆稅款':badAge?'請填每位未成年子女的足歲年齡（0 至 17 歲）':'親屬人數請填 0 或正整數';
+    $('rLine').textContent=text;
+    for(const id of ['cmp','detail','shareChart','shareNote']) $(id).textContent='';
+    HG.lights($('lights'),[{level:'warn',text}]);
+    return;
+  }
+  const r=computeEstate(x); last={x,r};
   HG.animate($('rTax'),r.payable,v=>HG.fmt.wan(v,1)); $('barTax').textContent=HG.fmt.wan(r.payable,1);
   $('rLine').textContent=`課稅遺產淨額 ${W(r.net)} 萬元・適用稅率 ${HG.fmt.pct(r.rate,0)}`+(r.credit?`・已扣抵贈與稅 ${W(r.credit)} 萬`:'');
   // 年度比較：115 與 116
@@ -314,7 +331,8 @@ function frac(v){ const ds=[1,2,3,4,5,6,8,9,10,12]; for(const d of ds){ const k=
 function diagnose(x,r){
   const L=[];
   if(r.gross<=0) return [{level:'warn',text:'先填入遺產內容，診斷會即時出現。'}];
-  if(r.payable<=0) L.push({level:'ok',text:`依目前資料在免稅範圍內（還有約 ${HG.fmt.wan(r.d.exempt+r.deductTotal-r.gross,0)} 萬元空間）。仍須在死亡後 6 個月內申報，取得核定通知書才能辦繼承登記。`});
+  if(r.tax>0&&r.payable<=0) L.push({level:'ok',text:'估算稅額已由贈與稅扣抵，應納為零。仍須依規定申報。'});
+  else if(r.payable<=0) L.push({level:'ok',text:`依目前資料在免稅範圍內（還有約 ${HG.fmt.wan(r.d.exempt+r.deductTotal-r.gross,0)} 萬元空間）。仍須在死亡後 6 個月內申報，取得核定通知書才能辦繼承登記。`});
   else L.push({level:r.rate>=.15?'bad':'warn',text:`預估遺產稅 ${HG.fmt.wan(r.payable,1)} 萬元，適用 ${HG.fmt.pct(r.rate,0)} 級距。現金是否足夠繳稅、是否要以實物抵繳，應先安排。`});
   if(x.reMode==='market'&&x.market>0){ const gap=x.market-r.realEstate; L.push({level:'warn',text:`不動產以市價 ${HG.fmt.wan(x.market,0)} 萬、現值約 ${HG.fmt.wan(r.realEstate,0)} 萬估算。繼承後若再出售，房地合一稅的成本多半以繼承時現值（依物價指數調整）計，帳面差距約 ${HG.fmt.wan(gap,0)} 萬元可能變成所得，出售前請先試算。`}); }
   if(r.spouseHeir&&!x.claimOn&&r.payable>0) L.push({level:'warn',text:'有配偶且需繳稅：若被繼承人婚後財產多於配偶，主張「剩餘財產差額分配請求權」可合法扣除差額的一半，常是節稅關鍵，請攜帶婚後財產資料諮詢。'});
@@ -348,7 +366,7 @@ function syncState(){
   box.innerHTML=Array.from({length:st.minors},(_,i)=>`<label>第 ${i+1} 位 <input type="number" min="0" max="17" step="1" inputmode="numeric" value="${HG.esc(cur[i]??'')}" placeholder="歲" aria-label="未成年子女${i+1}年齡"> 歲</label>`).join('');
 }
 function openCard(){
-  if(!last) render();
+  if(!last){ render(); if(!last){ HG.toast($('rLine').textContent); return; } }
   HG.gate.require(()=>HG.share.open(({referrer})=>{ const {x,r}=last; const m=HG.reportMeta(); const fam=[r.spouseHeir?'配偶':'',r.kidsHeir?'子女'+r.kidsHeir+'人':'',(!r.kidsHeir&&x.parents)?'父母'+x.parents+'人':'',(!r.kidsHeir&&!x.parents&&x.siblings)?'兄弟姊妹'+x.siblings+'人':''].filter(Boolean).join('、')||'未填';
     return {...m,referrer,demo,title:'家族傳承遺產稅評估',subtitle:'家族傳承・遺產稅試算',fileTag:'遺產稅',tag:'家族傳承',
       highlights:[{label:'預估應納遺產稅',value:HG.fmt.wan(r.payable,1)+' 萬元'},{label:'課稅遺產淨額',value:HG.fmt.wan(r.net,0)+' 萬元'},{label:'適用規定',value:x.year+' 年・稅率 '+HG.fmt.pct(r.rate,0)}],
@@ -367,7 +385,10 @@ HG.paintIcons(); syncState(); syncRe(); setYear(defaultYear);
 let pendingAges=null;
 HG.form.extra=()=>({st:{...st},ages:HG.$$('#minorAges input').map(i=>i.value),demo});
 HG.form.applyExtra=e=>{ if(e.st) Object.assign(st,e.st); pendingAges=e.ages||null; demo=!!e.demo; };
-HG.gate.init({mode:'soft',key:'hg_line_auth_inheritance',resume:openCard,onRestore:()=>{ syncState(); if(pendingAges) HG.$$('#minorAges input').forEach((i,k)=>{ i.value=pendingAges[k]??''; }); syncRe(); setYear(Number($('year').value)||defaultYear); }});
+HG.gate.init({mode:'soft',key:'hg_line_auth_inheritance',resume:openCard,onRestore:()=>{ syncState(); if(pendingAges) HG.$$('#minorAges input').forEach((i,k)=>{ i.value=pendingAges[k]??''; }); syncRe(); $('ratioOut').textContent=$('ratio').value+'%'; $('claimBox').hidden=!$('claimOn').checked;
+    HG.$$('#resSeg button').forEach(o=>o.setAttribute('aria-pressed',String(o.dataset.res===$('res').value)));
+    $('agriBox').hidden=$('res').value!=='in';
+    setYear(Number($('year').value)||defaultYear); }});
 })();
 </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-ZPYptw03GTc/6WlkbLI/D7Iqx8m49lRIdw4nnTtuVB0='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-hH39gu105sXLDQ3EpYQWQnh2efmw8Jy5HPeNw5Pv6ok='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>換屋重購退稅怎麼算？房地合一稅與土地增值稅試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/repurchase-refund.html">
@@ -193,11 +193,35 @@ HG.card.qrSrc='hg-kit/hg-line-qr.png';
 $('rulesVer').textContent=HG.RULES.version;
 
 /* ---------- 計算引擎 ---------- */
-function refundNew(sell,buy,tax){ if(!(sell>0)||!(tax>0)||!(buy>0)) return null; const ratio=Math.min(1,buy/sell); return {ratio,refund:Math.round(tax*ratio*100)/100}; }
+function refundNew(sell,buy,tax){
+  if(!(sell>0)||!(tax>0)||!(buy>0)) return null;
+  const ratio=Math.min(1,buy/sell);
+  const [unit,s,b,t]=refundUnits(sell,buy,tax);
+  return {ratio,refund:roundRefund(t*(b<s?b:s),s*unit)};
+}
+// 將十進位輸入換成同一單位的整數，保留跨站帶入的元及面積小數。
+function refundUnits(...values){
+  const parts=values.map(value=>{
+    const [mantissa,exp='0']=String(value).toLowerCase().split('e');
+    const [whole,fraction='']=mantissa.split('.');
+    return [BigInt(whole+fraction),fraction.length-Number(exp)];
+  });
+  const places=Math.max(0,...parts.map(([,digits])=>digits));
+  return [10n**BigInt(places),...parts.map(([value,digits])=>value*10n**BigInt(places-digits))];
+}
+// 只在最後按頁面精度四捨五入至 0.01 萬元。
+function roundRefund(numerator,denominator){
+  const cents=(numerator*200n+denominator)/(2n*denominator);
+  return Number(String(cents)+'e-2');
+}
 function refundLand(oldV,tax,newV,area,urban){
   if(!(oldV>0)||!(tax>0)||!(newV>0)) return null;
   const limit=urban==='rural'?700:300; const k=area>limit?limit/area:1; const eligible=newV*k;
-  const bal=eligible-(oldV-tax); return {refund:Math.round(Math.max(0,Math.min(tax,bal))*100)/100,eligible,k,limit};
+  const [unit,oldValue,paid,newValue,divisor,allowed]=refundUnits(oldV,tax,newV,area>limit?area:1,area>limit?limit:1);
+  const balance=newValue*allowed-(oldValue-paid)*divisor;
+  const cap=paid*divisor;
+  const refund=roundRefund(balance<0n?0n:balance>cap?cap:balance,divisor*unit);
+  return {refund,eligible,k,limit};
 }
 function dates(sellISO,buyISO){
   const s=sellISO?new Date(sellISO+'T00:00:00'):null, b=buyISO?new Date(buyISO+'T00:00:00'):null;
@@ -232,8 +256,18 @@ function render(){
   $('tlFill').style.background=D.within===false?'var(--bad)':'var(--gold)';
   // 滑桿
   const sp=n('sellPrice'); const max=Math.max(1000,Math.ceil(Math.max(sp,n('buyPrice'))*2/100)*100); $('buySlider').max=max; $('sliderMax').textContent=HG.fmt.yuan(max)+' 萬';
-  if(document.activeElement!==$('buySlider')) $('buySlider').value=n('buyPrice'); $('buyPriceOut').textContent=has('buyPrice')?HG.fmt.wan(n('buyPrice'),0)+' 萬':'—';
+  if(document.activeElement!==$('buySlider')) $('buySlider').value=n('buyPrice'); $('buyPriceOut').textContent=has('buyPrice')?HG.fmt.wan(n('buyPrice'),2)+' 萬':'—';
   HG.chart.bars($('chart'),[{label:'已繳房地合一稅',value:isNew?n('paidTax'):0,color:'#CBD5E1',text:isNew?HG.fmt.wan(n('paidTax'),2)+' 萬':'不適用'},{label:'可退房地合一稅',value:vNew,color:'#B48A5A',text:HG.fmt.wan(vNew,2)+' 萬'},{label:'已繳土增稅',value:n('landTax'),color:'#CBD5E1',text:HG.fmt.wan(n('landTax'),2)+' 萬'},{label:'可退土增稅',value:vOld,color:'#0F172A',text:HG.fmt.wan(vOld,2)+' 萬'}]);
+  const negative=HG.$$('.hg-main input[type=number]').some(i=>(isNew||!i.closest('#cardNew'))&&(i.validity.rangeUnderflow||i.validity.badInput));
+  if(negative){
+    last=null;
+    cancelAnimationFrame($('rTotal')._raf);
+    $('rTotal').textContent=$('barTotal').textContent=$('rNew').textContent=$('rOld').textContent='待填';
+    $('rLine').textContent='請檢查金額與面積，須為非負數';
+    $('chart').textContent='';
+    HG.lights($('lights'),[{level:'warn',text:$('rLine').textContent}]);
+    return;
+  }
   HG.lights($('lights'),ql.lights);
 }
 function qualify(D){
@@ -265,20 +299,22 @@ $('btnDemo').addEventListener('click',demoFill);
 $('btnReset').addEventListener('click',()=>{ HG.$$('.hg-main input').forEach(i=>i.value=''); HG.$$('.hg-main select').forEach(s=>s.selectedIndex=0); demo=false; render(); });
 function buildReport({referrer}){ const {D,nr,lr,vNew,vOld,total,isNew}=last; const m=HG.reportMeta();
   return {...m,referrer,demo,title:'重購退稅評估',subtitle:'換屋族・重購退稅試算',fileTag:'重購退稅',tag:'重購退稅',
-    highlights:[{label:'預估可退稅合計',value:HG.fmt.wan(total,2)+' 萬元'},{label:'房地合一稅',value:isNew?HG.fmt.wan(vNew,2)+' 萬':'舊制不適用'},{label:'土地增值稅',value:HG.fmt.wan(vOld,2)+' 萬'}],
+    highlights:[{label:'預估可退稅合計',value:HG.fmt.wan(total,2)+' 萬元'},{label:'房地合一稅',value:$('rNew').textContent},{label:'土地增值稅',value:$('rOld').textContent}],
     sections:[{title:'日期與名義',rows:[['出售登記日',D.s?HG.ymd(D.s):'未填'],['重購登記日',D.b?HG.ymd(D.b):'未填'],['兩年期限',D.deadline?HG.ymd(D.deadline):'—'],['五年列管解除',D.release?HG.ymd(D.release):'—'],['新屋名義',$('buyer').selectedOptions[0].text]]},
-      {title:'金額',rows:[...(isNew?[['出售／重購總價',HG.fmt.wan(n('sellPrice'),0)+' 萬／'+HG.fmt.wan(n('buyPrice'),0)+' 萬'],['已繳房地合一稅',HG.fmt.wan(n('paidTax'),2)+' 萬'+(nr?'（退稅比例 '+HG.fmt.pct(nr.ratio,1)+'）':'')]]:[]),['出售土地現值／已繳土增稅',HG.fmt.wan(n('oldLand'),0)+' 萬／'+HG.fmt.wan(n('landTax'),2)+' 萬'],['重購土地現值',HG.fmt.wan(n('newLand'),0)+' 萬']]}],
+      {title:'金額',rows:[...(isNew?[['出售／重購總價',HG.fmt.wan(n('sellPrice'),2)+' 萬／'+HG.fmt.wan(n('buyPrice'),2)+' 萬'],['已繳房地合一稅',HG.fmt.wan(n('paidTax'),2)+' 萬'+(nr&&last.ql.newOK?'（退稅比例 '+HG.fmt.pct(nr.ratio,1)+'）':'')]]:[]),['出售土地現值／已繳土增稅',HG.fmt.wan(n('oldLand'),2)+' 萬／'+HG.fmt.wan(n('landTax'),2)+' 萬'],['重購土地現值',HG.fmt.wan(n('newLand'),2)+' 萬']]}],
     lights:last.ql.lights.slice(0,4).map(l=>({level:l.level,text:(l.text||l.html.replace(/<[^>]+>/g,''))})),
     basis:'依所得稅法第14條之8、土地稅法第35、37條估算；實際以稅捐機關核定為準。'}; }
-function openCard(){ render(); const go=()=>HG.share.open(buildReport); HG_GATE_MODE==='soft'?HG.gate.require(go):go(); }
+function openCard(){ render(); if(!last){HG.toast($('rLine').textContent);return;} const go=()=>HG.share.open(buildReport); HG_GATE_MODE==='soft'?HG.gate.require(go):go(); }
 $('btnCard').addEventListener('click',openCard); $('barCard').addEventListener('click',openCard);
 
 /* 從賣屋實拿帶入：?sell=售價萬&tax=房地合一稅萬&landTax=土增稅萬&landValue=土地現值萬&saleDate=YYYY-MM-DD */
 const q=new URLSearchParams(location.search); let pre=false;
-[['sell','sellPrice'],['tax','paidTax'],['landTax','landTax'],['landValue','oldLand'],['saleDate','sellDate']].forEach(([k,id])=>{ const v=q.get(k); if(v!==null&&v!==''&&(id==='sellDate'?/^\d{4}-\d{2}-\d{2}$/.test(v):Number.isFinite(Number(v)))){ $(id).value=v; pre=true; } });
+[['sell','sellPrice'],['tax','paidTax'],['landTax','landTax'],['landValue','oldLand'],['saleDate','sellDate']].forEach(([k,id])=>{ const v=q.get(k); if(v!==null&&v!==''&&(id==='sellDate'?/^\d{4}-\d{2}-\d{2}$/.test(v):Number.isFinite(Number(v)))){ if(id!=='sellDate'&&Number(v)<0)return; $(id).value=v; if($(id).value) pre=true; } });
+if(q.get('regime')==='old'){ $('regime').value='old'; pre=true; }
 if(pre) $('prefillChip').hidden=false;
 
 HG.paintIcons();
+HG.form.extra=()=>({demo}); HG.form.applyExtra=x=>{demo=!!x.demo;};
 HG.gate.init({mode:HG_GATE_MODE,key:'hg_line_auth',onRestore:render,resume:openCard});
 render();
 })();

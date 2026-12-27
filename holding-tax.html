@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-FUsFntM8pEbYgTo5qfpGQs60wLTS0OIG/2PecM/5HfU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-o6SOwwaIso3mjKC3L3huYcQypV/JW2dq6Fnshayt9iw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>房屋稅、地價稅怎麼算？自住與出租稅負試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/holding-tax.html">
@@ -220,7 +220,14 @@ function rentCalc(rent,landlord,tenant,terms){
   if(landlord==='corp'){ const base=terms==='gross'?Math.round(rent/1.05):rent; const vat=terms==='gross'?rent-base:Math.round(rent*.05); return {kind:'corp',base,vat,total:base+vat}; }
   if(tenant==='person') return {kind:'p2p',contract:rent,wh:0,nhi:0,landlordGets:rent,tenantPays:rent,annual:rent*12};
   let contract=rent;
-  if(terms==='net'){ const c=rent/(1-R.withholdRate-R.nhiRate); contract=c>=R.withholdMin?Math.round(c):rent; }
+  if(terms==='net'){ const c=rent/(1-R.withholdRate-R.nhiRate); contract=c>=R.withholdMin?Math.round(c):rent;
+    // 所得稅與補充保費分別取整。就近找出實收恰好等於指定元數的合約租金。
+    if(Number.isSafeInteger(rent)&&contract>=R.withholdMin){
+      for(const delta of [0,-1,1,-2,2]){
+        const v=contract+delta;
+        if(v>=R.withholdMin && v-Math.round(v*R.withholdRate)-Math.round(v*R.nhiRate)===rent){ contract=v; break; }
+      }
+    } }
   const wh=contract>=R.withholdMin?Math.round(contract*R.withholdRate):0, nhi=contract>=R.nhiMin?Math.round(contract*R.nhiRate):0;
   return {kind:'p2c',contract,wh,nhi,landlordGets:contract-wh-nhi,tenantPays:contract,annual:contract*12};
 }
@@ -242,11 +249,12 @@ window.HGHolding={landTax,rentCalc,programCompare};
 let tab='house', last={};
 function setTab(t){ tab=t; ['house','land','rent','mgmt'].forEach(k=>{ $('t-'+k).setAttribute('aria-selected',String(k===t)); $('p-'+k).hidden=k!==t; }); render(); }
 HG.$$('.tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.id.slice(2))));
-function landStartSync(){ const k=$('lCounty').value, s=RU.landTax.start[k]; if(s){ $('lStart').value=s.v; $('lStart').readOnly=true; $('lStartNote').textContent=s.status==='official'?'官方公告數字（115–116 年適用）':'二手整理數字，請以當地稅捐處公告為準'; } else { $('lStart').readOnly=false; $('lStartNote').textContent='請輸入當地 115 年累進起點地價'; } }
+function landStartSync(){ const k=$('lCounty').value, s=RU.landTax.start[k]; if(s){ $('lStart').value=s.v; $('lStart').readOnly=true; $('lStartNote').textContent=s.status==='official'?'官方公告數字（115–116 年適用）':'二手整理數字，請以當地稅捐處公告為準'; } else { if($('lStart').readOnly) $('lStart').value=''; $('lStart').readOnly=false; $('lStartNote').textContent='請輸入當地 115 年累進起點地價'; } }
 $('lCounty').addEventListener('change',()=>{ landStartSync(); render(); });
-['lArea','lUnit'].forEach(id=>$(id).addEventListener('input',()=>{ if(n('lArea')&&n('lUnit')) $('lValue').value=Math.round(n('lArea')*n('lUnit')); }));
+['lArea','lUnit'].forEach(id=>$(id).addEventListener('input',()=>{ const total=$('lValue'); if(n('lArea')&&n('lUnit')){ total.value=Math.round(n('lArea')*n('lUnit')); total.dataset.auto='1'; } else if(total.dataset.auto){ total.value=''; delete total.dataset.auto; } }));
+$('lValue').addEventListener('input',()=>{delete $('lValue').dataset.auto;});
 $('hCounty').addEventListener('change',()=>{ const o=$('hCounty').value==='other'; $('hRateBox').hidden=!o; $('hTypeBox').hidden=o; render(); });
-['rRent'].forEach(id=>$(id).addEventListener('input',()=>{ if(!$('mRent').dataset.touched) $('mRent').value=$('rRent').value; }));
+// 自動比較以合約租金為準，手動輸入後保留使用者的比較金額。
 $('mRent').addEventListener('input',()=>$('mRent').dataset.touched='1');
 ['hValue'].forEach(id=>$(id).addEventListener('input',()=>{ if(!$('mHouse').dataset.touched) $('mHouse').value=$('hValue').value; }));
 $('mHouse').addEventListener('input',()=>$('mHouse').dataset.touched='1');
@@ -256,8 +264,8 @@ document.addEventListener('change',e=>{ if(e.target.closest('.hg-main')) render(
 function render(){
   const yuan=HG.fmt.yuan;
   // 房屋稅
-  const hv=n('hValue'); const tn=$('hCounty').value==='tainan'; const rate=tn?tnRates[$('hType').value].rate:(n('hRate')/100); const ht=hv*rate;
-  HG.chart.bars($('hChart'),[['single','全國單一自住'],['self','自住（3 戶內）'],['public','公益出租／包租代管'],['rent4','出租達標準（4 戶內）'],['o2','非自住 2 戶內'],['o7','非自住 7 戶以上']].map(([k,l])=>({label:l+' '+(tnRates[k].rate*100).toFixed(1)+'%',value:hv*tnRates[k].rate,color:k===$('hType').value&&tn?'#B48A5A':(tnRates[k].rate<=.012?'#15803D':'#94A3B8'),text:yuan(hv*tnRates[k].rate)+' 元'})));
+  const hv=n('hValue'); const tn=$('hCounty').value==='tainan'; const rate=tn?tnRates[$('hType').value].rate:(n('hRate')/100); const houseAt=r=>hv*Math.round(r*1e10)/1e10; const ht=hv&&!tn&&(!(rate>0)||rate>.05)?null:houseAt(rate);
+  HG.chart.bars($('hChart'),[['single','全國單一自住'],['self','自住（3 戶內）'],['public','公益出租／包租代管'],['rent4','出租達標準（4 戶內）'],['o2','非自住 2 戶內'],['o7','非自住 7 戶以上']].map(([k,l])=>({label:l+' '+(tnRates[k].rate*100).toFixed(1)+'%',value:houseAt(tnRates[k].rate),color:k===$('hType').value&&tn?'#B48A5A':(tnRates[k].rate<=.012?'#15803D':'#94A3B8'),text:yuan(houseAt(tnRates[k].rate))+' 元'})));
   // 地價稅
   const lv=n('lValue'), P=n('lStart'), lt=$('lType').value; const lTax=landTax(lv,P,lt); const lSelf=lv*.002, lGen=landTax(lv,P,'general');
   HG.chart.bars($('lChart'),[{label:'自用住宅 2‰',value:lSelf,color:'#15803D',text:yuan(lSelf)+' 元'},{label:'一般用地（累進）',value:lGen||0,color:'#94A3B8',text:lGen===null?'請填起點':yuan(lGen)+' 元'}]);
@@ -275,19 +283,24 @@ function render(){
   }
   $('rOut').innerHTML=rentHTML||'<p class="hg-note">輸入每月租金後即時顯示。</p>';
   // 方案比較
+  if(!$('mRent').dataset.touched) $('mRent').value=rc?.contract??$('rRent').value;
   const mr=n('mRent'), mh=n('mHouse'), br=Number($('rBracket').value);
   const pc=programCompare(mr,mh,$('mUnits').value,br);
   HG.chart.bars($('mChart'),pc.map(o=>({label:o.label+'：所得稅＋房屋稅',value:o.total,color:o.key==='general'?'#94A3B8':o.key==='public'?'#B48A5A':'#15803D',text:yuan(o.total)+' 元／年'})));
   $('mTable').innerHTML=mr?`<table class="hg-table"><tr><td></td><td style="text-align:right">租賃所得</td><td>每年稅負</td></tr>${pc.map(o=>`<tr><td>${o.label}</td><td style="text-align:right">${yuan(o.income)}</td><td>${yuan(o.total)}</td></tr>`).join('')}</table><p class="hg-note">以 ${HG.fmt.pct(br,0)} 綜所稅率、臺南市房屋稅率估算；一般出租房屋稅按所選戶數的非自住稅率。地價稅優惠另計。</p>`:'';
   // 摘要
   let label,big,note,kpis=[];
-  if(tab==='house'){ label='預估每年房屋稅'; big=ht; note=hv?`課稅現值 ${yuan(hv)} 元 × ${HG.fmt.pct(rate,1)}`:'請輸入房屋課稅現值'; kpis=[['若改為自住 1.2%',yuan(hv*.012)+' 元'],['非自住 2 戶內 2.6%',yuan(hv*.026)+' 元']]; }
-  else if(tab==='land'){ label='預估每年地價稅'; big=lTax??0; note=lv?`申報地價總額 ${yuan(lv)} 元・${lt==='self'?'自用 2‰':'一般用地累進'}`:'請輸入申報地價'; kpis=[['自用住宅',yuan(lSelf)+' 元'],['一般用地',lGen===null?'—':yuan(lGen)+' 元']]; }
+  if(tab==='house'){ label='預估每年房屋稅'; big=ht; note=hv?`課稅現值 ${yuan(hv)} 元 × ${HG.fmt.pct(rate,1)}`:'請輸入房屋課稅現值'; kpis=[['若改為自住 1.2%',yuan(houseAt(.012))+' 元'],['非自住 2 戶內 2.6%',yuan(houseAt(.026))+' 元']]; }
+  else if(tab==='land'){ label='預估每年地價稅'; big=lTax; note=lv?`申報地價總額 ${yuan(lv)} 元・${lt==='self'?'自用 2‰':'一般用地累進'}`:'請輸入申報地價'; kpis=[['自用住宅',yuan(lSelf)+' 元'],['一般用地',lGen===null?'—':yuan(lGen)+' 元']]; }
   else if(tab==='rent'){ label=rc&&rc.kind==='p2c'?'房東每月實收':'每月租金'; big=rc?(rc.kind==='corp'?rc.total:rc.landlordGets):0; note=rc&&rc.kind==='p2c'?`代扣所得稅 ${yuan(rc.wh)}＋健保 ${yuan(rc.nhi)} 元`:'依雙方身分計算'; kpis=rc&&rc.kind!=='corp'?[['年度租賃所得',yuan(rc.annual*.57)+' 元'],['估計綜所稅',yuan(rc.annual*.57*Number($('rBracket').value))+' 元']]:[]; }
   else { label='包租代管一年可省'; big=Math.max(0,pc[0].total-pc[2].total); note='與一般出租相比（所得稅＋房屋稅）'; kpis=[['公益出租人可省',yuan(Math.max(0,pc[0].total-pc[1].total))+' 元'],['一般出租稅負',yuan(pc[0].total)+' 元']]; }
-  $('sumLabel').textContent=label; $('barLabel').textContent=label; HG.animate($('sumBig'),big,v=>yuan(v)); $('barVal').textContent=yuan(big); $('sumNote').textContent=note;
+  const negative=HG.$$('input[type=number]',$('p-'+tab)).some(i=>!i.closest('[hidden]')&&(i.validity.rangeUnderflow||i.validity.badInput));
+  if(negative){big=null; kpis=[];}
+  if(negative) note='請檢查金額與面積，須為非負數';
+  else if(big===null) note=tab==='land'?'請填當地累進起點地價':'請填正確的適用稅率（大於 0%，最高 5%）';
+  $('sumLabel').textContent=label; $('barLabel').textContent=label; if(big===null){cancelAnimationFrame($('sumBig')._raf); $('sumBig').textContent='待填';}else HG.animate($('sumBig'),big,v=>yuan(v)); $('barVal').textContent=big===null?'待填':yuan(big); $('sumNote').textContent=note;
   $('sumKpis').innerHTML=kpis.map(([a,b])=>`<div class="hg-kpi"><div class="l">${a}</div><div class="v">${b}</div></div>`).join('');
-  last={tab,label,big,note,kpis,hv,rate,ht,lv,P,lt,lTax,rc,pc};
+  last={tab,negative,label,big,note,kpis,hv,rate,ht,lv,P,lt,lTax,rc,pc};
   HG.lights($('lights'),diagnose());
 }
 function diagnose(){
@@ -318,22 +331,24 @@ function diagnose(){
   return L.slice(0,4);
 }
 let demo=false;
-$('btnDemo').addEventListener('click',()=>{ demo=true; Object.entries({hValue:820000,lArea:36,lUnit:21000,rRent:32000,mRent:20000,mHouse:820000}).forEach(([k,v])=>$(k).value=v); $('lValue').value=36*21000; $('hType').value='o2'; $('lType').value='general'; $('lCounty').value='tainan'; landStartSync(); render(); HG.toast('已帶入示範資料（虛構）'); });
-$('btnReset').addEventListener('click',()=>{ demo=false; HG.$$('.hg-main input').forEach(i=>{ if(i.id!=='lStart') i.value=''; delete i.dataset.touched; }); $('hType').value='self'; $('lType').value='self'; render(); });
+$('btnDemo').addEventListener('click',()=>{ demo=true; Object.entries({hValue:820000,lArea:36,lUnit:21000,rRent:32000,mRent:20000,mHouse:820000}).forEach(([k,v])=>$(k).value=v); $('mRent').dataset.touched='1'; $('mHouse').dataset.touched='1'; $('lValue').value=36*21000; $('lValue').dataset.auto='1'; $('hType').value='o2'; $('lType').value='general'; $('lCounty').value='tainan'; landStartSync(); render(); HG.toast('已帶入示範資料（虛構）'); });
+$('btnReset').addEventListener('click',()=>{ demo=false; HG.$$('.hg-main input').forEach(i=>{ if(i.id!=='lStart') i.value=''; delete i.dataset.touched; delete i.dataset.auto; }); $('hType').value='self'; $('lType').value='self'; render(); });
 function buildReport({referrer}){ const m=HG.reportMeta(); const yuan=HG.fmt.yuan;
-  const sections=[]; if(n('hValue')) sections.push({title:'房屋稅',rows:[['課稅現值',yuan(n('hValue'))+' 元'],['使用情形',$('hCounty').value==='tainan'?tnRates[$('hType').value].label:'其他縣市 '+n('hRate')+'%'],['預估每年房屋稅',yuan(last.ht)+' 元']]});
-  if(n('lValue')) sections.push({title:'地價稅',rows:[['申報地價總額',yuan(n('lValue'))+' 元'],['累進起點地價',yuan(n('lStart'))+' 元'],['自用／一般',yuan(n('lValue')*.002)+' 元／'+(last.lTax!==null?yuan(landTax(n('lValue'),n('lStart'),'general')):'—')+' 元']]});
+  const sections=[]; if(n('hValue')) sections.push({title:'房屋稅',rows:[['課稅現值',yuan(n('hValue'))+' 元'],['使用情形',$('hCounty').value==='tainan'?tnRates[$('hType').value].label:'其他縣市 '+n('hRate')+'%'],['預估每年房屋稅',last.ht===null?'待填稅率':yuan(last.ht)+' 元']]});
+  if(n('lValue')) sections.push({title:'地價稅',rows:[['申報地價總額',yuan(n('lValue'))+' 元'],['累進起點地價',n('lStart')?yuan(n('lStart'))+' 元':'待填'],['自用／一般',yuan(n('lValue')*.002)+' 元／'+(n('lStart')?yuan(landTax(n('lValue'),n('lStart'),'general'))+' 元':'待填起點')]]});
   if(n('mRent')) sections.push({title:'出租方式比較（每年）',rows:last.pc.map(o=>[o.label,yuan(o.total)+' 元'])});
   return {...m,referrer,demo,title:'持有成本評估',subtitle:'房屋稅・地價稅・出租稅負',fileTag:'持有稅',tag:'持有稅',
-    highlights:[{label:last.label,value:yuan(last.big)+' 元'},...last.kpis.slice(0,2).map(([a,b])=>({label:a,value:b}))],
+    highlights:[{label:last.label,value:last.big===null?last.note:yuan(last.big)+' 元'},...last.kpis.slice(0,2).map(([a,b])=>({label:a,value:b}))],
     sections:sections.length?sections:[{title:'試算',rows:[['狀態','尚未輸入金額']]}],
     lights:diagnose().slice(0,3).map(l=>({level:l.level,text:l.text||l.html.replace(/<[^>]+>/g,'')})),
     basis:'依房屋稅條例、土地稅法、住宅法及臺南市稅率表估算；實際以稅捐機關核定為準。'}; }
-function openCard(){ render(); const go=()=>HG.share.open(buildReport); HG_GATE_MODE==='soft'?HG.gate.require(go):go(); }
+function openCard(){ render(); if(last.negative){HG.toast(last.note);return;} const go=()=>HG.share.open(buildReport); HG_GATE_MODE==='soft'?HG.gate.require(go):go(); }
 $('btnCard').addEventListener('click',openCard); $('barCard').addEventListener('click',openCard);
 
 HG.paintIcons(); landStartSync();
-HG.gate.init({mode:HG_GATE_MODE,key:'hg_line_auth_tax_guide_v3',onRestore:()=>{landStartSync();render();},resume:openCard});
+HG.form.extra=()=>({demo,tab,auto:$('lValue').dataset.auto==='1',touched:['mRent','mHouse'].filter(id=>$(id).dataset.touched)});
+HG.form.applyExtra=x=>{ demo=!!x.demo; if(x.auto)$('lValue').dataset.auto='1'; for(const id of ['mRent','mHouse'])if(x.touched?.includes(id))$(id).dataset.touched='1'; if(['land','house','rent','mgmt'].includes(x.tab))tab=x.tab; };
+HG.gate.init({mode:HG_GATE_MODE,key:'hg_line_auth_tax_guide_v3',onRestore:()=>{if($('lCounty').value==='custom')$('lStart').readOnly=false;landStartSync();$('hRateBox').hidden=$('hCounty').value!=='other';$('hTypeBox').hidden=!$('hRateBox').hidden;setTab(tab);},resume:openCard});
 render();
 })();
 </script>
