@@ -18,10 +18,16 @@ export function gap(b){
   return {eligible,text:groups+(!low.length||!high.length?'高樓和低樓都要有單價可參考，才能算價差。':
     `高樓單價中位數（不含車位） ${unit(median(high))}，低樓 ${unit(median(low))}，每坪${Math.abs(delta)<.005?'相近':(delta>0?'高 ':'低 ')+Math.abs(delta).toFixed(2)+' 萬'}。成交時間和屋況也會影響價差。`)};
 }
-export function booking(b,pair){
-  const context={v:1,district:b.district,doorId:b.id,address:b.door,kind:pair?.type||'door'};
-  const sale=r=>({id:r.serial,date:r.date,label:floor(r.floor)+(r.unitSuffix||'')});
-  if(pair){context.a=sale(pair.first);context.b=sale(pair.second)}
+export const pairSale=r=>({id:r.serial,date:r.date,label:floor(r.floor)+(r.unitSuffix||'')});
+export function booking(b,pair,picked=[]){
+  const context={v:1,district:b.district,doorId:b.id,address:b.community?b.address:b.door,kind:pair?.type||'door'};
+  if(pair){context.a=pairSale(pair.first);context.b=pairSale(pair.second)}
+  // 自選只代表要核對的成交，不能推斷同戶轉手或不同戶。
+  if(picked.length){
+    context.picked=picked.length;
+    context.a=picked[0];
+    if(picked[1])context.b=picked[1];
+  }
   return 'https://homegoestate.github.io/line-member-booking/#'+new URLSearchParams({map:JSON.stringify(context)});
 }
 export const prompts=['最近成交多少？','高樓和低樓差多少？','哪一層最便宜？','預算 1,000 萬成交過哪些樓層？','下午會不會西曬？','離車站多遠？','幾年的房子？','同一戶轉手差多少？'];

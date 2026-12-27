@@ -161,6 +161,8 @@
       if (!dialog.open) return;
       const districts=new Map(data.districts.map(d=>[d.district,d]));
       const pick=el('select');pick.id='buyerExampleDistrict';
+      // 返回時由網址決定行政區，避免瀏覽器還原表單時蓋掉已選的值。
+      pick.autocomplete='off';
       const label=el('label','想看哪個行政區？');label.htmlFor=pick.id;
       pick.add(new Option('請選行政區',''));
       for (const name of districts.keys()) pick.add(new Option(name,name));

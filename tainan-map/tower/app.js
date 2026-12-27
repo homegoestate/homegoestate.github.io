@@ -2,7 +2,7 @@ import {escape as e,floor,date,money,unit,recent,gap} from './facts.js';
 import {colors,hex,ramp} from './model.js';
 import {createView} from './view.js';
 import {blocks,seasons,exposure,minutes,clock} from './sun.js';
-import {record,consultation,ask,compare} from './records.js';
+import {record,saleMarks,consultation,ask,compare} from './records.js';
 import {landscape,portrait} from './cards.js';
 import {loadCommunity,typeLabel} from './community.js';
 const $=id=>document.getElementById(id);
@@ -72,8 +72,9 @@ function workspace(b,around){
     <div class="heading"><div><h1>${e(b.name||b.door)}</h1><p>${top}　·　${year}　·　${b.rows.length} 筆成交</p></div>
       <div class="actions"><a href="#comparison" class="btn">收藏比較 <b id="summaryCount">0</b></a><button id="share">分享這層 ↗</button></div>
       <div class="tower-plan">
-        <div><strong>出價前先算清楚<small>・決定前 30 分鐘健檢</small></strong><span>1,500 元・上班日當天回覆</span></div>
-        <a class="primary btn" id="towerPlan" referrerpolicy="no-referrer" aria-label="預約健檢，決定前 30 分鐘健檢">預約健檢</a>
+        <button type="button" id="editSales" aria-controls="sales" hidden></button>
+        <div><strong id="planSales" aria-live="polite"></strong><span>1,500 元・上班日當天回覆</span></div>
+        <a class="primary btn" id="towerPlan" aria-describedby="planSales" referrerpolicy="no-referrer" aria-label="預約健檢，決定前 30 分鐘健檢">預約健檢</a>
       </div>
     </div>
     ${c?`<div class="community-picker"><select id="communityDoor" aria-label="切換本社區門牌">${b.model.doors.map(d=>`<option value="${e(d.address)}" ${d.address===b.address?'selected':''}>${e(d.address)} · ${d.rows.length} 筆</option>`).join('')}</select>
@@ -205,9 +206,37 @@ function workspace(b,around){
   }).join('');
   const reveal=()=>{if($('stage').getBoundingClientRect().top<0)$('stage').scrollIntoView({block:'start'})};
   $('near').onclick=ev=>{const btn=ev.target.closest('[data-place]');if(btn&&view){view.visit(places[+btn.dataset.place]);reveal()}};
+  let picks=[],marks;
+  $('sales').onclick=ev=>{
+    const button=ev.target.closest('[data-pick]');
+    if(!button)return;
+    const row=byFloor.get(level)[button.dataset.pick];
+    if(picks.includes(row))picks=picks.filter(r=>r!==row);
+    else if(row&&picks.length<2)picks.push(row);
+    refreshSales(level);
+  };
+  $('editSales').onclick=()=>{
+    activate('sales');
+    const target=$('sales').querySelector('[aria-pressed="true"]')||$('sales').querySelector('[data-pick]');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  };
+  function refreshSales(i){
+    const rows=byFloor.get(i);
+    for(const button of $('sales').querySelectorAll('[data-pick]')){
+      const row=rows[button.dataset.pick],order=picks.indexOf(row);
+      button.setAttribute('aria-pressed',order>=0);
+      button.disabled=order<0&&picks.length===2;
+      button.textContent=order>=0?'✓ 已選 '+(order+1):button.disabled?'已選滿':'選這筆';
+      const action=order>=0?'取消第 '+(order+1)+' 筆':button.textContent;
+      button.setAttribute('aria-label',[action,marks.get(row.serial),date(row.date),row.address].filter(Boolean).join('，'));
+    }
+    consultation(b,i,picks,marks);
+    const url=updateConsultation(i);
+    if(c&&!picks.length&&!url.searchParams.has('place'))$('planSales').textContent='請補充社區與樓層';
+  }
+  // 只組預約網址。樓層清單與選取狀態由 refreshSales 處理。
   function updateConsultation(i){
-    consultation(b,i);
-    // Preserve the original booking link's sale pair for this floor.
     const url=new URL($('advisor').href);
     url.searchParams.set('plan','buyer');
     url.searchParams.set('from','tower');
@@ -221,9 +250,11 @@ function workspace(b,around){
         url.searchParams.set('place',place);
     }
     $('towerPlan').href=url.href;
+    return url;
   }
   function select(i){
     if(!levels.includes(i))return;
+    if(i!==level)picks=[];
     level=i;
     const rows=byFloor.get(i);focus=rows.find(r=>r.unit)||rows[0];
     $('floor').value=i;$('up').disabled=i===levels[0];$('down').disabled=i===levels.at(-1);
@@ -231,13 +262,23 @@ function workspace(b,around){
     $('summary').innerHTML=`<div><span>${focus?.unit?'最近每坪單價（不含車位）':rows.length?'最近成交':'本層成交'}</span>
       <strong>${focus?.unit?focus.unit.toFixed(2)+' <small>萬／坪</small>':rows.length?money(focus.gross):'尚無紀錄'}</strong></div>
       <div><span>${focus?date(focus.date):floor(i)}</span><b>${focus?.unit?'總價 '+money(focus.gross):rows.length?'單價不列入比較':'未補入其他樓層'}</b></div>`;
-    $('sales').innerHTML='<p class="history">這是過去成交紀錄，不代表現在的開價。</p>'+(rows.length?rows.map(r=>record(b,r)).join(''):'<p>目前收錄的成交中，這一層沒有紀錄。</p>');
+    marks=saleMarks(rows);
+    $('sales').innerHTML='<p class="history">這是過去成交紀錄，不代表現在的開價。</p>'+(rows.length?rows.map((r,index)=>record(b,r,false,index,marks.get(r.serial))).join(''):'<p>目前收錄的成交中，這一層沒有紀錄。</p>');
     $('sales').scrollTop=0;
     $('tag').textContent=i>0?i+' F':floor(i);
     for(const btn of $('flat').querySelectorAll('button'))btn.setAttribute('aria-pressed',+btn.dataset.level===i);
-    view?.select(i);updateConsultation(i);sunSummary();clearAnswer();
+    view?.select(i);refreshSales(i);sunSummary();clearAnswer();
     const url=new URL(location.href);url.searchParams.set('floor',i);history.replaceState(history.state,'',url);
   }
+  // 從收藏錨點返回也可能換層。以目的網址為準，避開瀏覽器還原舊表單值的時機。
+  function restoreFloor(){
+    const target=Number(new URL(location.href).searchParams.get('floor'));
+    if(target!==level)select(target);
+    $('floor').value=level;
+    if(c){$('communityDoor').value=b.address;$('use').value=b.use}
+  }
+  addEventListener('popstate',()=>setTimeout(restoreFloor,0));
+  addEventListener('pageshow',ev=>{if(ev.persisted)restoreFloor()});
   const step=d=>select(levels[levels.indexOf(level)+d]);
   $('up').onclick=()=>step(-1);$('down').onclick=()=>step(1);$('floor').onchange=ev=>select(+ev.target.value);
   $('flat').onclick=ev=>{const btn=ev.target.closest('button');if(btn){select(+btn.dataset.level);activate('sales');$('floor').focus()}};

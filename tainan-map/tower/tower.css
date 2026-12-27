@@ -290,3 +290,30 @@ footer{padding:30px 0;color:#50736b;text-align:center}
 .tower-plan .btn{padding:2px 6px;line-height:1.25;width:3.25em}
 }
 }
+
+/* 成交按選取順序顯示，讓兩筆和費用都留在原本的預約列內。 */
+.sale .sale-index{flex:none;padding:2px 5px;border-radius:4px;background:#e3eee9;color:#175c4f;font-weight:700}
+.sale>div:has(.sale-index){gap:4px;flex-wrap:wrap}
+.sale [data-pick]{flex:none;min-width:88px;padding:6px 9px;scroll-margin-block:8px}
+.sale:has([aria-pressed="true"]) .raw{display:none}
+.sale .excluded .raw{color:inherit}
+#editSales{white-space:pre;flex:none;line-height:1.2;font-size:14px;padding:3px 6px}
+#planSales{white-space:pre-line;font-size:15px}
+@media(max-width:850px){
+  .tower-plan{gap:8px}
+  .heading .tower-plan{justify-content:center;padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
+  .heading .tower-plan>div{flex:none}
+  .heading .tower-plan .btn{flex:0 1 auto;min-width:calc(2em + 22px);margin:0;padding:2px 10px;line-height:1.25;text-wrap:balance}
+  .tower-plan #editSales{background:transparent;color:var(--mint);border-color:#75a79e}
+  .tower-plan #editSales:hover{background:#193f3a}
+  #planSales,.tower-plan span{font-size:14px;line-height:18px}
+  .tower-plan span{color:#c2d9d5}
+}
+@media(max-width:389px){
+  .heading .tower-plan{gap:5px;padding-inline:6px}
+  .heading .tower-plan .btn{padding-inline:5px;line-height:1.25}
+  .heading #editSales{padding-inline:3px}
+}
+@media(max-width:359px){
+  .heading .tower-plan .btn{width:3.25em}
+}

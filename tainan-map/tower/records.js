@@ -1,28 +1,65 @@
-import {escape as e,date,unit,money,floor,booking,prompts,answer} from './facts.js';
+import {escape as e,date,unit,money,floor,booking,pairSale,prompts,answer} from './facts.js';
 const $=id=>document.getElementById(id);
-export function record(b,r,unplaced=false){
+export function record(b,r,unplaced=false,index,mark){
   const s=b.sources[r.source],rotating=new URL(s.url).pathname==='/Download';
   return `<article class="sale" data-source="${e(r.source)}">
-    <div><time>${e(date(r.date))}</time><b>${unplaced?e(r.rawFloor||'樓層未載'):floor(r.level)}</b></div>
+    <div>${mark?`<span class="sale-index">${e(mark)}</span>`:''}<time>${e(date(r.date))}</time><b>${unplaced?e(r.rawFloor||'樓層未載'):floor(r.level)}</b>
+      ${unplaced?'':`<button type="button" data-pick="${index}" aria-pressed="false">選這筆</button>`}</div>
     <strong>${e(r.address)}</strong>
     <div><span>成交總價</span><b class="gross">${money(r.gross)}</b></div>
     <div><span>每坪單價（不含車位）</span><b class="unit">${unit(r.unit)}</b></div>
-    <p>車位　${e(r.parking)}</p>
-    ${r.unit?'':`<p class="excluded">${e(r.reason)}，未列入比較。${r.rawUnit?'原列單價 '+unit(r.rawUnit)+'。':b.community?'':'原列單價未載。'}</p>`}
+    <p>車位　${e(r.parking.replace('價款未分列','車位價款未分列'))}</p>
+    ${r.unit?'':`<p class="excluded">${e(r.reason)}，未列入比較。${r.rawUnit?'<span class="raw">原列單價 '+unit(r.rawUnit)+'。</span>':b.community?'':'原列單價未載。'}</p>`}
     <a class="source" target="_blank" rel="noopener noreferrer" href="${e(s.url)}" title="台南買賣檔 d_lvr_land_a.csv，第 ${r.record} 列">${e(s.label)} · 原檔第 ${r.record} 列 ↗</a>
     ${rotating?`<p>當期檔會換期，請依交易編號 ${e(r.serial)} 核對。<a href="https://plvr.land.moi.gov.tw/DownloadOpenData" target="_blank" rel="noopener noreferrer">按公告日查歷史資料 ↗</a></p>`:''}
   </article>`;
 }
-export function consultation(b,level){
-  if(b.community){
-    const url='https://homegoestate.github.io/line-member-booking/';
-    $('consult').innerHTML=`<p>預約時請提供社區名稱、門牌與樓層。</p><a href="${url}" class="primary btn" referrerpolicy="no-referrer">預約專人諮詢 ↗</a><a class="btn" href="https://homegoestate.github.io/anxin-city/?start=first-home">算算買這間每月剩多少？ ↗</a>`;
-    $('advisor').href=url;return;
-  }
-  const pair=b.pairs.find(p=>p.first.floor===level||p.second.floor===level);
-  const link=booking(b,pair);
-  $('consult').innerHTML=`${pair?`<p>帶入原站${pair.status==='reference'?'僅供參考的':''}成交組　${[pair.first,pair.second].map(s=>floor(s.floor)+(e(s.unitSuffix)||'')+'（'+date(s.date)+'）').join('、')}</p>`:'<p>這層沒有可帶入的成交組，預約時會帶入門牌。</p>'}
-    <a class="primary btn" data-buyer-booking href="${e(link)}" referrerpolicy="no-referrer">${pair?'帶這兩筆成交預約付費諮詢':'帶此門牌預約付費諮詢'} ↗</a>
+function saleLabel(r){
+  const suffix=r.address.normalize('NFKC').match(/樓\s*之([\dA-Za-z]{1,8}|[一二三四五六七八九])\s*$/)?.[1];
+  return floor(r.level)+(suffix?'之'+suffix.replace(/[一二三四五六七八九]/,n=>'〇一二三四五六七八九'.indexOf(n)):'');
+}
+// 清單序號只用於辨識同日同戶成交，和客人按下按鈕的順序分開。
+export function saleMarks(rows){
+  const first=new Map(),marks=new Map();
+  rows.forEach((r,i)=>{
+    const key=r.date+'|'+saleLabel(r);
+    if(!first.has(key)){first.set(key,i);return}
+    const j=first.get(key);
+    marks.set(rows[j].serial,'第'+(j+1)+'筆');
+    marks.set(r.serial,'第'+(i+1)+'筆');
+  });
+  return marks;
+}
+function chosenSale(r){
+  const sale={id:r.serial,date:r.date,label:saleLabel(r)};
+  if(r.parking.includes('價款未分列'))sale.note='車位價款未分列';
+  else if(r.parking.includes('車位價與面積未完整分列'))sale.note='車位價與面積未完整分列';
+  else if(r.parking.includes('面積未分列'))sale.note='車位面積未分列';
+  else if(r.parking==='車位無法拆算')sale.note=r.parking;
+  else if(!r.unit)sale.note='單價不列入比較';
+  return sale;
+}
+export function consultation(b,level,picks,marks=new Map()){
+  const picked=picks.map(chosenSale);
+  const pair=!picked.length&&b.pairs.find(p=>p.first.floor===level||p.second.floor===level);
+  const sales=pair?[pairSale(pair.first),pairSale(pair.second)]:picked;
+  const communityOnly=b.community&&!sales.length;
+  const link=communityOnly?'https://homegoestate.github.io/line-member-booking/':booking(b,pair,picked);
+  const rows=sales.map(s=>{
+    const mark=marks.get(s.id);
+    return mark?date(s.date)+' '+s.label.replaceAll(' ','')+' '+mark:date(s.date)+'　'+s.label;
+  });
+  const action=$('editSales');
+  action.hidden=!$('sales').querySelector('[data-pick]');
+  action.textContent=sales.length?(picked.length?'自選':'預設')+'\n改選':'選擇\n成交';
+  action.setAttribute('aria-label',sales.length?'改選預約要帶的成交':'選擇預約要帶的成交');
+  $('planSales').textContent=rows.length?rows.join('\n'):communityOnly?'帶入社區與樓層':'只帶門牌';
+  const title=pair?'預設帶入'+(pair.status==='reference'?'（僅供參考）':''):'自選成交';
+  const details=sales.map((s,i)=>e(rows[i])+(s.note?' · '+e(s.note):'')).join('<br>');
+  const hint=communityOnly?'預約時請提供社區名稱、門牌與樓層。':sales.length?title+'<br>'+details:'這層沒有可帶入的成交組，預約時會帶入門牌。';
+  const label=communityOnly?'預約專人諮詢':'帶'+['此門牌','這筆成交','這兩筆成交'][sales.length]+'預約付費諮詢';
+  $('consult').innerHTML=`<p>${hint}</p>
+    <a class="primary btn" ${communityOnly?'':'data-buyer-booking'} href="${e(link)}" referrerpolicy="no-referrer">${label} ↗</a>
     <a class="btn" data-anxin-funnel="comparison" href="https://homegoestate.github.io/anxin-city/?start=first-home">算算買這間每月剩多少？ ↗</a>`;
   $('advisor').href=link;
 }
