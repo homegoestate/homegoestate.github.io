@@ -73,7 +73,7 @@ function workspace(b,around){
       <div class="actions"><a href="#comparison" class="btn">收藏比較 <b id="summaryCount">0</b></a><button id="share">分享這層 ↗</button></div>
       <div class="tower-plan">
         <button type="button" id="editSales" aria-controls="sales" hidden></button>
-        <div><strong id="planSales" aria-live="polite"></strong><span>1,500 元・上班日當天回覆</span></div>
+        <div><strong id="planSales" aria-live="polite"></strong><span>優惠價 2,000 元（定價 3,000）・上班日當天回覆</span></div>
         <a class="primary btn" id="towerPlan" aria-describedby="planSales" referrerpolicy="no-referrer" aria-label="預約健檢，決定前 30 分鐘健檢">預約健檢</a>
       </div>
     </div>
