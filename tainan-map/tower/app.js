@@ -73,8 +73,8 @@ function workspace(b,around){
       <div class="actions"><a href="#comparison" class="btn">收藏比較 <b id="summaryCount">0</b></a><button id="share">分享這層 ↗</button></div>
       <div class="tower-plan">
         <button type="button" id="editSales" aria-controls="sales" hidden></button>
-        <div><strong id="planSales" aria-live="polite"></strong><span>優惠價 2,000 元（定價 3,000）・上班日當天回覆</span></div>
-        <a class="primary btn" id="towerPlan" aria-describedby="planSales" referrerpolicy="no-referrer" aria-label="預約健檢，決定前 30 分鐘健檢">預約健檢</a>
+        <div><strong id="planSales" aria-live="polite"></strong><span>免費試算，無須預約</span></div>
+        <a class="primary btn" id="towerPlan" aria-describedby="planSales" referrerpolicy="no-referrer" aria-label="免費比較成交與出價">免費試算</a>
       </div>
     </div>
     ${c?`<div class="community-picker"><select id="communityDoor" aria-label="切換本社區門牌">${b.model.doors.map(d=>`<option value="${e(d.address)}" ${d.address===b.address?'selected':''}>${e(d.address)} · ${d.rows.length} 筆</option>`).join('')}</select>
@@ -233,22 +233,17 @@ function workspace(b,around){
     }
     consultation(b,i,picks,marks);
     const url=updateConsultation(i);
-    if(c&&!picks.length&&!url.searchParams.has('place'))$('planSales').textContent='請補充社區與樓層';
+    if(url.searchParams.has('manual'))$('planSales').textContent='自行輸入兩筆總價';
   }
-  // 只組預約網址。樓層清單與選取狀態由 refreshSales 處理。
   function updateConsultation(i){
-    const url=new URL($('advisor').href);
-    url.searchParams.set('plan','buyer');
-    url.searchParams.set('from','tower');
-    if(c){
-      // 只轉換名冊中可辨認的字形與分隔符號，保留畫面原名。無法辨認時由預約頁提示補充。
-      const marks={'.':'．','&':'AND','+':'加','_':'－','〈':'（','〉':'）','、':'·','，':'·'};
-      const name=b.name.replace(/[Ａ-Ｚａ-ｚⅠ-Ⅻⅰ-ⅻ]/gu,ch=>ch.normalize('NFKC'))
-        .replace(/[.&+_〈〉、，]/gu,ch=>marks[ch]);
-      const place=name+' '+floor(i);
-      if(name.trim() && /^[\p{Script=Han}A-Za-z0-9０-９ ·．－（）()-]{2,60}$/u.test(place) && !place.includes('HG-ID'))
-        url.searchParams.set('place',place);
-    }
+    const url=new URL('/check/?role=buy&from=tower',location.href);
+    const pair=!picks.length&&b.pairs.find(p=>p.first.floor===i||p.second.floor===i);
+    if(!c&&(pair||picks.length)){
+      url.searchParams.set('district',b.district);url.searchParams.set('door',b.id);
+      const ids=pair?[pair.first.serial,pair.second.serial]:picks.map(r=>r.serial);
+      if(!pair)url.searchParams.set('pick','1');
+      ids.forEach((v,j)=>url.searchParams.set(j?'b':'a',v));
+    }else url.searchParams.set('manual','1');
     $('towerPlan').href=url.href;
     return url;
   }

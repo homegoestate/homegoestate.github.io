@@ -43,7 +43,7 @@
 <script src="buyer-sample-audit.js?v=20261221" defer></script>
 <script src="buyer-legend.js?v=20261212" defer></script>
 <script src="district-buyer-examples.js?v=20261212" defer></script>
-<script src="buyer-comparison-ui.js?v=20261213-anxin" defer></script>
+<script src="buyer-comparison-ui.js?v=20261229-self1" defer></script>
 <script src="buyer-history.js?v=20261208" defer></script>
 <script src="buyer-coverage.js?v=20261212" defer></script>
 <script src="community-comparisons.js?v=20261212" defer></script>
@@ -73,6 +73,7 @@
 <div class="search-box" role="search" aria-label="房產查詢"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="輸入門牌、社區名稱或路名" autocomplete="off" enterkeyhint="search"><button id="clearSearch" hidden aria-label="清除搜尋" type="button">×</button></div>
 <div id="searchResults" class="search-results" hidden></div>
 <div class="lookup-example"><span>手上沒有地址？</span><button id="tryDoorSearch" type="button">試查建平七街560號 <span aria-hidden="true">→</span></button></div>
+<a id="freeCheck" href="/check/?role=buy&amp;from=map" style="display:flex;align-items:center;justify-content:center;min-height:46px;margin:5px 16px 8px;background:#ecf6f2;border:1px solid #a4c9c1;border-radius:10px;color:#12594e;font-weight:700;text-decoration:none">免費自助試算 · 比較成交與出價 →</a>
 <a id="smartFinder" href="find/" style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#175941;color:white;padding:11px 13px;min-height:48px;margin:4px 0 12px;border-radius:10px;text-decoration:none;line-height:1.5;flex-wrap:wrap"><strong style="font-size:16px">智慧找房</strong><span style="font-size:14px;color:#f1fff5">說出或輸入預算，找成交社區 →</span></a>
 <details id="priceTools" class="price-tools">
   <summary>其他查詢方式 <small>依區找門牌、查預售</small></summary>
@@ -100,7 +101,7 @@
 <p id="catalogNote" class="catalog-note">名冊與交易分開呈現；未配得價格的社區仍完整列出，可翻頁查閱全部結果。</p><button id="legacyButton" class="legacy-button">另查舊圖台待核名冊 ↗</button>
 </section>
 <section id="lifePanel" hidden><button id="northStart" class="north-start">從北區走一圈 <span>日常 × 人文 × 歷史 ↗</span></button><div id="categoryChips" class="category-chips"></div><div id="lifeList" class="life-list"></div></section>
-</section><section class="brand-service" aria-label="宏國易丞專業服務"><span class="service-eyebrow">YOUR LOCAL PROPERTY PARTNER</span><h2>宏國地政｜易丞地政</h2><p>行情只是起點。買賣過戶、貸款稅務與財產傳承，讓在地專業陪你釐清下一步。</p><div><a href="../services.html">認識專業服務 ↗</a><a href="https://homegoestate.github.io/line-member-booking/">預約付費諮詢 ↗</a></div></section><div class="edition"><i></i> 資料快照 <span id="asOf"></span></div>
+</section><section class="brand-service" aria-label="宏國易丞專業服務"><span class="service-eyebrow">YOUR LOCAL PROPERTY PARTNER</span><h2>宏國地政｜易丞地政</h2><p>行情只是起點。買賣過戶、貸款稅務與財產傳承，讓在地專業陪你釐清下一步。</p><div><a href="/check/?role=buy&amp;from=map">免費買賣試算 ↗</a><a href="../services.html">認識專業服務 ↗</a><a href="https://homegoestate.github.io/line-member-booking/">預約付費諮詢 ↗</a></div></section><div class="edition"><i></i> 資料快照 <span id="asOf"></span></div>
 </aside>
 <section class="map-stage" aria-label="台南市行政區與社區互動地圖">
 <div id="cityScene" hidden></div><div id="cityModeSwitch" role="group" aria-label="全市地圖視角" hidden><button id="showCityScene" type="button" aria-pressed="false">立體</button><button id="showPlanMap" type="button" aria-pressed="true">平面</button></div>

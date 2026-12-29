@@ -264,6 +264,11 @@
     link.dataset.anxinFunnel = 'comparison';
     return link;
   }
+  function selfLink(district,key,pair){
+    const link=el('a','用這兩筆免費比較我的出價 →','buyer-booking');
+    link.href='/check/?'+new URLSearchParams({role:'buy',from:'map',district,door:key,a:pair.first.serial,b:pair.second.serial});
+    link.dataset.selfCheck='';link.referrerPolicy='no-referrer';link.style.marginBottom='8px';return link;
+  }
   function bookingLink(district, doorId, address, pair) {
     const context = {v:1, district, doorId, address, kind:pair?.type || 'door'};
     if (pair) {
@@ -315,7 +320,7 @@
         verdict.replaceChildren(pairVerdict(pair,building));
         const kind=el('p',pair.label+' · '+statusLabel(pair.status || building.status),'buyer-kind');
         if (window.BuyerLegend) kind.append(window.BuyerLegend.trigger('pairs','這組怎麼判定？'));
-        body.replaceChildren(pairEvidence(pair,sources),saleTable(pair,sources),kind,bookingLink(district,key,building.door,pair));
+        body.replaceChildren(pairEvidence(pair,sources),saleTable(pair,sources),kind,selfLink(district,key,pair),bookingLink(district,key,building.door,pair));
         const notice=currentBatchNote([pair.first,pair.second].map(s=>({source:sources[s.source.index],serial:s.serial})));
         if (notice) body.prepend(notice);
         card.dataset.pairA=pair.first.serial;card.dataset.pairB=pair.second.serial;
