@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-hH39gu105sXLDQ3EpYQWQnh2efmw8Jy5HPeNw5Pv6ok='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-L+yCcp2v4niAfI/J4ZGxv6ewNNZw1OTN1wCagoJT8K8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>換屋重購退稅怎麼算？房地合一稅與土地增值稅試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/repurchase-refund.html">
@@ -41,6 +41,8 @@
 .timeline .marks b{display:block;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
 .twin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media(max-width:520px){.twin{grid-template-columns:1fr}}
+@media(min-width:641px){#q3 ~ .hg-grid .lbl span{display:block}}
+@media screen and (max-width:900px){.hg-footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 </style>
 <script>document.querySelectorAll('link[data-hg-font]').forEach(function(font){if(font.sheet)font.media='all';else font.addEventListener('load',function(){font.media='all'},{once:true})});</script>
 
@@ -89,14 +91,14 @@
 
   <section class="hg-card" aria-labelledby="q1">
     <h2 id="q1"><span class="step">01</span>30 秒資格快篩</h2>
-    <p class="sub">名義、設籍、日期，這三件事決定能不能退。</p>
+    <p class="sub">請按各稅別核對買賣日期、登記名義，以及新舊屋的設籍與自住情形。</p>
     <div class="hg-grid">
       <label class="hg-field"><span class="lbl">舊屋出售：完成移轉登記日</span><input type="date" id="sellDate"></label>
-      <label class="hg-field"><span class="lbl">新屋重購：完成移轉登記日</span><input type="date" id="buyDate"><small>先買後賣也可以，兩者相距 2 年內即可。</small></label>
+      <label class="hg-field"><span class="lbl">新屋重購：完成移轉登記日</span><input type="date" id="buyDate"><small>先買後賣也適用 2 年期限。</small></label>
       <label class="hg-field"><span class="lbl">新屋登記在誰名下？</span>
         <select id="buyer"><option value="self">與賣方同一人（本人）</option><option value="spouse">賣方的配偶</option><option value="other">子女或其他人</option></select></label>
-      <label class="hg-field"><span class="lbl">舊屋出售時是否自住？</span>
-        <select id="sellSelf"><option value="yes">是：有設籍、無出租或營業</option><option value="no">否或不確定</option></select></label>
+      <label class="hg-field"><span class="lbl">舊屋設籍自住，出售前一年用途符合規定嗎？</span>
+        <select id="sellSelf"><option value="yes">是，已核對自住及用途</option><option value="no">否或不確定</option></select><small>舊屋出售前一年內不得出租或供營業。房地合一稅另須確認未供執行業務使用。這一年內曾出租或用途不明，請選「否或不確定」並先核對。</small></label>
       <label class="hg-field"><span class="lbl">新屋誰會設籍？</span>
         <select id="household"><option value="core">本人、配偶或未成年子女</option><option value="lineal">只有成年子女或父母（直系親屬）</option><option value="none">都不設籍／要出租</option></select></label>
       <label class="hg-field"><span class="lbl">舊屋取得時間</span>
@@ -119,25 +121,25 @@
 
   <section class="hg-card" aria-labelledby="q3">
     <h2 id="q3"><span class="step">03</span>土地增值稅：以小換大退稅</h2>
-    <p class="sub">新購土地地價 −（原出售土地地價 − 已繳土增稅）＝ 可退金額，最多退到已繳稅額。地價都以「申報移轉現值」計。</p>
+    <p class="sub">新購土地地價 −（原出售土地地價 − 已繳土增稅）＝ 可退金額，最多退到已繳稅額。兩筆地價都請填計徵土增稅的地價總額。</p>
     <div class="hg-grid three">
-      <label class="hg-field"><span class="lbl">出售土地：申報移轉現值總額</span><div class="hg-input"><input type="number" id="oldLand" min="0" inputmode="decimal" placeholder="300"><span class="unit">萬元</span></div></label>
-      <label class="hg-field"><span class="lbl">出售土地：已繳土增稅</span><div class="hg-input"><input type="number" id="landTax" min="0" inputmode="decimal" placeholder="20"><span class="unit">萬元</span></div></label>
-      <label class="hg-field"><span class="lbl">重購土地：申報移轉現值總額</span><div class="hg-input"><input type="number" id="newLand" min="0" inputmode="decimal" placeholder="400"><span class="unit">萬元</span></div></label>
+      <label class="hg-field"><span class="lbl">出售土地：<span>計徵土增稅的地價總額</span></span><div class="hg-input"><input type="number" id="oldLand" min="0" inputmode="decimal" placeholder="300"><span class="unit">萬元</span></div><small>看土地增值稅繳款書，通常是申報移轉現值</small></label>
+      <label class="hg-field"><span class="lbl">出售土地：<span>已繳土增稅</span></span><div class="hg-input"><input type="number" id="landTax" min="0" inputmode="decimal" placeholder="20"><span class="unit">萬元</span></div></label>
+      <label class="hg-field"><span class="lbl">重購土地：<span>計徵土增稅的地價總額</span></span><div class="hg-input"><input type="number" id="newLand" min="0" inputmode="decimal" placeholder="400"><span class="unit">萬元</span></div><small>看土地增值稅繳款書，通常是申報移轉現值</small></label>
     </div>
     <details class="hg-more"><summary>重購土地面積（超過 3 公畝／7 公畝的部分不退）</summary><div class="in hg-grid">
       <label class="hg-field"><span class="lbl">重購土地持分面積</span><div class="hg-input"><input type="number" id="newArea" min="0" inputmode="decimal" placeholder="例如 45"><span class="unit">㎡</span></div><small>公寓大樓填土地持分面積。</small></label>
-      <label class="hg-field"><span class="lbl">土地位置</span><select id="urban"><option value="city">都市土地（上限 300 ㎡≈90.75 坪）</option><option value="rural">非都市土地（上限 700 ㎡≈211.75 坪）</option></select></label>
+      <label class="hg-field"><span class="lbl">土地位置</span><select id="urban"><option value="city">都市上限 300㎡ ≈ 90.75坪</option><option value="rural">非都市上限 700㎡ ≈ 211.75坪</option></select></label>
     </div></details>
   </section>
 
   <section class="hg-card">
     <h2>五年列管期間的三件事</h2>
-    <p class="sub">重購的房地在列管期間內違反，原退稅款會被追繳。</p>
+    <p class="sub">重購後五年內再移轉或改作其他用途，會追繳原退還或扣抵的稅額。</p>
     <div class="hg-lights">
-      <div class="hg-light warn"><span class="dot"></span><span><b>不可移轉：</b>不能賣、也不能贈與（土增稅另允許移轉給配偶）。</span></div>
-      <div class="hg-light warn"><span class="dot"></span><span><b>不可改作其他用途：</b>維持自住，不出租、不營業。</span></div>
-      <div class="hg-light warn"><span class="dot"></span><span><b>戶籍不可全部遷出：</b>房地合一稅需本人、配偶或未成年子女設籍；土增稅需本人、配偶或直系親屬設籍。</span></div>
+      <div class="hg-light warn"><span class="dot"></span><span><b>不可再移轉：</b>不能賣，也不能贈與。贈與配偶同樣算移轉，已退的土地增值稅會被追繳；房地合一稅在五年內再移轉，也會追繳。<br><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0340096&amp;flno=37" target="_blank" rel="noopener noreferrer">土地稅法第 37 條</a>、<a href="https://www.tax.taichung.gov.tw/4499/5084/5176/14994/" target="_blank" rel="noopener noreferrer">臺中市政府地方稅務局說明</a></span></div>
+      <div class="hg-light warn"><span class="dot"></span><span><b>不可改作其他用途：</b>維持自住，不出租、不供營業。房地合一稅另須注意不得供執行業務使用。</span></div>
+      <div class="hg-light warn"><span class="dot"></span><span><b>持續自住與設籍：</b>房地合一稅原則上由本人、配偶或未成年子女設籍，土增稅由本人、配偶或直系親屬設籍。全戶遷出有追繳風險。因子女就學等特殊原因遷籍但仍實際自住，須由主管稅捐機關按各稅別查明用途未變，才可能免追繳。</span></div>
     </div>
   </section>
 
@@ -246,7 +248,7 @@ function render(){
   HG.animate($('rTotal'),total,v=>HG.fmt.wan(v,2)); $('barTotal').textContent=HG.fmt.wan(total,2);
   $('rNew').textContent=!isNew?'舊制不適用':nr?(newOK?HG.fmt.wan(nr.refund,2)+' 萬':'資格不符'):'待填';
   $('rOld').textContent=lr?(landOK?HG.fmt.wan(lr.refund,2)+' 萬':'資格不符'):'待填';
-  $('rLine').textContent=nr&&newOK?(nr.ratio<1?`房地合一按 ${HG.fmt.pct(nr.ratio,1)} 比例退`:'房地合一全額退'):(lr?'土增稅依現值差額試算':'請填入金額');
+  $('rLine').textContent=nr&&newOK?(nr.ratio<1?`房地合一按 ${HG.fmt.pct(nr.ratio,1)} 比例退`:'房地合一全額退'):(lr?'土增稅依地價差額試算':'請填入金額');
   $('cardNew').style.opacity=isNew?'1':'.5';
   // 時間軸
   $('tlGap').textContent=D.gapDays===null?'—':`${D.gapDays} 天`+(D.buyFirst?'（先買後賣）':'');
@@ -265,28 +267,28 @@ function render(){
     $('rTotal').textContent=$('barTotal').textContent=$('rNew').textContent=$('rOld').textContent='待填';
     $('rLine').textContent='請檢查金額與面積，須為非負數';
     $('chart').textContent='';
-    HG.lights($('lights'),[{level:'warn',text:$('rLine').textContent}]);
+    HG.lights($('lights'),[{level:'warn',text:$('rLine').textContent},...ql.lights]);
     return;
   }
   HG.lights($('lights'),ql.lights);
 }
 function qualify(D){
   const L=[]; let newOK=true, landOK=true; const buyer=$('buyer').value, hh=$('household').value, isNew=$('regime').value==='new';
-  if(D.within===false){ newOK=landOK=false; L.push({level:'bad',html:`<b>超過兩年：</b>出售與重購相距 ${D.gapDays} 天，已超過 2 年，兩種稅都不能退。`}); }
-  else if(D.within){ const left=D.buyFirst?null:Math.round((HG.addDays(HG.ymdW(D.s),2)-D.b)/864e5); L.push({level:'ok',html:`<b>期限內：</b>相距 ${D.gapDays} 天，在 2 年內${D.buyFirst?'（先買後賣，申報時直接扣抵）':''}。`}); }
+  if(D.within===false){ newOK=landOK=false; L.push({level:'bad',html:`<b>超過兩年：</b>出售與重購相距 ${D.gapDays} 天，已超過 2 年，${isNew?'兩種稅都':'土增稅'}不能退。`}); }
+  else if(D.within){ const left=D.buyFirst?null:Math.round((HG.addDays(HG.ymdW(D.s),2)-D.b)/864e5); L.push({level:'ok',html:`<b>期限內：</b>相距 ${D.gapDays} 天，在 2 年內${D.buyFirst?'（先買後賣）':''}。`}); }
   else if(D.s&&!D.b){ L.push({level:'warn',html:`<b>重購期限：</b>請在 <b>${HG.ymd(D.deadline)}</b> 前完成新屋移轉登記。`}); }
   else L.push({level:'warn',text:'填入出售與重購的移轉登記日，即可檢查兩年期限。'});
-  if(buyer==='other'){ newOK=landOK=false; L.push({level:'bad',html:'<b>名義不符：</b>新屋登記在子女或他人名下，房地合一稅與土增稅都不能退。'}); }
-  else if(buyer==='spouse'){ landOK=false; L.push({level:isNew?'warn':'bad',html:(isNew?'<b>配偶名義：</b>房地合一稅可以退；':'')+'<b>但土增稅必須「同一人賣、同一人買」</b>，登記在配偶名下就不能退土增稅。簽約前可再評估登記名義。'}); }
-  else L.push({level:'ok',text:'名義相同：兩種稅的名義條件都符合。'});
-  if($('sellSelf').value!=='yes'){ newOK=landOK=false; L.push({level:'bad',html:'<b>舊屋非自住：</b>出售時須有設籍且無出租、營業，才符合重購退稅。'}); }
+  if(buyer==='other'){ newOK=landOK=false; L.push({level:'bad',html:'<b>名義不符：</b>新屋登記在子女或他人名下，'+(isNew?'房地合一稅與土增稅都':'土增稅')+'不能退。'}); }
+  else if(buyer==='spouse'){ landOK=false; L.push({level:isNew?'warn':'bad',html:'<b>配偶名義：</b>'+(isNew?'符合其他條件時，房地合一稅可以退；但':'')+'<b>土增稅必須「同一人賣、同一人買」</b>，登記在配偶名下就不能退土增稅。'+(isNew?'登記後五年內再移轉，已退的房地合一稅也會被追繳。':'')+'簽約前可再評估登記名義。'}); }
+  else L.push({level:'ok',text:isNew?'名義相同：兩種稅的名義條件都符合。':'名義相同：符合土增稅的名義條件。'});
+  if($('sellSelf').value!=='yes'){ newOK=landOK=false; L.push({level:'bad',html:'<b>舊屋自住待核對：</b>出售前一年內不得出租或供營業。'+(isNew?'房地合一稅另須確認未供執行業務使用。':'')+'請核對設籍與自住。'}); }
   if(hh==='none'){ newOK=landOK=false; L.push({level:'bad',html:'<b>新屋須自住：</b>沒有人設籍或要出租，不能退稅。'}); }
   else if(hh==='lineal'){ newOK=false; L.push({level:isNew?'bad':'warn',html:(isNew?'<b>房地合一：</b>只有成年子女或父母設籍不符，須本人、配偶或未成年子女設籍。':'')+'土增稅可由直系親屬設籍。'}); }
   const lr=refundLand(n('oldLand'),n('landTax'),n('newLand'),n('newArea'),$('urban').value);
   if(lr&&lr.k<1) L.push({level:'warn',html:`<b>面積超過上限：</b>重購土地 ${HG.fmt.wan(n('newArea'),2)} ㎡，超過 ${lr.limit} ㎡，只有上限內約 ${HG.fmt.pct(lr.k,1)} 的地價列入計算。`});
-  if(lr&&lr.refund===0&&landOK) L.push({level:'warn',text:'土增稅：新購土地現值不夠高，以小換大的差額不足，退不到。'});
-  if(D.release) L.push({level:'warn',html:`<b>五年列管：</b>新屋在 <b>${HG.ymd(D.release)}</b> 前不能出售、出租或遷出全部戶籍，否則追繳。建議記在行事曆。`});
-  return {lights:L.slice(0,6),newOK,landOK};
+  if(lr&&lr.refund===0&&landOK) L.push({level:'warn',text:'土增稅：按計徵土增稅的地價總額試算，列入計算的重購地價不足，無可退稅額。'});
+  if(D.release) L.push({level:'warn',html:`<b>五年列管：</b>新屋在 <b>${HG.ymd(D.release)}</b> 前出售、贈與（包含贈與配偶）、出租或改作其他用途，會追繳${isNew?'原退還或扣抵的稅額':'原退還的稅款'}。應持續自住及設籍。全戶遷出有追繳風險。因特殊原因遷籍仍實際自住，須由稅捐機關${isNew?'按各稅別':''}查明用途未變，才可能免追繳。`});
+  return {lights:L,newOK,landOK};
 }
 
 /* ---------- 互動 ---------- */
@@ -301,9 +303,9 @@ function buildReport({referrer}){ const {D,nr,lr,vNew,vOld,total,isNew}=last; co
   return {...m,referrer,demo,title:'重購退稅評估',subtitle:'換屋族・重購退稅試算',fileTag:'重購退稅',tag:'重購退稅',
     highlights:[{label:'預估可退稅合計',value:HG.fmt.wan(total,2)+' 萬元'},{label:'房地合一稅',value:$('rNew').textContent},{label:'土地增值稅',value:$('rOld').textContent}],
     sections:[{title:'日期與名義',rows:[['出售登記日',D.s?HG.ymd(D.s):'未填'],['重購登記日',D.b?HG.ymd(D.b):'未填'],['兩年期限',D.deadline?HG.ymd(D.deadline):'—'],['五年列管解除',D.release?HG.ymd(D.release):'—'],['新屋名義',$('buyer').selectedOptions[0].text]]},
-      {title:'金額',rows:[...(isNew?[['出售／重購總價',HG.fmt.wan(n('sellPrice'),2)+' 萬／'+HG.fmt.wan(n('buyPrice'),2)+' 萬'],['已繳房地合一稅',HG.fmt.wan(n('paidTax'),2)+' 萬'+(nr&&last.ql.newOK?'（退稅比例 '+HG.fmt.pct(nr.ratio,1)+'）':'')]]:[]),['出售土地現值／已繳土增稅',HG.fmt.wan(n('oldLand'),2)+' 萬／'+HG.fmt.wan(n('landTax'),2)+' 萬'],['重購土地現值',HG.fmt.wan(n('newLand'),2)+' 萬']]}],
-    lights:last.ql.lights.slice(0,4).map(l=>({level:l.level,text:(l.text||l.html.replace(/<[^>]+>/g,''))})),
-    basis:'依所得稅法第14條之8、土地稅法第35、37條估算；實際以稅捐機關核定為準。'}; }
+      {title:'金額（土地以計徵土增稅的地價總額為準）',rows:[...(isNew?[['出售／重購總價',HG.fmt.wan(n('sellPrice'),2)+' 萬／'+HG.fmt.wan(n('buyPrice'),2)+' 萬'],['已繳房地合一稅',HG.fmt.wan(n('paidTax'),2)+' 萬'+(nr&&last.ql.newOK?'（退稅比例 '+HG.fmt.pct(nr.ratio,1)+'）':'')]]:[]),['出售地價總額／已繳土增稅',HG.fmt.wan(n('oldLand'),2)+' 萬／'+HG.fmt.wan(n('landTax'),2)+' 萬'],['重購地價總額',HG.fmt.wan(n('newLand'),2)+' 萬']]}],
+    lights:last.ql.lights.map(l=>({level:l.level,text:(l.text||l.html.replace(/<[^>]+>/g,''))})),
+    basis:'舊屋出售前一年內不得出租或供營業。'+(isNew?'房地合一稅另須確認未供執行業務使用。':'')+'新舊屋均須核對設籍與自住情形。依所得稅法第14條之8、土地稅法第35、37條估算；實際以稅捐機關核定為準。'}; }
 function openCard(){ render(); if(!last){HG.toast($('rLine').textContent);return;} const go=()=>HG.share.open(buildReport); HG_GATE_MODE==='soft'?HG.gate.require(go):go(); }
 $('btnCard').addEventListener('click',openCard); $('barCard').addEventListener('click',openCard);
 
