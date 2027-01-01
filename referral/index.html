@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<!-- HG:public -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-kbbv5gJkq8MwIEm4vVzJ5OvZYeEIb9EP33aDdhOciOo=' 'sha256-yJO19+i0d8rVZbfc8eB1go/kVCccdAbytqARTzflUlE='; script-src-attr 'none'; style-src 'self' 'sha256-/Eo0+wrr6zbrogZH/RMPV4jMTpVv/m9PY68mDcr7xbo='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="同業轉介、建商交屋與一般諮詢的文件交接單。分開整理共同文件與單戶缺件，預覽受任範圍及聯絡問題，自行列印帶走。">
+<meta name="referrer" content="no-referrer">
+<title>文件交接單｜宏國地政｜易丞地政</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1e3d39;background:#f6f5f0;font:16px/1.7 system-ui,"Microsoft JhengHei",sans-serif}
+header,main,footer{max-width:1040px;margin:auto;padding:0 22px}
+header,nav,.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}header,.row{justify-content:space-between}
+header,footer{padding-top:22px;padding-bottom:24px}a{color:#136157;text-underline-offset:4px}header>a{font-weight:750;text-decoration:none}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,39px);margin:6px 0;line-height:1.45}h2{font-size:20px;margin-bottom:6px}h3{font-size:17px}
+.hero{background:linear-gradient(120deg,#123d39,#1d6559);padding:clamp(20px,4vw,35px);border-radius:19px;color:white}.hero p{color:#e6f3ed}.hero strong{color:#f9d696;letter-spacing:.1em;font-size:14px}
+section{border:1px solid #dee5e0;background:white;border-radius:16px;margin-top:15px;padding:clamp(16px,2vw,23px);min-width:0}
+nav,small,.hint,footer{font-size:14px;color:#506461}.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+button,select{font:inherit;border:1px solid #b0c3bb;border-radius:8px;padding:8px 13px;min-height:43px;background:white;color:#12564a;max-width:100%;cursor:pointer}
+button:hover{border-color:#267666}button[aria-pressed=true],#print{background:#176455;color:white;border-color:#176455}
+:focus-visible{outline:3px solid #ba7721;outline-offset:3px}
+.tabs{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.tabs button{flex:1 1 auto;font-weight:650}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input{height:20px;width:20px;flex:none;accent-color:#166654}
+.list{margin:10px 0}.list label{padding:6px 10px;border-bottom:1px solid #e3e9e5}.list label:has(input:checked){background:#ecf5ef}
+.nudge{background:#fcf4e3;color:#6d4c1e;padding:10px 14px;border-left:3px solid #c89340;margin:12px 0;font-size:15px}
+.badge{display:inline-block;background:#eff5f0;color:#235845;border-radius:6px;font-size:14px;padding:4px 9px}
+#sheet{border:1px dashed #91ac9c;border-radius:10px;margin:14px 0;padding:16px;background:#fcfdf9;white-space:pre-line;overflow-wrap:anywhere}
+#sheet strong{display:block;font-size:19px}#sheet small{display:block;margin:6px 0}#sheet p{margin-top:10px}.next{margin-top:13px}footer nav{margin-bottom:12px}
+@media(max-width:700px){.split{grid-template-columns:minmax(0,1fr);gap:0}main,header,footer{padding-left:12px;padding-right:12px}nav,header,.row{gap:9px}.tabs button{font-size:15px;padding:7px}.hero{padding:19px}#sheet{padding:13px}label{flex-wrap:wrap;gap:6px}}
+@page{size:A4;margin:18mm}
+@media print{body{background:white;color:black;font-size:12pt}header,footer,main>:not(#result),#result>:not(#sheet){display:none!important}main,#result,#sheet{border:0;background:white;padding:0;margin:0;max-width:none}#sheet p{margin-top:16px;line-height:1.95}}
+</style>
+<link rel="canonical" href="https://homegoestate.github.io/referral/">
+<meta property="og:title" content="文件交接單｜宏國地政｜易丞地政">
+<meta property="og:description" content="同業轉介、建商交屋與一般諮詢的文件交接單。分開整理共同文件與單戶缺件，預覽受任範圍及聯絡問題，自行列印帶走。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://homegoestate.github.io/referral/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:title" content="文件交接單｜宏國地政｜易丞地政">
+<meta name="twitter:description" content="同業轉介、建商交屋與一般諮詢的文件交接單。分開整理共同文件與單戶缺件，預覽受任範圍及聯絡問題，自行列印帶走。">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "文件交接單｜宏國地政｜易丞地政", "url": "https://homegoestate.github.io/referral/", "description": "同業轉介、建商交屋與一般諮詢的文件交接單。分開整理共同文件與單戶缺件，預覽受任範圍及聯絡問題，自行列印帶走。", "inLanguage": "zh-Hant-TW"}</script>
+</head>
+<body>
+<header><a href="/">宏國地政｜易丞地政</a><nav><a href="/documents.html">八類應備文件</a><a href="/services.html">專業服務</a><a href="/contact.html">聯絡我們</a></nav></header>
+<main>
+<div class="hero"><strong>文件交接單　／　尚未送件</strong><h1>把共同文件和每戶缺件分開</h1><p>先釐清誰負責哪一段，再把要確認的項目整理成一張紙。只選類別，無需姓名、地址、案號或任何證件。</p></div>
+<noscript>請啟用 JavaScript 使用交接單，或直接查看原應備文件清單。</noscript>
+<section>
+<div class="row"><h2>01　選擇合作方式</h2><button id="reset">清空全部選項</button></div>
+<div class="tabs" id="roles"><button aria-pressed="true">同業轉介</button><button aria-pressed="false">建商交屋</button><button aria-pressed="false">一般諮詢</button></div>
+<p id="intro"></p><div class="nudge" id="boundary"></div>
+<label>想先談的範圍<select id="scope" autocomplete="off"></select></label>
+<p class="hint">各種合作方式分開整理。選項只留在本頁，重新整理會清空。此處不會建立委任、預約或付款。</p>
+</section>
+<div class="split">
+<section><h2>02　共同文件</h2><p class="hint">由統籌窗口確認，一項只勾一次。請勾待補或待核對的類別。</p><div class="list" id="common"></div><span class="badge" id="sharedCount"></span></section>
+<section><h2>03　單戶缺件</h2><label>臨時序號<select id="unit" autocomplete="off"></select></label><p class="hint">序號只為分開整理，請勿當作真實戶號。切換後可回來修改。</p><div class="list" id="missing"></div><span class="badge" id="unitCount"></span></section>
+</div>
+<section id="result">
+<h2>04　選擇帶走的交接單</h2>
+<div class="tabs" id="formats"><button aria-pressed="true">單戶單</button><button aria-pressed="false">共同文件單</button><button aria-pressed="false">統籌摘要</button></div>
+<p class="hint">單戶單只印所選序號，統籌摘要只列共同類別及總數。空白樣張可直接預覽，不必先登入或付費。</p>
+<div id="sheet" aria-live="polite"></div>
+<div class="row"><button id="print">列印此單／另存 PDF</button><a href="/contact.html" id="contact">詢問窗口</a></div>
+<p class="next hint">聯絡連結不帶入任何選項。請自行決定是否提供問句，開啟聯絡頁不代表已送達。實際文件、承接範圍及費用須經窗口另行確認。</p>
+</section>
+</main>
+<footer><nav><a href="/documents.html">回原文件總表</a><a href="/handover/">整批交屋異動核對</a><a href="/family-plan/">家庭會議提綱</a><a href="/services.html">查看服務與原流程</a></nav>此單僅供準備與討論。交付紙本前，請再次確認對象與範圍。</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths=[
+ ['同業轉介','先確認轉介後由誰聯絡原委託人，哪些工作仍由轉介方負責。','初談只需案件類型、擬交接階段與分工期待。不提供客戶姓名、電話、契約或權狀影像。',['只核對文件','討論分段協作','評估後續承接'],'原窗口保留哪些工作，經何種確認後才可接洽當事人？'],
+ ['建商交屋','由建商窗口統一盤點共同文件，再逐戶整理待補項目。','本頁不收名冊或整批檔案。分批方式、交件節點及各戶聯繫權限須另行確認。',['批次文件盤點','討論分批交接','個戶補件協作'],'共同文件由誰統籌，個戶補件如何分批確認與回報？'],
+ ['一般諮詢','先整理最想釐清的問題，可帶著清單詢問諮詢內容和費用。','只整理問題，不在此判斷權利或稅額。請先確認會後可取得的資料與後續服務。',['文件準備','買賣流程','家庭資產討論'],'諮詢後可拿到哪些書面整理，後續委任是否另計？']
+];
+const categories=[['公司登記事項資料','使用執照','竣工平面圖','共用文件版本核對'],['身分證明','印章或印鑑證明','土地或建物權狀','貸款相關資料']];
+const units=Array.from({length:99},(_,i)=>String(i+1).padStart(2,'0'));
+let current,states;
+const state=()=>states[current];
+function init(){states=paths.map(()=>({scope:0,unit:0,common:new Set(),rows:units.map(()=>new Set()),format:0}));activate(0)}
+function tabs(id,index){Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))}
+function activate(i){
+ current=i;const s=state(),p=paths[i];tabs('roles',i);
+ $('intro').textContent=p[1];$('boundary').textContent=p[2];
+ $('scope').replaceChildren(...p[3].map((t,j)=>new Option(t,j)));$('scope').selectedIndex=s.scope;
+ $('unit').selectedIndex=s.unit;$('contact').textContent='聯絡窗口，詢問'+p[0]+' →';lists()
+}
+function lists(){
+ const s=state();
+ [s.common,s.rows[s.unit]].forEach((set,k)=>{
+  const holder=$(k?'missing':'common');holder.replaceChildren();
+  categories[k].forEach(item=>{
+   const l=document.createElement('label'),box=document.createElement('input');
+   box.type='checkbox';box.autocomplete='off';box.checked=set.has(item);
+   box.onchange=()=>{if(box.checked)set.add(item);else set.delete(item);s.format=k?0:1;render()};
+   l.append(box,item);holder.append(l)
+  })
+ });render()
+}
+function render(){
+ const s=state(),p=paths[current],mine=s.rows[s.unit],count=s.rows.filter(x=>x.size).length;
+ tabs('formats',s.format);
+ $('sharedCount').textContent='共同待核對 '+s.common.size+' 項';
+ $('unitCount').textContent='本戶 '+mine.size+' 項，已標記 '+count+' 戶';
+ const page=$('sheet');page.replaceChildren();
+ function line(t,tag='p'){const el=document.createElement(tag);el.textContent=t;page.append(el)}
+ line('宏國地政｜易丞地政　／　尚未送件','small');
+ line(p[0]+'・'+['單戶單　序號 '+units[s.unit],'共同文件單','統籌摘要'][s.format],'strong');
+ line('擬洽範圍　'+p[3][s.scope]+'（尚未受任）');
+ const set=s.format===0?mine:s.common;
+ line((s.format===0?'本戶':'共同')+'待核對項目\n'+(set.size?Array.from(set,t=>'□ '+t).join('\n'):'尚未標記，請先確認適用項目。'));
+ if(s.format===2)line('已標記待核對事項 '+count+' 戶，共 '+s.rows.reduce((n,row)=>n+row.size,0)+' 項。各戶明細另行核對。');
+ line('聯絡問句\n想先了解「'+p[3][s.scope]+'」的費用與交付時間。'+p[4]);
+ line('本單僅供討論，不是收件或委任證明。請依個案核對。','small')
+}
+Array.from($('roles').children).forEach((b,i)=>b.onclick=()=>activate(i));
+Array.from($('formats').children).forEach((b,i)=>b.onclick=()=>{state().format=i;render()});
+$('unit').replaceChildren(...units.map((n,i)=>new Option('序號 '+n,i)));
+$('unit').onchange=()=>{state().unit=$('unit').selectedIndex;state().format=0;lists()};
+$('scope').onchange=()=>{state().scope=$('scope').selectedIndex;render()};
+$('reset').onclick=()=>{if(confirm('確定清除三種合作方式的全部選項？'))init()};
+$('print').onclick=()=>{render();window.print()};
+window.addEventListener('beforeprint',render);
+window.addEventListener('pageshow',e=>{if(e.persisted)init()});
+init()
+</script>
+</body>
+</html>
