@@ -25,8 +25,10 @@
 <!-- /HG:public -->
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="assets/public-ui.css">
+<link rel="stylesheet" href="/decision-tools.css?v=20270102">
 </head><body><main id="main">
 <section class="page-hero"><div class="container"><div class="eyebrow">INSIGHTS</div><h1 class="page-title">房地產新知</h1><p>已移轉舊官網文章，可依關鍵字搜尋房地合一稅、貸款、詐騙、繼承與交易安全。</p></div></section>
+<section class="hg-choices hg-pair" id="decisions" aria-labelledby="hg-decide"><h2 id="hg-decide">政策改了，要重算什麼？</h2><div><a href="/policy/"><span>貸款</span><strong>名下有房，還能貸多少？</strong><small>查房貸限制、青安條件與每月餘裕，帶著問題問銀行。</small></a><a href="/settlement/"><span>換屋</span><strong>哪一天會缺錢？</strong><small>調整收付款日，找出最大缺口與短缺天數。</small></a></div></section>
 <section class="section"><div class="container"><div class="filters"><input id="news-search" class="input" type="search" placeholder="搜尋文章關鍵字" aria-label="搜尋文章"><select id="news-sort" class="select" aria-label="文章排序"><option value="new">最新優先</option><option value="old">最舊優先</option></select></div><div id="news-grid" class="grid grid-3" aria-live="polite"></div><div class="pagination"><button id="prev" type="button">上一頁</button><strong id="page-status"></strong><button id="next" type="button">下一頁</button></div></div></section>
 </main><dialog id="article-dialog" class="dialog"><div class="dialog-inner"><button class="dialog-close" aria-label="關閉文章" type="button">×</button><time id="dialog-date"></time><h2 id="dialog-title"></h2><div id="dialog-body" class="article-body"></div><div id="dialog-images" class="article-images"></div></div></dialog><script src="app.js"></script><script>
 let articles=[], page=1; const perPage=9; const grid=document.getElementById("news-grid"), search=document.getElementById("news-search"), sort=document.getElementById("news-sort"), dialog=document.getElementById("article-dialog");

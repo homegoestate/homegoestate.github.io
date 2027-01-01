@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- HG:public -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-EgTca5Y2UbPLDLbSTTHjZknhy5ORGCVmskLhGWyh8vk=' 'sha256-93/BeHGHOwTzrsRWNDHeFWYeFtMeP8CSj8o3r/nvD1I='; script-src-attr 'none'; style-src 'self' 'sha256-fLLc3liDaNevUlyF6s00HztWS24eg4JatBnzTm9vUuY='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>賣屋條件比較表｜宏國地政・易丞地政</title>
+<meta name="description" content="比較兩個售屋條件的淨收、入帳時點和搬遷空窗，倒推目標售價並列印協商問題。">
+<style>
+:root{--pine:#0c514d;--ink:#123b3d;--mute:#496766;--cream:#f6f5ef;--line:#d6e2de;--sun:#ffd78f;--light:#e4f3ee;--red:#a03a22;--warn:#fff1dc}
+*{box-sizing:border-box}html{background:var(--cream);color:var(--ink);font:16px/1.65 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p,ol,ul{margin:0}h1,h2,h3{line-height:1.35}a{color:var(--pine);text-underline-offset:4px}
+.wrap{max-width:1180px;margin:auto;padding:0 24px}header,nav,.flex,.actions,.spread,.headline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.spread,header,.headline{justify-content:space-between}
+header{padding:22px 0;font-size:.9rem}.brand{text-decoration:none;font-weight:780;font-size:1.02rem;letter-spacing:.05em;display:flex;align-items:center;gap:.6em}.brand svg{width:30px;height:30px}nav{gap:18px}
+.hero{position:relative;overflow:hidden;padding:36px 34px 30px;color:white;background:linear-gradient(110deg,#103c40,#115853);border-radius:22px}.hero>*:not(svg){position:relative}.hero svg{position:absolute;right:0;bottom:0;width:36%;opacity:.94}.eyebrow{font-weight:650;letter-spacing:.12em;color:var(--sun);font-size:.84rem}
+h1{font-size:clamp(1.8rem,4vw,2.65rem);margin:7px 0 10px}.hero p{color:#e6f4ec;max-width:66%}.hero .actions{margin-top:22px}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #adc6bd;padding:9px 13px;border-radius:10px;min-height:46px;max-width:100%;min-width:0}
+button{font-weight:650;cursor:pointer;line-height:1.45;font-size:.93rem;transition:background .15s}button:hover{border-color:var(--pine);background:#e8f4f1}button:disabled{opacity:.52;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #e6a832;outline-offset:2px}
+button.accent{background:var(--sun);color:#2d423c;border-color:transparent}button.accent:hover{background:#ffe7be}button.dark{background:var(--pine);color:white;border-color:transparent}button.dark:hover{background:#186d62}.hero a{color:white;font-size:.91rem}
+.examples{margin-top:22px}h2{font-size:1.24rem}.note,small{font-size:.86rem;color:var(--mute)}.note{line-height:1.55}.examples .spread{margin:4px 0 10px}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choices button{text-align:left;padding:14px 16px;border-color:var(--line);font-weight:650}.choices button[aria-pressed=true]{background:var(--light);border-color:#17776b;box-shadow:inset 0 0 0 1px #17776b}
+.choices small{display:block;margin:4px 0;font-weight:400}.choices span{font-size:.89rem;display:block;color:var(--pine)}.choices .loss{color:var(--red)}
+.grid{display:grid;grid-template-columns:1.22fr 1fr;gap:18px;align-items:start;margin-top:20px}.card{border-radius:18px;background:white;border:1px solid var(--line);padding:23px;min-width:0;box-shadow:0 3px 14px #103c4004}
+.pill{display:inline-block;padding:4px 10px;border-radius:8px;color:#79521a;font-size:.83rem;background:var(--warn);font-weight:650}.pill.own{color:var(--pine);background:var(--light)}
+.headline{gap:8px}.help{font-size:.88rem;color:var(--mute);margin:9px 0}.opening{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px;background:#f3f7f4;border-radius:12px;font-weight:650;margin-top:17px}.opening input{width:42%}
+input,select{display:block;width:100%;font-size:1rem;padding:8px}input[type=date]{appearance:none;-webkit-appearance:none;line-height:1.5}input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.5em}input[type=text]{text-align:right}
+.row{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;border-bottom:1px solid var(--line);padding:15px 0 17px;align-items:end}.row label{font-size:.82rem;min-width:0;color:var(--mute)}.row label>*{margin-top:4px;color:var(--ink)}
+.row-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.kind{font-size:.9rem;font-weight:680;color:var(--pine)}.out{color:var(--red)}.remove{background:none;padding:5px 8px;border:none;font-size:.86rem;min-height:36px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.actions{gap:8px}.editor .actions{margin:18px 0 10px}.err{font-size:.9rem;color:var(--red);margin-top:10px}input[aria-invalid=true]{border-color:var(--red);background:#fff8f6}
+.summary .headline{margin-bottom:14px}.hero-num{border-radius:12px;padding:18px;background:var(--light)}.risk .hero-num{background:#fff1e7;color:var(--red)}.hero-num strong{display:block;line-height:1.25;font-size:clamp(1.7rem,3.2vw,2.3rem);margin:2px 0 6px;overflow-wrap:anywhere}.hero-num p{font-size:.91rem}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.metrics>div{border:1px solid var(--line);padding:11px 14px;border-radius:12px;min-width:0}.metrics b{display:block;font-size:1.17rem;overflow-wrap:anywhere}
+h3{font-size:1.03rem;margin:20px 0 7px}.ledger{list-style:none;padding:0}.ledger li{padding:12px 0;border-bottom:1px solid var(--line);break-inside:avoid}.ledger .spread{gap:5px}.ledger b{font-size:1.04rem;overflow-wrap:anywhere}.track{height:7px;background:#e7efec;border-radius:5px;position:relative;margin-top:7px}.track:after{position:absolute;left:50%;width:1px;height:13px;top:-3px;background:#7b938e;content:""}.bar{display:block;height:7px;position:absolute;left:50%;border-radius:5px;background:#228779}.bar.neg{background:#c96438}.negative{color:var(--red)}.legend{margin-top:9px}.advice{padding:0 0 0 20px;font-size:.94rem}.advice li{margin:5px 0}.summary button{width:100%;margin-top:18px}.sum-empty{padding:16px;border-radius:10px;background:#f3f7f4}
+footer{margin:22px 0 45px;font-size:.88rem;color:var(--mute)}footer p{margin:6px 0}footer nav{margin-top:18px}#printHead{display:none}.footnote{padding-top:10px}
+@media(max-width:1050px){.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1.1fr 1fr}.row label:nth-child(2){grid-column:1/-1}.card{padding:18px}}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr 1.2fr 1fr}.row label:nth-child(2){grid-column:auto}.wrap{max-width:740px;padding:0 17px}.choices button{padding:13px 10px}.choices span{font-size:.82rem}.hero{padding:24px}.hero svg{width:40%}.hero p{max-width:80%}}
+@media(max-width:620px){header{padding:15px 0;gap:7px}nav{font-size:.85rem}.hero{border-radius:15px;padding:21px 17px}.hero p{font-size:.93rem;max-width:100%}.hero svg{opacity:.17;width:82%}.choices{grid-template-columns:1fr;gap:7px}.choices button{display:grid;grid-template-columns:1fr auto;gap:3px;padding:11px 13px;align-items:center}.choices small{grid-row:2;grid-column:1/-1;margin:0}.choices button span{text-align:right}.examples .spread{gap:4px}.wrap{padding:0 12px}.card{padding:16px}.row{grid-template-columns:minmax(145px,1.15fr) minmax(0,1fr)}.row label:nth-child(2){grid-column:1/-1}.opening{padding:11px;font-size:.93rem}.metrics>div{padding:10px}.editor .actions button{flex:1;padding:9px 8px}.headline h2{font-size:1.15rem}.hero .actions{margin-top:15px}.row input[type=date]{font-size:16px;padding:5px}.hero a{font-size:.88rem}.choices button small{font-size:.82rem}}
+@media(max-width:365px){.row{grid-template-columns:1fr}.choices button{display:block}.choices button span{text-align:left}.headline{flex-wrap:wrap}.metrics{grid-template-columns:1fr}}
+@media print{@page{margin:14mm}html{background:white;font-size:11pt}.hero,.examples,.editor,header,nav,button,.track,.legend,.footnote,.summary button{display:none!important}.grid,.summary{display:block;margin:0}.wrap,.card,.hero-num,.metrics>div{padding:0;border:0;box-shadow:none}.hero-num strong{font-size:21pt}.hero-num,.metrics,.headline,.advice,h3{break-inside:avoid}h3{break-after:avoid}.metrics .note{color:inherit}.ledger li{padding:7px 0}.summary .headline{margin:10px 0}#printHead{display:block;font-size:13pt;font-weight:700;border-bottom:2px solid;margin-bottom:12px}.pill{border:1px solid}footer{margin:14px 0}}
+#jump{display:inline-block;margin-top:14px;font-size:.92rem;font-weight:650}#result,#editor{scroll-margin-top:15px}
+@media print{.ledger li:first-child{border-top:1px solid var(--line)}.metrics,.ledger li,.hero-num,.advice{break-inside:avoid}#outMode{display:inline-block}}
+
+.card{margin-top:18px}.common,.pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.common{margin-top:12px}.pair .pair{gap:10px}.pair label,.common label{min-width:0;font-size:.91rem;font-weight:600}label input,label select{margin-top:4px;font-weight:400}
+fieldset{border:0;padding:0;margin:14px 0 0;min-width:0}legend{font-weight:700;padding:0}fieldset .pair{margin-top:9px;grid-template-columns:1.15fr 1fr}.section-title{display:flex;align-items:center;gap:10px}.letter{background:var(--pine);color:white;display:inline-grid;place-items:center;width:33px;height:33px;border-radius:10px}.plan:last-child .letter{background:#70531a}.sub{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.plan .help{margin:4px 0 10px}.report{background:#f3f8f6;border-radius:14px;padding:16px;min-width:0}.report h3{margin-top:0}.report strong{color:var(--pine);font-size:1.43rem;line-height:1.3;display:block;margin-bottom:7px}.report p{margin:6px 0}.report li{margin:6px 0}.report,.lead{overflow-wrap:anywhere}.lead{font-weight:680;border-left:4px solid #c78c2d;padding:10px 14px;margin:14px 0;background:#fff8e9}details{margin-top:16px}summary{cursor:pointer;font-weight:650;color:var(--pine)}.report h4{margin:12px 0 4px}.report button{margin-top:12px}.report button+small{display:block;margin-top:6px}.report ol:focus-visible{outline:2px solid var(--pine)}.report .note{margin-bottom:8px}.report .negative{color:var(--red)}.card nav{margin-top:18px}#result{scroll-margin:10px}.plan nav{gap:14px}a:focus-visible{outline:3px solid #d9951e}
+@media(max-width:850px){.common{grid-template-columns:1fr}.pair.plans,.pair.reports{grid-template-columns:1fr;gap:0}.reports .report{margin-top:12px}}
+@media(max-width:430px){.pair .pair{grid-template-columns:1fr}.wrap{padding:0 10px}.card{padding:14px}.report{padding:12px}.plan fieldset .pair{grid-template-columns:minmax(0,1fr) minmax(100px,.94fr)}.hero .actions a{display:block;width:100%}}
+@media print{.plans,.controls,.screen,details{display:none!important}.pair.reports{display:grid;grid-template-columns:1fr 1fr;gap:12px}.report{padding:8px;border:1px solid #aaa;line-height:1.4}.report h4{break-after:avoid}.report p,.report li{break-inside:avoid}.lead{padding:5px}.card{margin:0}html{font-size:10pt}footer{font-size:9pt}}
+</style>
+<link rel="canonical" href="https://homegoestate.github.io/seller-plan/">
+<meta property="og:title" content="賣屋條件比較表｜宏國地政・易丞地政">
+<meta property="og:description" content="比較兩個售屋條件的淨收、入帳時點和搬遷空窗，倒推目標售價並列印協商問題。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://homegoestate.github.io/seller-plan/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:title" content="賣屋條件比較表｜宏國地政・易丞地政">
+<meta name="twitter:description" content="比較兩個售屋條件的淨收、入帳時點和搬遷空窗，倒推目標售價並列印協商問題。">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "賣屋條件比較表｜宏國地政・易丞地政", "url": "https://homegoestate.github.io/seller-plan/", "description": "比較兩個售屋條件的淨收、入帳時點和搬遷空窗，倒推目標售價並列印協商問題。", "inLanguage": "zh-Hant-TW"}</script>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="/"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M3 26V12L16 3l13 9v14H18V15h-5v11Z"/><path d="M7 14l9-6 9 6"/></svg>宏國地政｜易丞地政</a><nav aria-label="網站導覽"><a href="/">官網首頁</a><a href="/tools.html">免費工具</a><a href="/settlement/">換屋時序</a></nav></header>
+<main>
+<div id="printHead">宏國地政｜易丞地政　賣屋條件比較表・核對稿</div>
+<section class="hero">
+<svg aria-hidden="true" viewBox="0 0 420 240" fill="none">
+<circle cx="285" cy="118" r="98" fill="#76ccad" opacity=".12"/>
+<circle cx="285" cy="118" r="77" stroke="#93ceb6" stroke-dasharray="2 6"/>
+<circle cx="324" cy="69" r="24" fill="#ffdb94"/>
+<path d="M0 200Q87 169 172 187T420 168V240H0Z" fill="#196a60"/>
+<g stroke="#bbdfcf" stroke-width="2" stroke-linejoin="round"><path fill="#1b7366" d="M91 190v-60l44-33 45 33v60ZM114 188v-36h19v36M146 147h15v17h-15Z"/><path d="M81 134l54-43 54 43"/>
+<path fill="#175153" d="M255 201V100l37-19 55 19v101ZM292 81v120M266 120h14m-14 20h14m-14 21h14m25-40h27m-27 20h27m-27 20h27m-27 20h27"/></g><path d="M35 211h130q55 0 55-54V60m-12 13 12-13 12 13" stroke="#ffda95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="211" r="5" fill="#ffda95"/><path d="M183 224H420" stroke="#95c9b7" stroke-width="2"/>
+</svg>
+<div class="eyebrow">售屋準備　／　雙方案比較</div>
+<h1>出價高，錢也趕得上嗎？</h1>
+<p>把兩個報價放在一起，核對扣款、入帳日和搬家空窗。先看一個低價早收與高價晚收的例子，或直接填自己的條件。</p>
+<div class="actions"><button id="reset" class="accent">清空，自己填</button><button id="demo">載入範例</button><a href="#result">先看比較結果 ↓</a></div></section>
+<noscript>請開啟 JavaScript，才能在本機試算。</noscript>
+<section class="card controls" id="goal"><div class="headline"><h2>想留下多少現金？</h2><span class="pill" id="mode"></span></div>
+<div class="common">
+<label>目標淨收（萬元）<input id="target" type="text" inputmode="decimal" autocomplete="off"></label>
+<label>最晚可用日（含當天）<input type="date" id="due" min="1900-01-01" max="2200-12-31" autocomplete="off"></label>
+<label>新住處可入住日<input type="date" id="home" min="1900-01-01" max="2200-12-31" autocomplete="off"></label></div>
+<p class="help">金額以新台幣萬元填寫，最多 8 位整數、4 位小數。不確定請留白，確認不用付才填 0。預計一次取得全部淨款，若分期收款請改用<a href="/settlement/">換屋資金時間表</a>。</p>
+</section>
+<div class="pair plans" id="plans"></div>
+<section class="card" id="result" aria-labelledby="rt"><div class="headline"><h2 id="rt">兩個條件，差在哪裡？</h2><span id="outMode" class="pill"></span></div>
+<p class="lead" id="compare" aria-live="polite"></p>
+<div class="pair reports"><article class="report" id="rA"></article><article class="report" id="rB"></article></div>
+<p class="note" id="goals"></p>
+<p class="note">試算假設整筆淨款在指定日可用。若當日也要付款，請另核對入帳先後。回租只用來比較情境，費用列入總扣款，假設可住到約定搬離日當天搬家。空窗從搬離日當晚算到入住日前一晚。</p>
+<nav><button id="print" class="dark">列印比較與協商核對稿</button><a href="#goal">回頭改條件 ↑</a><a href="/settlement/">排換屋收支</a></nav>
+</section>
+<footer><p><strong>談之前，再分清楚兩件事</strong>　如果買方通知可能延後撥款，先到<a href="/policy/">政策查核</a>核對適用條件，再修正入帳日、重排<a href="/settlement/">換屋時序</a>。若只改撥款日，交屋與入住日期都沒變，住宿空窗就不變。</p>
+<p>淨收依輸入的售價減去各筆扣款。倒推售價假設扣款不變，若費用隨售價調整請重新計算。資料程度由您自行標記，本頁不核驗憑證，試算不代表付款保證、協議成立或法律判斷。</p>
+<p>僅在本頁運算，不儲存、不上傳。請勿輸入個資，列印稿含金額及日期，請妥善保管。</p>
+<nav><a href="/">官網首頁</a><a href="/tools.html">其他工具</a><a href="/anxin-city/">安心城</a></nav></footer></div>
+<script>
+'use strict';
+const id=x=>document.getElementById(x);
+const fmt=n=>(n/10000).toLocaleString('zh-TW',{maximumFractionDigits:4});
+const money=n=>fmt(n)+' 萬元';
+function amount(s){
+ const v=s.trim();
+ if(!/^\d{1,8}(?:\.\d{1,4})?$/.test(v))return null;
+ const [a,b='']=v.split('.');
+ return Number(a)*10000+Number(b.padEnd(4,'0'))
+}
+function dateOK(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&s>='1900-01-01'&&s<='2200-12-31'&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s}
+const costs=[['debt','原貸清償'],['tax','稅款'],['fee','仲介及其他服務費'],['misc','搬遷及其他支出'],['rent','回租總支出']];
+const statuses=['待確認','估計','已知'];
+const dateInput=(k,label)=>`<label>${label}<input type="date" id="${k}" min="1900-01-01" max="2200-12-31" autocomplete="off"></label>`;
+const level=(k,label)=>`<label>${label}<select id="${k}" autocomplete="off">${statuses.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></label>`;
+const deduction=(k,label)=>`<fieldset><legend>${label}</legend><div class="pair"><label>金額（萬元）<input type="text" inputmode="decimal" id="${k}" autocomplete="off"></label>${level(k+'S','依據')}</div></fieldset>`;
+const keys=['A','B'];
+id('plans').innerHTML=keys.map(k=>`<section class="card plan" id="plan${k}" aria-labelledby="head${k}"><div class="section-title"><span class="letter" aria-hidden="true">${k}</span><h2 id="head${k}">方案 ${k} 的售屋條件</h2></div>
+<div class="pair sub"><label>成交價（萬元）<input id="${k}price" type="text" inputmode="decimal" autocomplete="off"></label>${dateInput(k+'receipt','淨款可用日')}</div>
+<div class="pair sub">${level(k+'evidence','入帳日依據')}${dateInput(k+'close','原交屋日')}</div>
+<h3 class="sub">交屋後，當天搬走嗎？</h3>
+<div class="pair"><label>搬遷方式<select id="${k}stay" autocomplete="off"><option value="now">交屋日搬離</option><option value="later">試談回租</option></select></label>${dateInput(k+'leave','回租後搬離日')}</div>
+<div id="${k}rentbox" hidden>${deduction(k+'rent','回租總支出')}</div>
+<h3 class="sub">逐筆核對扣款</h3><p class="help">金額填好後，請選「估計」或「已知」。標成「待確認」的金額會留在欄內，暫不計入。</p>
+${costs.slice(0,4).map(([key,label])=>deduction(k+key,label)).join('')}
+<p class="err" id="${k}err"></p><nav>${k==='A'?'<a href="#planB">接著填方案 B ↓</a>':''}<a href="#result">看比較結果 ↓</a></nav>
+</section>`).join('');
+let mode='demo';
+const dateVal=k=>dateOK(id(k).value)?id(k).value:null;
+const days=(later,earlier)=>(Date.parse(later)-Date.parse(earlier))/86400000;
+const prior=d=>new Date(Date.parse(d)-86400000).toISOString().slice(0,10);
+const diff=(a,b,unit)=>a===b?'兩案相同':(a>b?'A':'B')+' 多 '+unit(Math.abs(a-b));
+function read(k,goal){
+ const val=name=>id(k+name).value;
+ const later=val('stay')==='later';
+ id(k+'leave').disabled=!later;
+ id(k+'rentbox').hidden=!later;
+ const price=amount(val('price'))||null;
+ const receipt=dateVal(k+'receipt'),close=dateVal(k+'close'),end=later?dateVal(k+'leave'):close;
+ const evidence=receipt?Number(val('evidence')):0;
+ const pending=[],records=[],errors=[],ask=[];
+ let known=0,estimate=0,hasEstimate=false,knownCount=0;
+ if(!price){ask.push('成交價可否取得明確報價？');if(val('price'))errors.push('成交價須大於 0。')}
+ for(const [key,label] of costs){
+  if(key==='rent'&&!later)continue;
+  const value=amount(val(key)),s=Number(val(key+'S'));
+  if(!s||value===null){
+   pending.push(label);records.push(label+' 待確認');
+   if(value===null&&val(key))errors.push(label+'的金額格式請重填。');
+  }else{
+   if(s===1){estimate+=value;hasEstimate=true}else{known+=value;knownCount++}
+   records.push(label+' '+money(value)+'（'+statuses[s]+'）');
+  }
+ }
+ if(pending.length)ask.push(pending.join('、')+'還要向誰核對？何時能拿到金額明細？');
+ if(hasEstimate)ask.push('哪些估計費用會隨成交價變動？可以事先取得報價或結算單嗎？');
+ const total=pending.length?null:known+estimate;
+ const net=total===null||price===null?null:price-total;
+ const minimum=goal.target===null||total===null?null:total+goal.target;
+ const qualifier=hasEstimate?'估計':'按已知扣款試算';
+ let cash=null;
+ if(!receipt||!evidence)ask.push('買方及承辦人能否確認淨款何時可動用，還缺哪些文件？');
+ if(receipt&&evidence===1)ask.push('預計入帳日有何依據？若撥款延遲，能否先約定通知與替代安排？');
+ if(receipt&&goal.due&&receipt>goal.due)ask.push('能否在 '+goal.due+' 前提前收款，或另談下一筆支出的付款日？');
+ if(receipt&&receipt===goal.due)ask.push('入帳與用款同日，哪一筆先完成？若跨日，備案是什麼？');
+ if(net!==null&&evidence&&goal.due)cash=receipt<=goal.due?Math.max(0,net):0;
+ if(net!==null&&net<0)ask.push('淨收為負，另需補足 '+money(-net)+' 的來源與時點能否確認？');
+ if(net!==null&&goal.target!==null&&net<goal.target)ask.push('淨收距目標差 '+money(goal.target-net)+'，能否重談售價或費用？');
+ let nights=null;
+ if(later){
+   if(end&&close&&end<=close)errors.push('回租後搬離日必須晚於原交屋日。');
+   ask.push('買賣雙方是否同意回租？租金、使用期間、點交、費用與返還方式能否逐項寫清楚？');
+ }
+ if(close&&end&&(!later||end>close)&&goal.home)nights=Math.max(0,days(goal.home,end));
+ if(nights===null)ask.push('原交屋、搬離與新住處入住日期可否一起核對？');
+ if(nights>0)ask.push('這 '+nights+' 晚可否另找住處，或與買方協商延後搬離？費用已列入了嗎？');
+ if(!ask.length)ask.push('買方與承辦人能否逐項確認付款條件、結算明細與點交時間？');
+ id(k+'err').textContent=errors.join(' ');
+ return {k,price,receipt,evidence,close,end,later,nights,net,cash,minimum,known,knownCount,estimate,hasEstimate,pending,records,qualifier,ask};
+}
+function show(a,g){
+ const {k,net,cash,receipt,close,end,nights}=a;
+ const text=[];
+ function put(t,c=''){text.push(`<p class="${c}">${t}</p>`)}
+ text.push('<h3>方案 '+k+' ・ '+(a.price===null?'成交價待填':'成交價 '+money(a.price))+'</h3>');
+ text.push('<strong class="'+(net!==null&&net<0?'negative':'')+'">'+(net===null?'淨收待核':'淨收 '+money(net))+'</strong>');
+ put(a.pending.length?'未扣項目待確認　'+a.pending.join('、'):a.qualifier+'，含下列扣款。',a.pending.length?'negative':'note');
+ put('扣款依據　'+a.knownCount+' 筆已知、'+(a.records.length-a.knownCount-a.pending.length)+' 筆估計、'+a.pending.length+' 筆待確認。','note');
+ put('已知小計 '+(a.knownCount?money(a.known):'尚無')+' ｜ 估計小計 '+(a.hasEstimate?money(a.estimate):'尚無'));
+ put(a.records.join('、'),'note');
+ put(a.minimum===null?'補齊扣款與目標後可倒推售價。':'若扣款不變，目標淨收對應售價至少 '+money(a.minimum)+'。');
+ text.push('<h4>這筆錢趕得上嗎？</h4>');
+ put('淨款可用日　'+(receipt||'未填')+'（'+statuses[a.evidence]+'）');
+ if(receipt&&g.due){
+   const lag=days(receipt,g.due);
+   put((lag===0?'與期限同日':(lag>0?'晚 ':'早 ')+Math.abs(lag)+' 天')+(a.evidence===0?'，日期待核。':'。'),lag>=0?'negative':'');
+ }
+ if(cash===null)put('期限內可用金額待核。請補淨收、期限及入帳日依據。');
+ else{
+   put('依此時程，期限內可用 '+money(cash)+'。');
+   if(g.target!==null)put(cash<g.target?'期限內還差 '+money(g.target-cash)+'。':'足以達成目標，餘 '+money(cash-g.target)+'。',cash<g.target?'negative':'');
+ }
+ text.push('<h4>搬家前後住哪裡？</h4>');
+ put('原交屋 '+(close||'未填')+' → '+(a.later?'試談回租至 '+(end||'未填'):'當日搬離'));
+ put(nights===null?'空窗待核，請確認日期。':nights>0?'住宿空窗 '+nights+' 晚（'+end+' 晚至 '+prior(g.home)+' 晚）。':'住宿空窗 0 晚，請核對實際入住時間。',nights?'negative':'');
+ text.push('<h4>可帶回協商的問題</h4><ol class="advice">'+a.ask.map(s=>'<li>'+s+'</li>').join('')+'</ol>');
+ const box=id('r'+k);
+ box.innerHTML=text.join('')+'<div class="screen"><button type="button">選取方案 '+k+' 協商問題</button><small role="status">可自行複製後再傳送，請先確認內容。</small></div>';
+ box.querySelector('button').onclick=()=>{
+   const range=document.createRange(),selection=window.getSelection();
+   if(!selection)return;
+   range.selectNodeContents(box.querySelector('ol'));selection.removeAllRanges();selection.addRange(range);
+   box.querySelector('small').textContent='已選取問題。可按 Ctrl / ⌘ + C 或使用手機的複製功能。';
+ };
+}
+function update(){
+ const goal={target:amount(id('target').value),due:dateVal('due'),home:dateVal('home')};
+ for(const input of document.querySelectorAll('input')){
+  const bad=input.type==='date'?input.validity.badInput||input.value&&!dateOK(input.value):input.value&&(amount(input.value)===null||input.id.endsWith('price')&&!amount(input.value));
+  input.setAttribute('aria-invalid',bad?'true':'false');
+ }
+ const [a,b]=keys.map(k=>read(k,goal));
+ show(a,goal);show(b,goal);
+ const compare=[];
+ if(a.net===null||b.net===null)compare.push('兩案尚不能比較淨收，待確認的扣款不會當成 0。');
+ else compare.push('最終淨收，'+diff(a.net,b.net,money)+'。');
+ if(a.cash!==null&&b.cash!==null)compare.push('期限內可用現金，'+diff(a.cash,b.cash,money)+'。');
+ else compare.push('期限內可用現金尚待核對。');
+ if(a.nights!==null&&b.nights!==null)compare.push('住宿空窗，'+diff(a.nights,b.nights,x=>x+' 晚')+'。');
+ if([a,b].some(x=>x.hasEstimate||x.evidence===1))compare.push('含估計資料，請再核實。');
+ id('compare').textContent=compare.join('');
+ id('goals').textContent='目標淨收 '+(goal.target===null?'待填':money(goal.target))+' ｜ 最晚可用日 '+(goal.due||'待填')+' ｜ 可入住日 '+(goal.home||'待填');
+ for(const el of [id('mode'),id('outMode')]){
+  el.textContent={demo:'示範數字，非實際報價',mixed:'修改自示範，請逐欄確認',own:'自行填寫'}[mode];
+  el.classList.toggle('own',mode==='own');
+ }
+}
+function load(example,first=false){
+ if(!first&&mode!=='demo'&&!window.confirm('會取代兩個方案和目標，確定繼續嗎？'))return;
+ mode=example?'demo':'own';
+ for(const el of document.querySelectorAll('input,select')){if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''}
+ if(example){
+  id('target').value='700';id('due').value='2027-04-18';id('home').value='2027-04-23';
+  keys.forEach((k,i)=>{
+   for(const [key,value] of Object.entries({price:i?'1380':'1400',receipt:i?'2027-04-16':'2027-04-24',close:i?'2027-04-17':'2027-04-24',evidence:i?'2':'1',debt:'540',tax:'80',fee:'36',misc:'4',debtS:'2',taxS:'1',feeS:'2',miscS:'1'}))id(k+key).value=value;
+  });
+ }
+ update();
+ if(!first)id('target').focus();
+}
+document.addEventListener('input',e=>{if(mode==='demo')mode='mixed';update()});
+document.addEventListener('change',e=>{if(mode==='demo')mode='mixed';update()});
+id('reset').onclick=()=>load(false);id('demo').onclick=()=>load(true);id('print').onclick=()=>window.print();
+load(true,true);
+</script></body></html>

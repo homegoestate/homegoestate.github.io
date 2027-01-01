@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<!-- HG:public -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-dVYqr6cvhqft6X5Eyg2UMWai2sF6cd9ecw/5/6eHbg4=' 'sha256-ggsVji5gEgPWts+Xl6eF51mpYyjmQhOUP8pNkIoxSOI='; script-src-attr 'none'; style-src 'self' 'sha256-bsqU0Dma2KaMnqqxk+O8qQ+51vjO5jLbjO70nb4Okns='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>整批交屋異動核對｜宏國地政｜易丞地政</title>
+<meta name="description" content="核對建案交屋前的車位互換、貸款重核、文件更版及全棟持分異動。依流水序號找出重複項目並預覽不同範圍的核對草稿。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#1e3939;font:16px/1.65 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1130px;margin:auto;padding:0 20px}
+header,.between,.row,.tabs,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.between{justify-content:space-between}header{padding-top:22px;padding-bottom:20px}
+a{color:#155b52;text-decoration:none}a:hover{text-decoration:underline}a.brand{font-weight:750;font-size:16px;letter-spacing:.06em;color:#173e3c}nav{display:flex;gap:16px;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.9vw,40px);line-height:1.3;margin-bottom:9px;letter-spacing:.02em}h2{font-size:20px;line-height:1.4;margin-bottom:8px}h3{font-size:16px}
+small,.muted,.note{font-size:14px;color:#526869;line-height:1.65}.note{margin-top:9px}
+.hero{display:grid;grid-template-columns:1fr minmax(235px,31%);align-items:center;gap:20px;color:#fcfffa;background:linear-gradient(110deg,#113938,#13574f);padding:clamp(20px,3.5vw,38px);border-radius:20px}
+.hero p{color:#d4eae1;max-width:560px}.eyebrow{color:#f1d6a3;letter-spacing:.12em;font-size:13px;font-weight:700;margin-bottom:9px}
+#summary{padding:16px 20px;border:1px solid #ffffff42;border-radius:14px;background:#ffffff0d}#summary span{font-size:14px;color:#def4ec}#summary strong{display:block;font-size:clamp(28px,3vw,36px);line-height:1.4;color:white}#summary small{color:#f8e4b8}
+.box{background:#fff;border:1px solid #d9e1dc;border-radius:17px;padding:clamp(15px,2.3vw,24px);margin-top:16px;min-width:0}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.cols{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+button,input,select{font:inherit;color:#163e3d;max-width:100%;border-radius:9px;border:1px solid #a8c0bc;background:#fff;min-height:43px;padding:7px 10px;line-height:1.45}
+button,select{cursor:pointer}button{font-size:15px;font-weight:600}button:hover:enabled{border-color:#185a4e;background:#edf6f0}
+button:disabled{opacity:.55;cursor:not-allowed}button.primary,button[aria-pressed=true],button.primary:hover:enabled,button[aria-pressed=true]:hover{background:#156456;color:#fff;border-color:#156456}
+input{width:86px}input[type=number]{appearance:textfield;font-size:16px}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:#156456;flex-shrink:0}
+:focus-visible{outline:3px solid #c1791a;outline-offset:3px}
+label{font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row{gap:8px;margin:11px 0 0}.tabs{gap:6px;margin:13px 0}.tabs button{flex:1}
+.line{padding:16px 0;border-top:1px solid #e2e8e4}.line:last-child{padding-bottom:0}.line:first-of-type{margin-top:13px}
+.line select{font-size:15px}summary{cursor:pointer;color:#22574c;font-size:14px;font-weight:600}
+#pairs{display:flex;gap:7px;flex-wrap:wrap;max-height:154px;overflow:auto}#pairs button{font-size:14px;background:#fff5df;border-color:#dfc696;min-height:40px;margin-top:7px}
+.tag{background:#e5f0ea;color:#14614d;border-radius:7px;padding:4px 9px;font-size:13px;font-weight:650}
+.list{margin-top:9px;max-height:108px;overflow:auto;font-size:14px;color:#365555;overflow-wrap:anywhere}
+.legend{gap:6px;margin:13px 0}.legend span{padding:3px 7px;border-radius:6px;font-size:13px}.legend span,.unit{background:#edf1ed;color:#425c5b}.unit{border:1px solid transparent;text-align:center;min-height:37px;border-radius:6px;padding:4px 0;font-weight:650;font-size:14px}
+.swap,.legend .swap{background:#fce2b6;color:#674109}.loan,.legend .loan{background:#d8eafc;color:#234f72}.doc,.legend .doc{background:#eae1fa;color:#5a397f}.multi,.legend .multi{background:#146355;color:white}.all,.legend .all{box-shadow:inset 0 0 0 2px #ad5224}
+#units{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));max-height:392px;overflow:auto;gap:5px;margin-bottom:12px}
+#stats{font-size:15px;margin-top:12px}#alerts{background:#fff3d9;border-left:3px solid #b97419;font-size:15px;padding:10px 13px;border-radius:4px;color:#684619;margin-top:12px}
+#alerts.ready{background:#eaf5ee;border-color:#277b5e;color:#155849}
+#draft{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;line-height:1.75;background:#f4f7f5;border:1px dashed #b9cdc5;padding:14px;border-radius:10px;max-height:320px;overflow:auto;margin:11px 0}
+#consent{flex-wrap:nowrap;align-items:flex-start;margin:13px 0}#consent input{margin-top:2px}.sub{font-size:14px;color:#4f6664}.action{width:100%}
+#message{color:#8f4214;font-size:14px;margin-top:7px}#message:empty{margin:0}
+footer{padding-top:18px;padding-bottom:32px;font-size:14px;color:#4b6563}
+[hidden]{display:none!important}noscript{display:block;padding:12px;background:#fff0cc}
+@media(max-width:840px){.grid{grid-template-columns:1fr;gap:0}.hero{grid-template-columns:1fr;gap:16px}#summary{padding:12px 16px}#summary strong{display:inline;margin-left:12px}#summary small{display:block}.tabs button{flex:1 0 auto}}
+@media(max-width:530px){main,header,footer{padding-left:12px;padding-right:12px}header{padding-top:14px;padding-bottom:14px;gap:4px}a.brand{font-size:15px}nav{font-size:13px;gap:9px}.hero{padding:18px}.hero p{font-size:15px}#units{gap:3px}.unit{font-size:12px;min-height:33px;line-height:2}.row{gap:6px}.row input{width:72px;padding:6px}button{font-size:14px}.tabs button{padding:7px 8px}.box{padding:15px}.line select{font-size:14px}.between{gap:7px}.cols{grid-template-columns:1fr}}
+@media(max-width:385px){#units{grid-template-columns:repeat(6,minmax(0,1fr))}.row input{width:67px}#summary strong{font-size:24px}}
+@media print{body>*{display:none!important}body:before{content:"請使用頁面內的純文字下載，僅保留已核對的交付範圍。"}}
+</style><link rel="canonical" href="https://homegoestate.github.io/handover/">
+<meta property="og:title" content="整批交屋異動核對｜宏國地政｜易丞地政">
+<meta property="og:description" content="核對建案交屋前的車位互換、貸款重核、文件更版及全棟持分異動。依流水序號找出重複項目並預覽不同範圍的核對草稿。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://homegoestate.github.io/handover/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:title" content="整批交屋異動核對｜宏國地政｜易丞地政">
+<meta name="twitter:description" content="核對建案交屋前的車位互換、貸款重核、文件更版及全棟持分異動。依流水序號找出重複項目並預覽不同範圍的核對草稿。">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "整批交屋異動核對｜宏國地政｜易丞地政", "url": "https://homegoestate.github.io/handover/", "description": "核對建案交屋前的車位互換、貸款重核、文件更版及全棟持分異動。依流水序號找出重複項目並預覽不同範圍的核對草稿。", "inLanguage": "zh-Hant-TW"}</script>
+</head>
+<body>
+<header><a class="brand" href="/">宏國地政｜易丞地政</a><nav><a href="/">首頁</a><a href="/services.html">專業服務</a></nav></header>
+<main>
+<div class="hero">
+<div><div class="eyebrow">建商服務　／　交屋準備</div><h1>整批交屋異動核對</h1><p>換車位、重核貸款、文件更版同時發生時，先找出需要回頭核對的戶別，再按交接對象整理草稿。</p></div>
+<div id="summary" aria-live="polite"><span>待核對戶數</span><strong id="total">—</strong><small id="summaryNote">準備中</small></div>
+</div>
+<noscript>本工具需要 JavaScript 進行本機試算，請開啟後再使用。</noscript>
+<div class="box">
+<div class="between"><h2>01　設定批次</h2><span id="mode" class="tag">60 戶示例</span></div>
+<p class="muted">只用 1 到總戶數的流水序號，切勿填入姓名、門牌或案件編號。試算在裝置上完成。建立空白批次或重設會清除現有輸入，重新載入即回到示例。</p>
+<div class="row"><label>總戶數<input id="size" type="number" step="1" min="1" max="999" inputmode="numeric" value="60" autocomplete="off"></label><button id="blank" class="primary">建立空白批次</button><button id="demo">重設 60 戶示例</button></div>
+<div class="row" id="scenarios"><small>快速試算</small><button data-preset="basic">原始變動</button><button data-preset="files">另加文件更版</button><button data-preset="whole">全棟分母變動</button></div><p class="note" id="caption">先試 6 戶換位、14 戶重核貸款。另可加入文件更版及整棟變更。</p>
+</div>
+<div class="grid">
+<div class="box">
+<h2>02　逐項核對異動</h2><p class="muted">每項都要確認。空白批次的「待確認」不會算作沒有異動。</p>
+<div id="settings"></div>
+</div>
+<div>
+<div class="box">
+<div class="between"><h2>03　影響範圍</h2><span class="tag" id="population"></span></div>
+<div id="alerts" role="status"></div>
+<p id="stats"></p>
+<div class="legend"><span class="swap">換位</span><span class="loan">核貸</span><span class="doc">文件</span><span class="multi">多項</span><span class="all">全棟</span><span>無已知異動</span></div>
+<div id="units" aria-label="各戶影響圖" tabindex="0"></div>
+<details><summary>逐戶查看異動原因</summary><div class="list" id="affected"></div></details>
+<p class="note">只有共用文件本身更版，才把相關戶別列入文件異動。持分分母影響全棟時，必須全棟重核。原表、各戶持分與全棟總量仍須人工勾稽。</p>
+</div>
+<div class="box">
+<h2>04　交付草稿</h2>
+<p class="muted">先核實收件人與可見範圍。僅在本頁預覽，工具不驗證身分、不發送文件。下載的唯讀內容仍可被複製，請自行保管。</p>
+<div class="tabs" id="roles"><button aria-pressed="true" data-view="batch">建商彙總</button><button aria-pressed="false" data-view="scope">受任範圍</button><button aria-pressed="false" data-view="single">單戶核對</button></div>
+<div id="scope" hidden><p class="sub">只加入本次已核實可交付的流水序號。可分段加入，按「移除」排除不相連戶別。</p><div id="scopeInputs"></div><div class="list" id="scopeList"></div></div>
+<div id="single" hidden><label>指定序號<input type="number" min="1" step="1" inputmode="numeric" autocomplete="off" id="one"></label></div>
+<pre id="draft" aria-live="polite"></pre>
+<label id="consent"><input id="confirm" type="checkbox" autocomplete="off">我已核實交付範圍，確認只包含本次需要的內容。</label>
+<button class="primary action" id="save" disabled>下載這一份純文字稿</button>
+<p id="message" role="status"></p>
+</div></div></div>
+</main><footer>本工具只整理異動範圍，不變更原始名冊、產權、銀行資料或授權。所有試算與交付稿均須由承辦及受任地政士核定。下載檔留在裝置，請依內部規範保存或移除。<div class="row"><a href="/services.html">了解建商與地政服務 →</a></div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), fields=['swap','loan','doc','all'], captions=['車位互換','重核貸款','共用文件更版','持分分母影響全棟'];
+let n=60,pairs=[], loan=new Set(),doc=new Set(),scope=new Set(),role='batch',isDemo=true,verified=false;
+function inputHTML(id,label){return '<label>'+label+'<input type="number" id="'+id+'" min="1" step="1" inputmode="numeric" autocomplete="off"></label>'}
+function editor(k){
+ const pair=k==='swap',a=pair?'甲戶':'從',b=pair?'乙戶':'至';
+ return '<div class="row">'+inputHTML(k+'A',a)+inputHTML(k+'B',b)+'<button id="'+k+'Add">'+(pair?'配對':'加入')+'</button>'+(pair?'':'<button id="'+k+'Del">移除</button>')+'</div>'+
+ '<p class="note">'+(pair?'一戶只能參與一組。按下既有配對可將兩戶一起移除。':'單一戶只填起點。上下限都包含在內，重複加入只算一次。')+'</p><p role="status" id="'+k+'Err" class="note"></p>';
+}
+$('settings').innerHTML=fields.map((k,i)=>'<div class="line"><div class="between"><h3>'+captions[i]+'</h3><select id="'+k+'" aria-label="'+captions[i]+'"><option value="unknown">待確認</option><option value="yes">有異動</option><option value="no">無異動</option></select></div>'+
+(k==='all'?'<p class="note">個別原因仍會保留，整棟按總戶數計一次。</p>':'<div id="'+k+'Edit">'+editor(k)+(k==='swap'?'<div id="pairs"></div>':'<div class="list" id="'+k+'List"></div>')+'</div>')+'</div>').join('');
+$('scopeInputs').innerHTML=editor('scope');
+const num=id=>{const f=$(id);return f.validity.badInput||!/^\d{1,3}$/.test(f.value)?NaN:Number(f.value)};
+const pad=i=>String(i).padStart(2,'0'), ordered=s=>Array.from(s).sort((a,b)=>a-b), ledger=k=>k==='loan'?loan:k==='doc'?doc:scope;
+const yes=k=>$(k).value==='yes';
+function pending(k){return ['A','B'].some(x=>$(k+x).value!==''||$(k+x).validity.badInput)}
+function clearEdit(k){$(k+'A').value='';$(k+'B').value='';$(k+'Err').textContent=''}
+function addOrRemove(k,remove){
+ const pair=k==='swap',a=num(k+'A'),b=pair||$(k+'B').value||$(k+'B').validity.badInput?num(k+'B'):a;
+ function fail(t){$(k+'Err').textContent=t;render()}
+ if(![a,b].every(v=>v>=1&&v<=n))return fail('請填 1 至 '+n+' 的整數序號。');
+ if(!pair&&b<a)return fail('起點不能大於終點。');
+ if(pair){
+  if(a===b)return fail('請選兩個不同序號。');
+  if(pairs.some(p=>p.includes(a)||p.includes(b)))return fail('序號已有配對，請先移除原組。');
+  pairs.push([a,b]);
+ }else{
+  const s=ledger(k);
+  for(let i=a;i<=b;i++)remove?s.delete(i):s.add(i);
+ }
+ clearEdit(k);render()
+}
+function reasons(i,swaps){
+ return [yes('swap')&&swaps.has(i),yes('loan')&&loan.has(i),yes('doc')&&doc.has(i),yes('all')].map((on,j)=>on?captions[j]:'').filter(Boolean);
+}
+function stale(){
+ const list=[];
+ if(num('size')!==n)list.push('總戶數尚未套用，請建立空白批次或改回 '+n+' 戶');
+ for(let i=0;i<fields.length;i++){
+  const k=fields[i];
+  if($(k).value==='unknown')list.push(captions[i]+'待確認');
+  if(yes(k)&&k!=='all'){
+   if(pending(k))list.push(captions[i]+'有未套用的輸入');
+   if(!(k==='swap'?pairs.length:ledger(k).size))list.push(captions[i]+'尚未指定戶別')
+  }
+ }
+ return list;
+}
+function render(){
+ $('confirm').checked=false;$('message').textContent='';
+ for(let k of fields.slice(0,3))$(k+'Edit').hidden=!yes(k);
+ $('pairs').replaceChildren();
+ pairs.forEach((r,i)=>{let bt=document.createElement('button');bt.textContent=pad(r[0])+' ↔ '+pad(r[1])+' ×';bt.setAttribute('aria-label','移除 '+r[0]+' 與 '+r[1]+' 的換位組');bt.onclick=()=>{pairs.splice(i,1);render()};$('pairs').append(bt)});
+ for(let k of ['loan','doc','scope'])$(k+'List').textContent='已選 '+ledger(k).size+' 戶　'+ordered(ledger(k)).map(pad).join('、');
+ const sw=new Set(pairs.flat()),allRows=Array.from({length:n},(_,ix)=>reasons(ix+1,sw)),ids=allRows.map((l,i)=>l.length?i+1:0).filter(Boolean);
+ const multi=allRows.filter(l=>l.length-Number(yes('all'))>1).length,missing=stale(),count=ids.length;
+ $('population').textContent=n+' 戶｜'+(isDemo?'示例試算':'自訂批次');
+ $('total').textContent=(missing.length?'暫列 ':'')+count+' / '+n+' 戶';
+ $('summaryNote').textContent=missing.length?'僅列已套用項目，尚未確認全數條件':'另有 '+(n-count)+' 戶未列入本次異動';
+ $('alerts').textContent=missing.length?missing.join('。')+'。':'四項均已選定，重複的戶別只計一次。請人工核對原表。';
+ $('alerts').className=missing.length?'':'ready';
+ $('stats').textContent='換位 '+(yes('swap')?sw.size:0)+' 戶　核貸 '+(yes('loan')?loan.size:0)+' 戶　文件 '+(yes('doc')?doc.size:0)+' 戶。三項中有 '+multi+' 戶同時涉及多項。'+(yes('all')?' 全棟另須重核。':'');
+ $('units').replaceChildren();const frag=document.createDocumentFragment();
+ allRows.forEach((r,ix)=>{
+  const u=document.createElement('div'),i=ix+1,local=r.length-Number(yes('all'));
+  u.className='unit '+(local>1?'multi':local===0?'':fields[captions.indexOf(r[0])])+(yes('all')?' all':'');
+  u.dataset.hit=r.length?'1':'0';u.textContent=pad(i);u.title='序號 '+pad(i)+'　'+(r.join('、')||'未列入');u.setAttribute('aria-label',u.title);frag.append(u)
+ });
+ $('units').append(frag);
+ const line=i=>'序號 '+pad(i)+'　'+(allRows[i-1].join('、')||'本輪未列入異動');
+ $('affected').textContent=ids.map(line).join('。')||'尚無已選的異動戶。';
+ $('scope').hidden=role!=='scope';$('single').hidden=role!=='single';
+ if(role==='scope'&&(!scope.size||pending('scope')))missing.push('請確認受任戶別並套用輸入');
+ const one=num('one');
+ if(role==='single'&&!(one>=1&&one<=n))missing.push('請填入有效單戶序號');
+ verified=!missing.length;$('save').disabled=true;$('confirm').disabled=!verified;
+ if(!verified){$('draft').textContent='暫停產生草稿。'+missing.join('。')+'。';return}
+ let lines=['宏國地政｜易丞地政　交屋異動核對稿'+(isDemo?'（示例）':'')];
+ if(role==='batch'){
+  lines.push('建商彙總｜本批 '+n+' 戶，需重核 '+count+' 戶。','未列入異動 '+(n-count)+' 戶。',yes('all')?'整棟重核，需勾稽分母與全部持分。':'依核定原表及異動紀錄逐一勾稽。','請確認交付日與批次範圍。');
+ }else{
+  if(role==='scope'){let seq=ordered(scope);lines.push('受任範圍核對｜指定 '+seq.length+' 戶，需重核 '+seq.filter(i=>allRows[i-1].length).length+' 戶。',...seq.map(line))}
+  else lines.push('單戶核對',line(one));
+  if((role==='single'?[one]:ordered(scope)).some(i=>sw.has(i)))lines.push('車位互換須成組核對及復原，請洽承辦確認。');
+ }
+ lines.push('依目前手動標記整理，非核定結果。原件及對應版本仍須人工核對。');
+ $('draft').textContent=lines.join('\n');
+}
+fields.forEach(k=>{$(k).onchange=()=>{
+ if(k!=='all'&&!yes(k)){
+  if((k==='swap'?pairs.length:ledger(k).size)||pending(k)){
+   if(!window.confirm('這會清除此項所有已選戶別和未套用輸入。確定繼續？')){$(k).value='yes';render();return}
+  }
+  if(k==='swap')pairs=[];else ledger(k).clear();clearEdit(k)
+ }
+ render()
+}});
+for(let k of ['swap','loan','doc','scope']){
+ $(k+'Add').onclick=()=>addOrRemove(k,false);if(k!=='swap')$(k+'Del').onclick=()=>addOrRemove(k,true);
+ for(let x of ['A','B'])$(k+x).oninput=()=>{$(k+'Err').textContent='';render()}
+}
+$('one').oninput=$('size').oninput=render;
+function changeRole(v){role=v;document.querySelectorAll('[data-view]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===role)));render()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>changeRole(b.dataset.view));
+function reset(demo,initial=false,preset="basic"){
+ let count=demo?60:num('size');if(!(count>=1&&count<=999)){$('size').focus();window.alert('請輸入 1 到 999 的整數戶數。');return}
+ if(!initial&&!window.confirm('建立新批次會清空本頁目前的設定。確定繼續？'))return;
+ n=count;isDemo=demo;$('size').value=n;$('scenarios').hidden=!demo;
+ $('mode').textContent=demo?'示例模式':'自訂模式';
+ $('caption').textContent=demo?'原始示例有 6 戶換位、14 戶重核貸款，重疊 2 戶。切換快速試算可觀察 19、20 戶共用文件及全棟分母更動的差異。':'目前 '+n+' 戶，請確認四項異動。調整總戶數時需建立空白批次。';
+ const active=preset==='whole'?4:preset==='files'?3:2; fields.forEach((k,i)=>$(k).value=demo?(i<active?'yes':'no'):'unknown');
+ pairs=demo?[[1,2],[3,4],[5,6]]:[];loan=new Set(demo?Array.from({length:14},(_,i)=>i+5):[]);doc.clear();scope.clear();if(demo&&active>=3){doc.add(19);doc.add(20)}
+ for(let k of ['swap','loan','doc','scope'])clearEdit(k);
+ $('one').value='';document.querySelectorAll('input[type=number]:not(#size)').forEach(i=>i.max=n);
+ changeRole('batch')
+}
+document.querySelectorAll('[data-preset]').forEach(el=>el.onclick=()=>reset(true,false,el.dataset.preset));
+$('blank').onclick=()=>reset(false);$('demo').onclick=()=>reset(true);
+$('confirm').onchange=()=>{$('save').disabled=!verified||!$('confirm').checked};
+$('save').onclick=()=>{
+ if(!verified||!$('confirm').checked)return;
+ const text=$('draft').textContent;render();
+ if(!verified||text!==$('draft').textContent){$('message').textContent='範圍有變動，請重新核對。';return}
+ try{
+ const href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=href;a.download='交屋異動_'+({batch:'建商彙總',scope:'受任範圍',single:'單戶核對'})[role]+'_'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.txt';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(href),30000);$('message').textContent='已請瀏覽器下載，請核對裝置中的純文字稿。';
+ }catch{$('message').textContent='瀏覽器無法下載。請改用支援本機下載的瀏覽器。'}
+};
+reset(true,true);
+window.addEventListener('pageshow',event=>{if(event.persisted)reset(true,true)});
+</script></body></html>

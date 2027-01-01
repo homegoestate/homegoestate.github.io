@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8">
+<!-- HG:public -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-IQJChVpNNpmZOk29kOeOtedcz0zLEFII7RRXRKG8c9Y=' 'sha256-AikcrZI2f9DyLze+3K3jA1acUjdP5aMclZZ0OcQ9jRA='; script-src-attr 'none'; style-src 'self' 'sha256-m9EkwZZ2wk+7ofbPS3C0uQHTqh014N4VLLL56qFskzQ='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>家庭傳承會議｜宏國地政｜易丞地政</title>
+<meta name="description" content="從生活照顧、家庭備用金、分配公平、企業接班與房地使用五個角度，整理家庭成員同意分享的議題，製作可列印的會議分工單。">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#223d3b;font:16px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+main,header,footer{max-width:1070px;margin:auto;padding:0 22px}
+header,.row,.between,.nav,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,.between{justify-content:space-between}
+header{padding-top:22px;padding-bottom:18px}.brand{font-weight:750;letter-spacing:.05em}
+a{color:#155d54;text-decoration-thickness:1px;text-underline-offset:4px}header a{text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,42px);line-height:1.3;letter-spacing:.02em;margin:8px 0 13px}
+h2{font-size:21px;line-height:1.4;margin-bottom:8px}h3{font-size:17px;line-height:1.55;margin-bottom:5px}.sub,small,.nav{font-size:14px;color:#536764}
+.hero{display:grid;grid-template-columns:1.65fr 1fr;gap:24px;align-items:center;background:linear-gradient(120deg,#153f3b,#18594e);color:white;border-radius:20px;padding:clamp(20px,3.5vw,39px)}
+.hero p{color:#e3f1ec}.hero small{color:#f4d59e;letter-spacing:.11em;font-weight:650;font-size:13px}
+.scene{padding:17px 19px;border:1px solid #ffffff3b;border-radius:14px;background:#ffffff0e}.scene strong{display:block;line-height:1.55;font-size:18px;margin-top:6px}
+.box{margin-top:17px;background:white;border:1px solid #dde4dd;border-radius:17px;padding:clamp(16px,2.4vw,25px)}
+.tag,.tag2{font-size:13px;font-weight:650;color:#185849;background:#e1f2e9;padding:4px 9px;border-radius:7px}
+.tag2{background:#ffefd3;color:#744606}
+.actions{margin-top:13px}.actions button{flex:1 1 auto}.split{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:17px}
+button,select{font:inherit;line-height:1.45;border-radius:9px;border:1px solid #aabcb6;background:white;color:#17483f;padding:9px 12px;min-height:43px;max-width:100%;cursor:pointer}
+button{font-weight:650;font-size:15px}select{display:block;width:100%;margin-top:4px;min-width:0}
+button:hover:enabled{background:#f0f7f2;border-color:#25745f}button.primary,button.primary:hover:enabled,button[aria-pressed=true]{background:#176252;color:white;border-color:#176252}
+button:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid #bf7b1e;outline-offset:3px}
+label{font-size:14px;min-width:0}input[type=checkbox]{flex-shrink:0;width:20px;height:20px;accent-color:#176252;margin:2px 0 0}.check{display:flex;align-items:flex-start;gap:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0}.front{padding:15px;background:#f4f7f3;border:1px solid #e4eae4;border-radius:12px;margin-top:15px}
+.explain{margin-top:14px;border-left:3px solid #cc9d52;padding:11px 14px;background:#fff7e9;font-size:15px;color:#684a2a}
+#review{margin-top:13px}#review>div{border-bottom:1px solid #e6ebe7;padding:10px 0}#review>div:last-child{border:none}
+#matches{display:grid;grid-template-columns:1fr;gap:12px;margin-top:15px}
+.contrast{border:1px solid #dae7e1;padding:14px;border-radius:10px;background:#fdfefc}.contrast p+p{margin-top:5px}
+.contrast strong{color:#125c4f}#agenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.job{border:1px solid #dbe5df;border-radius:12px;padding:16px}.job h3{color:#19564c}.job p{font-size:15px}.job label{display:block;margin-top:7px}
+.job .cols{margin:5px 0 10px}.job .answer{background:#edf4ef;padding:8px 11px;margin-top:10px;color:#284842;border-radius:7px}
+.status{color:#7d4b14;font-size:14px;padding:6px 0}.status:empty{display:none}.good{color:#14584a}
+.mini{padding:6px 11px;min-height:38px;font-size:14px}footer{padding-top:22px;padding-bottom:38px;font-size:14px;color:#516865}footer .row{margin:0 0 10px;gap:16px}
+#paper{display:none}[hidden]{display:none!important}noscript{display:block;background:#fff3d9;padding:12px}
+@media(max-width:840px){.hero,.split{grid-template-columns:1fr}.split{gap:0}.hero{gap:17px}.scene{padding:12px 15px}.scene strong{font-size:16px}#agenda{grid-template-columns:1fr}}
+@media(max-width:520px){header,main,footer{padding-left:12px;padding-right:12px}header{gap:5px;padding-top:15px;padding-bottom:15px}.brand{font-size:15px}.hero{padding:19px}.hero p{font-size:15px}.box{padding:15px}button{font-size:14px}.cols{gap:8px}select{padding:8px}.front,.job{padding:12px}.nav{font-size:13px}.nav a{margin-right:4px}.between{gap:6px}}
+@media(max-width:400px){.cols{grid-template-columns:1fr}.actions{gap:6px}.actions button{padding:8px 9px}}
+@page{size:A4;margin:16mm}
+@media print{body{background:white;font-size:11pt;color:#162f2c;line-height:1.5}main,header,footer{display:none!important}#paper{display:block}#paper h1{font-size:20pt}#paper h2{font-size:13pt;margin-top:9pt}#paper article{border-top:1px solid #bbb;break-inside:avoid;margin-top:8pt;padding-top:4pt}#paper p{margin:3pt 0}#paper small{font-size:10pt}}
+#pairLabel{display:block;margin-top:12px}</style>
+<link rel="canonical" href="https://homegoestate.github.io/family-plan/">
+<meta property="og:title" content="家庭傳承會議｜宏國地政｜易丞地政">
+<meta property="og:description" content="從生活照顧、家庭備用金、分配公平、企業接班與房地使用五個角度，整理家庭成員同意分享的議題，製作可列印的會議分工單。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://homegoestate.github.io/family-plan/">
+<meta property="og:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:image" content="https://homegoestate.github.io/assets/og/tools.jpg">
+<meta name="twitter:title" content="家庭傳承會議｜宏國地政｜易丞地政">
+<meta name="twitter:description" content="從生活照顧、家庭備用金、分配公平、企業接班與房地使用五個角度，整理家庭成員同意分享的議題，製作可列印的會議分工單。">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "家庭傳承會議｜宏國地政｜易丞地政", "url": "https://homegoestate.github.io/family-plan/", "description": "從生活照顧、家庭備用金、分配公平、企業接班與房地使用五個角度，整理家庭成員同意分享的議題，製作可列印的會議分工單。", "inLanguage": "zh-Hant-TW"}</script>
+</head><body>
+<header><a class="brand" href="/">宏國地政｜易丞地政</a><nav class="nav"><a href="/">首頁</a><a href="/tools.html">免費工具</a><a href="/policy/">政策導讀</a></nav></header>
+<main>
+<section class="hero"><div><small>家庭傳承　／　會前準備</small><h1>先談要守住的生活</h1><p>把在世照顧、家庭資金、分配公平、企業接班與房地使用放在同一場對話。從彼此在意的事情，整理出下一次會議前誰先做什麼。</p></div>
+<div class="scene"><small id="mode">虛構示例</small><strong id="opening">示例家庭希望保留原居生活，同時也要預備一筆照顧金。</strong></div></section>
+<noscript>請開啟 JavaScript 以整理議題和製作討論單。</noscript>
+<div class="box">
+<div class="between"><h2>選擇使用方式</h2><div class="row"><button class="primary" id="clear">從空白開始</button><button id="example">重看示例</button></div></div>
+<p class="sub">每個視角各挑一或兩個議題。只放入已同意共同討論的內容。全程不填姓名、財產明細或金額。此頁沒有身分隔離，共用畫面可看到已加入的選項。重新整理後會回到示例。</p>
+</div>
+<div class="split">
+<section class="box">
+<h2>01　從不同視角提問</h2>
+<p class="sub">視角可以由同一人代入思考，不代表任何人已同意方案。未取得同意的議題留在私下討論。</p>
+<div class="actions" id="tabs"><button data-index="0" aria-pressed="true">生活安排</button><button data-index="1" aria-pressed="false">照顧分工</button><button data-index="2" aria-pressed="false">家庭與接班</button></div>
+<div class="front">
+<h3 id="who"></h3><p class="sub" id="ask"></p>
+<div class="cols">
+<label>最想先談<select id="first" autocomplete="off"></select></label>
+<label>也需兼顧（選填）<select id="second" autocomplete="off"></select></label>
+</div>
+<label class="check"><input type="checkbox" id="share" autocomplete="off"><span id="consent">只加入大家同意分享的議題。</span></label>
+<div class="actions"><button id="add" class="primary">加入討論</button><button id="discard">放棄編輯</button></div>
+<p class="status" id="notice" role="status"></p>
+</div>
+</section>
+<section class="box"><div class="between"><h2>02　核對會議範圍</h2><span id="howmany" class="tag"></span></div>
+<p class="sub">保留所有提出的議題。提及次數只用來辨識交集，不代表表決或決定權。</p>
+<div id="review"></div>
+<p id="overlap" class="explain" aria-live="polite"></p>
+</section>
+</div>
+<section class="box">
+<h2>03　兩個目標一起看</h2><p class="sub">先選最值得談的一對。試著問清楚彼此願意調整什麼，以及哪些安排要先請專業人員核對。</p>
+<label id="pairLabel">討論組合<select id="pair" autocomplete="off"></select></label>
+<div id="matches" aria-live="polite"></div>
+</section>
+<section class="box">
+<div class="between"><h2>04　安排會前分工</h2><span id="progress" class="tag2"></span></div>
+<p class="sub">同一個議題只列一次。每項可選一個角色及準備時間，未確認就留待商議。若變更討論範圍，請再核對分工。</p>
+<div id="agenda"></div>
+<div class="explain">討論單僅列合併議題、選定的取捨和分工草稿。不印個別視角與選擇次序。交付前仍須核對分享範圍及參與者同意。</div>
+<div class="actions"><button id="print" class="primary" disabled>列印討論單／另存 PDF</button><button id="resetTasks">清除分工</button></div><p class="status" role="status" id="ready"></p>
+</section>
+</main>
+<footer><div class="row"><a href="/inheritance-tax-issues/">遺產試算與相關議題 →</a><a href="/policy/">政策導讀 →</a><a href="/tools.html">更多試算工具 →</a></div>
+<p>連結不帶入本頁選項。此工具協助家庭整理問題，不判斷權利歸屬、稅負或法律效力。實際安排須尊重本人意願，由適當專業人員依個案核對。列印或另存的檔案請自行妥善保管。</p></footer>
+<section id="paper" aria-label="列印內容"></section>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const goals=[
+ ['在世照顧','生活地點或健康狀況改變時，誰能補位？','先列平日與臨時照顧的需求、可支援時段及缺口。'],
+ ['家庭資金','若近期有一筆支出，哪些資金可及時動用？','把可用資源按到位時間分類，圈出還要核實的支出。'],
+ ['分配公平','平均分配、照顧投入與個別需要，哪一點最難兼顧？','整理不同公平原則各一個例子，保留尚未取得共識的地方。'],
+ ['企業接班','經營責任、決策權及收益期待該如何區分？','列出日常決策、重大事項與交接期間各需誰參與。'],
+ ['房地使用','目前的居住、營業或出租需求，哪些要先維持？','整理目前用途、未來用途及仍需確認的使用安排。']
+];
+const views=[
+ ['從安排自己生活的人出發','如果未來需要更多照顧，現在最想保留哪個生活選擇？'],
+ ['從主要照顧者出發','若一個月內無法繼續原有照顧，最需要誰分擔什麼？'],
+ ['從其他家庭成員或接班人出發','哪些事情需要大家事先理解，才不會在日後交接時重新爭論？']
+];
+const pairs={
+ '01':['照顧要持續，資金要能及時到位。','若照顧支出提早出現，誰先確認可以動用的資源？','先對照照顧時段及資源到位時間，不足的月份另議。'],
+ '02':['照顧投入不同，家人對公平的理解可能不同。','若照顧工作重新分攤，原來對公平的想法還適用嗎？','把已付出的時間、預期分工及分配原則分開談。'],
+ '03':['主要照顧者也可能承擔企業決策。','公司若臨時需要決策，照顧工作誰能接替？','列出照顧和經營的兩套代理安排，分開確認。'],
+ '04':['熟悉的住所可能不適合未來的照顧需求。','保留居住習慣與改善生活動線，哪一件須優先處理？','比較原居改善與另覓合適住所各需的準備。'],
+ '12':['看似相近的價值，實際動用時間可能差很多。','若有人先需現金，有人較能等待，怎樣衡量公平？','先談資金時間差，再討論是否要調整分配想法。'],
+ '13':['家庭備用金和企業營運的需要可能同時出現。','若企業暫不分配收益，家用能支應到何時？','分開確認家庭與企業資源，避免把未確定收益視為可用現金。'],
+ '14':['保留房地用途，也可能限制可立即動用的資金。','若維持原用途，其他資源能支應近期需要嗎？','比較保留用途與調整用途的時間、支出和影響。'],
+ '23':['經營與非經營成員都可能重視公平。','管理責任、決策參與及收益期待是否要分開談？','請各方分別列出願意承擔的責任，以及希望受保障的事項。'],
+ '24':['使用房地的利益和維護成本可能由不同人承擔。','若保留某位家人的使用安排，其他人的期待與負擔怎麼處理？','分開整理使用、費用、維護和後續調整的共識。'],
+ '34':['營業據點與家庭房地安排可能互相牽動。','若接班人繼續經營，場所的使用安排可否延續？','對照企業交接時程與場所需求，列出需先與相關人核對的條件。']
+};
+const owners=['待商議','生活安排當事人','照顧協調人','家庭會議召集人','資源盤點人','企業代表','房地聯絡人','專業協作窗口'];
+const times=['待商議','會前兩週','會前一週','會前三天','下次會議當日'];
+let demo=true,answers=[],jobs={},active=0,dirty=false,ids=[],choice='';
+function options(select,items){
+ select.replaceChildren(...items.map(([key,label])=>new Option(label,key)));
+}
+function txt(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+function chooseView(index){
+ active=index;dirty=false;
+ document.querySelectorAll('[data-index]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.index===index)));
+ $('who').textContent=views[index][0];$('ask').textContent=views[index][1];
+ $('first').value=answers[index]?.[0]??'';$('second').value=answers[index]?.[1]??'';$('share').checked=false;
+ $('consent').textContent=demo?'這是虛構示例，只演練如何加入議題。':'這些議題已獲同意，可以放入本次共同討論。';
+ $('notice').textContent='';$('add').textContent=answers[index]?'更新這個視角':'加入討論';paper();
+}
+function paper(){
+ const incomplete=ids.filter(i=>!jobs[i]?.owner||!jobs[i]?.when).length;
+ $('progress').textContent='已分工 '+(ids.length-incomplete)+' / '+ids.length+' 項';
+ $('print').disabled=dirty||!ids.length;$('resetTasks').disabled=!ids.length;
+ const p=$('paper');p.replaceChildren();
+ if($('print').disabled){const msg=dirty?'有未套用的編輯，請先加入討論或放棄編輯。':'請先加入要共同討論的議題。';$('ready').textContent=msg;p.append(txt('p',msg));return}
+ $('ready').textContent=incomplete?'尚有 '+incomplete+' 項需確認，列印時會註記待商議。':'請逐項確認分工，列印前可再修改。';
+ p.append(txt('small','宏國地政｜易丞地政　家庭會議準備'),txt('h1','家庭傳承討論單'+(demo?'（虛構示例）':'（草稿）')),txt('p','會議日期　＿＿年＿＿月＿＿日　　下次確認　＿＿年＿＿月＿＿日'));
+ if(choice){p.append(txt('h2','本次取捨　'+pairName(choice)),txt('p',pairs[choice][1]),txt('p',pairs[choice][2]))}
+ for(const i of ids){
+  const a=document.createElement('article');a.append(txt('h2','□ '+goals[i][0]),txt('p',goals[i][1]),txt('p',goals[i][2]),txt('p','協調角色　'+owners[jobs[i].owner]+'　｜　準備時間　'+times[jobs[i].when]));p.append(a)
+ }
+ p.append(txt('h2','還需要一起決定的事'),txt('p','＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿'),txt('small','僅供會議討論，未代替本人意願、正式授權或法律及稅務判斷。'))
+}
+function pairName(k){return goals[+k[0]][0]+' × '+goals[+k[1]][0]}
+function match(){
+ const el=$('matches');el.replaceChildren();
+ if(!choice){el.append(txt('p',ids.length?'再加入一項議題，就能查看兩個目標的取捨。':'尚無共同討論的議題。'));paper();return}
+ const item=document.createElement('div');item.className='contrast';const v=pairs[choice];
+ item.append(txt('strong',v[0]),txt('p',v[1]),txt('p','可以先做　'+v[2]));el.append(item);paper()
+}
+function render(){
+ const count=goals.map((_,i)=>answers.filter(s=>s?.includes(i)).length);
+ ids=goals.map((_,i)=>i).filter(i=>count[i]);ids.forEach(i=>jobs[i]??={owner:0,when:0});
+ Object.keys(jobs).forEach(i=>{if(!ids.includes(+i))delete jobs[i]});
+ $('mode').textContent=demo?'虛構示例　／　可自由切換':'自行整理　／　未對外傳送';
+ $('opening').textContent=demo?'示例家庭希望保留原居生活，同時也要預備一筆照顧金。':'如果今天只能先釐清一件事，哪一件最能讓家人安心？';
+ $('howmany').textContent=answers.filter(Boolean).length+' 個視角，'+ids.length+' 個議題';
+ $('review').replaceChildren();
+ views.forEach((v,j)=>{
+  const div=document.createElement('div');div.className='between';const a=document.createElement('div');
+  a.append(txt('h3',v[0]),txt('p',answers[j]?answers[j].map(i=>goals[i][0]).join('、'):'尚未加入'));div.append(a);
+  if(answers[j]){
+   const rm=txt('button','撤回');rm.className='mini';rm.setAttribute('aria-label','撤回'+v[0]);rm.onclick=()=>{
+    if(!window.confirm('撤回後，沒有其他視角提出的議題會連同分工移除。確定撤回？'))return;
+    answers[j]=null;render();if(j===active)chooseView(j)
+   };div.append(rm)
+  }
+  $('review').append(div)
+ });
+ const mutual=ids.filter(i=>count[i]>1);
+ $('overlap').textContent=mutual.length?'兩個以上視角都提及 '+mutual.map(i=>goals[i][0]).join('、')+'。可先從這裡討論，再聽其他需求。':ids.length?'各自提到的需求都值得保留，先確認最急迫的一件。':'從左方或上方選一個視角，挑選想談的議題。';
+ const combos=Object.keys(pairs).sort().filter(k=>ids.includes(+k[0])&&ids.includes(+k[1]));
+ choice=combos.includes(choice)?choice:(combos[0]||'');$('pairLabel').hidden=!choice;
+ options($('pair'),combos.map(k=>[k,pairName(k)]));$('pair').value=choice;
+ const list=$('agenda');list.replaceChildren();if(!ids.length)list.append(txt('p','加入議題後，這裡會列出需要準備的工作。'));
+ ids.forEach(i=>{
+  const job=jobs[i],card=document.createElement('article');card.className='job';card.append(txt('h3',goals[i][0]),txt('p',goals[i][1]));
+  const p=txt('p',goals[i][2]);p.className='answer';card.append(p);
+  const cols=document.createElement('div');cols.className='cols';
+  for(const [k,name,values] of [['owner','協調角色',owners],['when','準備時間',times]]){
+   const l=txt('label',name),sel=document.createElement('select');sel.autocomplete='off';sel.id=k+i;sel.setAttribute('aria-label',goals[i][0]+name);
+   options(sel,values.map((v,j)=>[j,v]));sel.value=job[k];sel.onchange=()=>{job[k]=Number(sel.value);paper()};l.append(sel);cols.append(l)
+  }
+  card.append(cols);list.append(card)
+ });
+ match()
+}
+function init(isDemo){
+ demo=isDemo;dirty=false;answers=demo?[[0,4],[0,1],[2,3]]:[null,null,null];jobs=demo?{0:{owner:2,when:2},1:{owner:4,when:2}}:{};choice=demo?'01':'';render();chooseView(0)
+}
+for(const id of ['first','second']){
+ options($(id),[['',id==='first'?'請選擇':'先不選'],...goals.map((g,i)=>[i,g[0]])]);
+ $(id).onchange=()=>{dirty=true;$('share').checked=false;$('notice').textContent='本次修改尚未加入。';paper()}
+}
+document.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>{if(!dirty||window.confirm('切換會放棄未加入的編輯，確定切換？'))chooseView(+b.dataset.index)});
+$('discard').onclick=()=>chooseView(active);
+$('add').onclick=()=>{
+ const a=$('first').value,b=$('second').value;
+ if(!a||a===b||!$('share').checked){$('notice').textContent=!a?'請先選最想討論的議題。':a===b?'兩項請選不同議題，或把第二項留空。':'請確認可以分享後再加入。';return}
+ answers[active]=b?[+a,+b]:[+a];dirty=false;render();chooseView(active);$('notice').textContent='已加入本次討論，可切換其他視角。'
+};
+$('pair').onchange=()=>{choice=$('pair').value;match()};
+$('resetTasks').onclick=()=>{if(window.confirm('保留共同議題並清空分工，確定繼續？')){jobs={};render()}};
+for(const [id,flag] of [['clear',false],['example',true]])$(id).onclick=()=>{if(window.confirm('這會清除目前的議題與分工，確定繼續？'))init(flag)};
+$('print').onclick=()=>{paper();if(!$('print').disabled)window.print()};
+window.addEventListener('beforeprint',paper);
+window.addEventListener('pageshow',ev=>{if(ev.persisted)init(true)});
+init(true);
+</script></body></html>
