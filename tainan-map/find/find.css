@@ -61,3 +61,24 @@ button,summary,.btn,select{min-height:44px;touch-action:manipulation}details sum
 .foot{padding-bottom:env(safe-area-inset-bottom)}
 }
 @media print{header a,#listing,#backTop{display:none!important}header{background:#fff;color:#122f3c}body{background:white}.foot{display:none}details[open]{display:none}}
+
+
+@media screen and (max-width:700px){
+  body :is(.kicker,#privacy,.presets button,#clear,summary,.params label,textarea,input,select,button) {font-size:16px!important}
+  #manual summary small,summary small,.foot,.hint,.sub {font-size:14px}
+  .x3-error {display:block;margin-top:5px;color:#9b2717;font-size:16px;line-height:1.5}
+  .tray {flex-wrap:wrap;max-width:100%}
+  #trayMsg {min-width:0;overflow-wrap:anywhere}
+  .tray button {white-space:normal}
+  #footlinks a {display:inline-flex;align-items:center;min-width:44px;min-height:44px;max-width:100%}
+  input::placeholder,textarea::placeholder {color:#536375;opacity:1}
+}
+@media screen and (max-width:315px){
+  .row,.tray,.presets {flex-wrap:wrap}
+  .params {grid-template-columns:minmax(0,1fr)}
+}
+
+@media screen and (max-width:315px) {
+  .presets {grid-template-columns:minmax(0,1fr)}
+  .presets button {min-width:44px}
+}

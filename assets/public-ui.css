@@ -78,3 +78,154 @@ main p>a[href]{display:inline-flex;align-items:center;vertical-align:middle;max-
 .home-check-hero ~ section :is(.journey-card > b, .preview-no, .expertise-grid article > span, .home-partner-links a > b) { color: #805d22; }
 .home-check-hero ~ section .journey-card.featured > b { color: #fff; }
 .home-check-hero ~ section .process-copy .section-label { color: var(--gold-light); }
+
+
+/* X3 • keep the single existing contact action outside the scrolling content. */
+@media screen and (min-width:701px) {
+  #app:not(:has(#tax-report-card)) .next-steps {display:none}
+}
+@media screen and (max-width:700px) {
+  :root { --safe:env(safe-area-inset-bottom,0px); --dock:calc(68px + var(--safe)); }
+  html:has(.mobile-actions,.hg-global,#app .next-steps) {height:100%;overflow:hidden}
+  body:has(.mobile-actions,.hg-global,#app .next-steps) {
+    box-sizing:border-box; height:calc(100dvh - var(--dock)); min-height:0!important;
+    overflow:auto; padding-bottom:10px; overflow-wrap:anywhere; scroll-padding-block:12px;
+  }
+  body :is(button,summary,a[href],select,textarea,input:not([type=hidden])) {max-width:100%;overflow-wrap:anywhere}
+  body :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:16px!important}
+  body :is(input,textarea)::placeholder {color:#536375!important;opacity:1}
+  .x3-error {display:block;margin:5px 0 0;line-height:1.55;color:#99251d;font-size:16px;font-weight:700;white-space:normal}
+  .mobile-actions {box-sizing:border-box;height:var(--dock);box-shadow:none}
+  .mobile-actions a {padding-block:5px;line-height:1.4;font-size:16px}
+  .mobile-actions a span {font-size:15px}
+  .main-nav.open {max-height:calc(100dvh - var(--dock) - 90px)}
+  .main-nav.open a {flex-shrink:0}
+  .header-inner .brand {min-width:0;flex-shrink:1}
+  .header-inner .brand strong,.header-inner .brand span {white-space:normal}
+  .site-header {scroll-margin-bottom:12px}
+  .hero-content .hero-kicker,.home-check-rate,.home-map-copy .home-map-note,
+  .contact-practice-note,.tools-verification p,.tools-disclaimer,.tools-back,.tools-back a {font-size:16px!important}
+  .contact-link .contact-icon {color:white}
+  .tools-tile-top .tools-tile-index {color:#775625}
+  .tools-tile-footer .tools-tile-tag {color:#4b5c52}
+  .pagination button:disabled {opacity:1;color:#505f69;background:#e8edf0}
+  .doc-nav-section {position:static}
+  .doc-chip-row {flex-wrap:wrap;overflow:visible}
+  .doc-chip-row a {flex:1 1 auto;text-align:center}
+  .document-help p {color:#485f6d}
+  .filters {grid-template-columns:minmax(0,1fr)}
+  .site-footer a {word-break:break-word}
+  .hg-tool-nav {flex-wrap:wrap;overflow:visible}
+  .hg-tool-nav a {flex:1 0 auto;padding-inline:8px;white-space:normal}
+  .hg-global-actions a:last-child {
+    position:fixed;bottom:calc(10px + var(--safe));left:12px;right:12px;
+    height:48px;z-index:45;font-size:16px;border-color:#8db7b6;background:#083d50;color:#fff
+  }
+  body.hg .hg-global {z-index:45}
+  body.hg .hg-global-actions a:last-child {left:auto;width:105px;padding:5px;white-space:nowrap}
+  body.hg .hg-bar {
+    height:var(--dock);padding:6px 126px calc(6px + var(--safe)) 12px;gap:6px;
+    box-sizing:border-box;background:#101c32
+  }
+  .hg-bar .v {font-size:17px;line-height:1.25}
+  .hg-bar .l {line-height:1.25}
+  .hg-bar button {flex-shrink:0;padding:6px 10px}
+  .hg-layout {padding-bottom:22px;grid-template-columns:minmax(0,1fr)}
+  .hg-light a,.hg-callout a {display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;white-space:normal}
+  .hg-layout :is(.hg-light,.hg-light a,.hg-btn,.hg-callout,.hg-seg button,.hg-check,td,th,.check,.hg-field .lbl,.hg-field .lbl>span,.tabs button) {font-size:16px!important}
+  .hg-layout .tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:static;overflow:visible}
+  .hg-layout .tabs button {padding:8px 4px}
+  .hg-hero .hg-eyebrow,body.hg .hg-card h2 .step,.hg-card .hg-note strong {color:#795529}
+  .hg-layout .hg-btn.gold,body.hg .hg-bar button {color:white;background:#805929}
+  body.hg .hg-footer,.hg .hg-input .unit,.hg .hg-field small,.hg .hg-note,.hg .hg-basis {color:#4d5f72}
+  body.hg .hg-footer {padding:16px}
+  .hg .hg-input,.hg .hg-field,.hg .hg-grid>* {min-width:0}
+  .hg-input input,.hg-field input,.hg-field select {max-width:100%;box-sizing:border-box}
+  .hg-more summary {line-height:1.5;display:flex;align-items:center}
+  .hg-grid:has([hidden])>[hidden] {display:none}
+  /* Existing enquiry, same destination and wording, inside the unlocked calculator. */
+  #app .next-steps a:last-child {
+    display:flex;position:fixed;bottom:calc(10px + var(--safe));left:12px;right:12px;
+    z-index:42;align-items:center;justify-content:center;height:48px;font-size:16px
+  }
+  #app:not(:has(#tax-report-card)) .next-steps,
+  #app:not(:has(#tax-report-card)) .next-steps>div {display:contents}
+  #app:not(:has(#tax-report-card)) .next-steps :is(p,a:not(:last-child)) {display:none}
+  #app .segment-label {font-size:16px;min-height:44px;padding-inline:4px;display:flex;align-items:center;justify-content:center;white-space:normal}
+  .segmented-control input:not(:checked)+.segment-label {color:#485a70}
+  #app .input-label,#app .unit-tag,.report-brand-subtitle,.net-profit-label,.val-unit,.net-profit-note,.report-footer {font-size:14px!important;line-height:1.5}
+  #app .input-wrapper p,#app nav p.text-sm,#app .input-label {font-size:16px!important}
+  #app :is(.text-gray-400,.text-slate-300,.text-slate-500,.text-gray-500) {color:#485c70}
+  #app .custom-input:disabled {color:#465566}
+  #app .unit-tag {position:static;transform:none;float:right;margin-top:-35px;margin-right:11px;isolation:isolate;color:#48596c}
+  #app .input-wrapper:has(>.unit-tag) {display:flow-root}
+  #app .net-profit-note,#app .report-footer,#app .val-unit:not(.negative-val),#app .net-profit-label {color:#dce5ed}
+  #app .btn-gold {background:#79531d;color:#fff}
+  #app .value-block,.data-row,.big-number-flex {flex-wrap:wrap;white-space:normal}
+  #app .data-row {gap:6px}
+  #app .premium-content {min-width:0}
+  /* Loan page already has its own report controls. Keep them in the content flow. */
+  body:has(.mobile-nav-stack) .bottom-actions {position:static;transform:none;margin:12px auto;width:100%;grid-template-columns:1fr 1fr}
+  .bottom-actions .action-btn.line {grid-column:1/-1}
+  body:has(.mobile-nav-stack) :is(li a,.tool-route p,.mobile-tools button,.mobile-tabs button,.panel p,.field-tip,.result-primary .label,.metric-label,.mini-metric .top,.formula-note,.policy-card p,.bottom-actions button) {font-size:16px!important}
+  body:has(.mobile-nav-stack) .mobile-tabs button:not(.active) {color:#405467}
+  body:has(.mobile-nav-stack) .mobile-nav-stack {position:static}
+}
+@media screen and (max-width:315px) {
+  :root:has(body.hg) {--dock:calc(116px + var(--safe))}
+  body.hg .hg-bar {align-items:start;padding:5px 6px calc(60px + var(--safe))}
+  body.hg .hg-global-actions a:last-child {left:6px;right:6px;width:auto;bottom:calc(6px + var(--safe))}
+  .header-inner {flex-wrap:wrap;padding-inline:8px;gap:4px}
+  .header-inner .brand {width:100%;gap:6px}
+  .header-inner .brand strong {font-size:16px}
+  .header-inner .brand-mark {flex:none;width:36px;height:36px}
+  .site-header {position:relative}
+  .menu-toggle {width:100%;padding:4px}
+  .main-nav.open {max-height:calc(100dvh - var(--dock) - 152px)}
+  .home-check-hero .home-check-links,.home-check-hero .hero-content .button-row,
+  .home-map-facts,.hero-proof,.hg-layout .tabs,.hg-grid,.hg-grid.three,.hg-kpis,.hg-counter,
+  .mobile-tabs,.bottom-actions,.mobile-tools,.contact-grid,.footer-grid {grid-template-columns:minmax(0,1fr)!important}
+  .home-map-panel,.home-check,.card,.hg-card,.hg-result,.hg-card .in,.premium-export-card {padding:10px!important}
+  .home-map-visual-label {position:static;display:block}
+  .home-map-visual-label b {display:block}
+  .home-map-copy .home-map-history strong,.tools-catalog h2,.tools-catalog h2 span,
+  .hg .hg-btn,.hg-seg button,.hg-field,.hg-result *,.hg .hg-global-brand * {white-space:normal;overflow-wrap:anywhere}
+  .hero h1,.page-title,#tools-catalog-title {font-size:26px;overflow-wrap:anywhere;white-space:normal}
+  .container,.hero-content,.filters,.contact-link,.doc-chip-row,.hg-layout,.hg-hero {padding-inline:8px}
+  .social-row,.contact-link,.hg-counter,.hg-global-actions,.hg-seg,.hg-global-brand,.hg-hero .hg-chips {flex-wrap:wrap}
+  .hg .hg-counter .ctl {gap:2px;max-width:100%;flex-wrap:wrap}
+  .hg .hg-counter .ctl b,.hg .hg-counter .ctl span {min-width:18px}
+  .hg .hg-grid>* {grid-column:1!important}
+  .hg .hg-counter,.hg .hg-check,.hg .check,.hg-global-top {padding-inline:4px}
+  .hg .hg-btn,.hg .hg-seg button {padding-inline:5px}
+  .hg .hg-seg button {flex:1 1 100%}
+  #app .grid:not(.hg-grid),#app .segmented-control {display:grid;grid-template-columns:minmax(0,1fr)!important}
+  #app .grid>* {grid-column:1!important}
+  #app :is(.glass-card,.glass-card>div,.premium-content,.premium-export-card) {padding-inline:7px}
+  #app .data-row,#app .value-block,#app .data-value,#app .big-number-val,#app .report-brand-title {display:block;overflow-wrap:anywhere;white-space:normal}
+  #app .data-row .data-label {display:block}
+  #app .data-value {max-width:100%}
+  #app .btn-action,#app .btn-gold {white-space:normal}
+  .mobile-actions a {font-size:15px}
+}
+
+@media screen and (max-width:315px) {
+  .notice-bar a,.main-nav a {white-space:normal}
+  .notice-bar {padding-inline:9px}
+  body.hg .hg-bar .l {font-size:14px!important}
+}
+
+@media screen and (max-width:700px) {
+  #app .report-brand-title .brand-divider {color:#b5c8db}
+  #app .btn-action {background:#046a39}
+}
+
+@media screen and (max-width:700px) {
+  html:is([data-short-view],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body {--dock:0px}
+  html:is([data-short-view],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body :is(.mobile-actions,.hg-global-actions a:last-child,.hg-bar,#app .next-steps a:last-child),
+  html[data-inline-contact] body :is(.mobile-actions,.hg-global-actions a:last-child,.hg-bar,#app .next-steps a:last-child) {visibility:hidden!important;pointer-events:none!important}
+}
+@media screen and (max-width:700px) and (height < 500px) {
+  html body {--dock:0px}
+  html body :is(.mobile-actions,.hg-global-actions a:last-child,.hg-bar,#app .next-steps a:last-child) {visibility:hidden!important;pointer-events:none!important}
+}

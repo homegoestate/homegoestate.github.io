@@ -212,16 +212,33 @@ window.CATALOG_READY.then(()=>{
     $('mapTooltip').hidden=true;
   }
   function renderDistrictBadges(){
-    const px=pixelScale(),centerCamera=[camera[0]+camera[2]/2,camera[1]+camera[3]/2],compact=matchMedia('(max-width:900px)').matches&&!district,narrow=matchMedia('(max-width:480px)').matches&&!district,bw=narrow?39:compact?43:district?58:76,bh=narrow?21:compact?29:37;
+    const px=pixelScale(),centerCamera=[camera[0]+camera[2]/2,camera[1]+camera[3]/2],compact=matchMedia('(max-width:900px)').matches&&!district,narrow=matchMedia('(max-width:480px)').matches&&!district,phone=matchMedia("(max-width:700px)").matches,bw=phone?56:narrow?39:compact?43:district?58:76,bh=phone?45:narrow?21:compact?29:37;
     const stageRect=$('mapSvg').getBoundingClientRect(),matrix=$('mapSvg').getScreenCTM();
     if(!matrix)return;
     const inverse=matrix.inverse(),mapPoint=(point,m)=>[m.a*point[0]+m.c*point[1]+m.e,m.b*point[0]+m.d*point[1]+m.f];
     const ordered=[...districts].sort((a,b)=>((a.bounds[2]-a.bounds[0])*(a.bounds[3]-a.bounds[1]))-((b.bounds[2]-b.bounds[0])*(b.bounds[3]-b.bounds[1])));
-    const labelPositions=new Map();
-    if(!district){
+    const labelPositions=new Map(),vertical=new Set();
+    const nameSize=d=>{const len=d.name.length*9.5+1;return vertical.has(d.name)?[11,len]:[len,11];};
+    if(phone&&!district&&window.CityScene?.placeName){
+      // Project the same interior reference points at every zoom. Three narrow coastal names read vertically.
+      const anchors={"後壁區":[546.9,149.7],"白河區":[696.7,165],"鹽水區":[397.2,265.8],"新營區":[491.9,235.3],"北門區":[278.1,265.8],"東山區":[681.4,268.9],"柳營區":[568.3,278.1],"學甲區":[351.4,302.5],"下營區":[452.2,330],"六甲區":[598.9,336.1],"將軍區":[281.1,360.6],"官田區":[565.3,391.1],"麻豆區":[440,397.2],"楠西區":[770,400.3],"佳里區":[345.3,415.6],"大內區":[620.3,449.2],"善化區":[491.9,449.2],"玉井區":[699.7,488.9],"西港區":[372.8,473.6],"七股區":[244.4,476.7],"南化區":[803.6,488.9],"山上區":[586.7,513.3],"安定區":[394.2,510.3],"新市區":[488.9,528.6],"新化區":[543.9,598.9],"永康區":[443.1,574.4],"左鎮區":[638.6,611.1],"龍崎區":[608.1,708.9],"歸仁區":[504.2,718.1],"關廟區":[546.9,669.2],"仁德區":[421.7,754.7],"安南區":[314.7,574.4],"北區":[398.8,624.9,1],"中西區":[362.1,652.4,1],"安平區":[325.4,658.5,1],"東區":[412.5,675.3],"南區":[342.2,757.8]};
+      const used=[],limits=[stageRect.left+5,stageRect.top+139,stageRect.right-5,stageRect.bottom-(innerWidth<316?390:248)];
+      for(const d of ordered){
+        const center=anchors[d.name]||d.center;
+        if(center[2])vertical.add(d.name);
+        if(matrix.a>=360/1100-1e-6){
+          labelPositions.set(d.name,center);
+          continue;
+        }
+        const [x,y]=mapPoint(center,matrix),[w,h]=nameSize(d);
+        const shape=$('districts').querySelector('[data-name="'+d.name+'"]');
+        const point=window.CityScene.placeName(x,y,w,h,used,limits,(a,b)=>shape.isPointInFill(new DOMPoint(...mapPoint([a,b],inverse))));
+        if(point)labelPositions.set(d.name,mapPoint([point.x,point.y],inverse));
+      }
+    }else if(!district){
       // Pack badges in viewport pixels; SVG letterboxing never changes their bounds or geographic anchors.
       const gap=compact?4:6,inset=8,screenWidth=(Math.abs(matrix.a)*bw+Math.abs(matrix.c)*bh)*px,screenHeight=(Math.abs(matrix.b)*bw+Math.abs(matrix.d)*bh)*px;
-      const stepX=screenWidth+gap,stepY=screenHeight+gap,topReserve=compact?145:100,bottomReserve=compact?125:90;
+      const stepX=screenWidth+gap,stepY=screenHeight+gap,topReserve=compact?145:100,bottomReserve=phone?(innerWidth<316?395:270):compact?125:90;
       const makeSlots=(top,bottom)=>{
         const width=stageRect.width-inset*2,height=stageRect.height-top-bottom;
         const columns=Math.max(0,Math.floor((width+gap)/stepX)),rows=Math.max(0,Math.floor((height+gap)/stepY));
@@ -246,8 +263,9 @@ window.CATALOG_READY.then(()=>{
     $('districtLabels').innerHTML=ordered.map(d=>{
       if(district && d.name!==district)return '';
       const [x,y]=district?[centerCamera[0],camera[1]+92*px]:(labelPositions.get(d.name)||d.center);
-      const original=mapPoint(d.center,matrix),placed=mapPoint([x,y],matrix),displaced=Math.hypot(placed[0]-original[0],placed[1]-original[1])>5;
-      return `<g class="district-badge ${compact?'compact':''} ${narrow?'minimal':''} ${d.name==='善化區'?'featured':''}" data-name="${esc(d.name)}" role="button" tabindex="0" aria-label="${esc(d.name)}，名冊 ${counts(d.name)} 個社區">${!district&&displaced?`<path class="badge-leader" d="M${d.center.join(',')}L${x},${y}"/>`:''}<g transform="translate(${x} ${y})"><g class="badge-scale" transform="scale(${px})">${(()=>{const art=!compact&&!narrow&&!district,tx=art?11:0;return `<rect class="badge-depth" x="${-bw/2}" y="${-bh/2+3.5}" width="${bw}" height="${bh}" rx="${compact?7:10}"/><rect x="${-bw/2}" y="${-bh/2}" width="${bw}" height="${bh}" rx="${compact?7:10}"/>${art?`<g transform="translate(${-bw/2+15} 12) scale(1.1)">${districtIcon(counts(d.name))}</g>`:''}<text class="district-label" x="${tx}" y="${narrow?3:compact?-2:-3}" text-anchor="middle">${esc(d.name)}</text><text class="district-count" x="${tx}" y="${compact?9:11}" text-anchor="middle">${num(counts(d.name))}</text>`;})()}</g></g></g>`;
+      const [badgeW,badgeH]=phone&&!district?nameSize(d):[bw,bh];
+      const original=mapPoint(d.center,matrix),placed=mapPoint([x,y],matrix),displaced=(!phone||matrix.a<360/1100-1e-6)&&Math.hypot(placed[0]-original[0],placed[1]-original[1])>5;
+      return `<g class="district-badge ${compact?'compact':''} ${narrow?'minimal':''} ${d.name==='善化區'?'featured':''}" data-name="${esc(d.name)}" ${phone?'aria-hidden="true"':'role="button" tabindex="0"'} aria-label="${esc(d.name)}，名冊 ${counts(d.name)} 個社區">${!district&&displaced?`<path class="badge-leader" d="M${d.center.join(',')}L${x},${y}"/>`:''}<g transform="translate(${x} ${y})"><g class="badge-scale" transform="scale(${px})">${(()=>{const art=!compact&&!narrow&&!district,tx=art?11:0;return `<rect class="badge-depth" x="${-badgeW/2}" y="${-badgeH/2+3.5}" width="${badgeW}" height="${badgeH}" rx="${compact?7:10}"/><rect x="${-badgeW/2}" y="${-badgeH/2}" width="${badgeW}" height="${badgeH}" rx="${compact?7:10}"/>${art?`<g transform="translate(${-bw/2+15} 12) scale(1.1)">${districtIcon(counts(d.name))}</g>`:''}<text class="district-label" ${vertical.has(d.name)?'style="writing-mode:vertical-rl;text-orientation:upright"':''} x="${tx}" y="${phone?(!district?(vertical.has(d.name)?0:3):narrow?5:-4):narrow?3:compact?-2:-3}" text-anchor="middle">${esc(d.name)}</text><text class="district-count" x="${tx}" y="${compact?9:11}" text-anchor="middle">${num(counts(d.name))}</text>`;})()}</g></g></g>`;
     }).join('');
     $('districtLabels').querySelectorAll('.district-badge').forEach(el=>{el.onclick=e=>{e.stopPropagation();if(!dragged)pickMapDistrict(el.dataset.name);};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickMapDistrict(el.dataset.name);}};});
   }
@@ -390,7 +408,7 @@ window.CATALOG_READY.then(()=>{
     $('communityList').innerHTML=shown.map(c=>communityRow(c)).join('')||'<p class="empty">這個篩選目前沒有名冊結果。可清除搜尋、更換類型，或補充名冊；不代表本區沒有建物或交易。</p>';
     $('communityList').dataset.total=String(items.length);$('communityList').dataset.page=String(page);
     bindCommunityRows($('communityList'));$('sortNote').textContent=sortExplanation()+(!householdAvailable?' 使照戶數目前無可核對來源，該排序暫停使用。':'');
-    $('marketListPager').innerHTML=`<button id="marketPrev" ${page<=1?'disabled':''} aria-label="上一頁社區名冊">←</button><span>${items.length?start+1:0}–${Math.min(start+PAGE_SIZE,items.length)} / ${num(items.length)}<small>第 ${page} / ${pages} 頁</small></span><button id="marketNext" ${page>=pages?'disabled':''} aria-label="下一頁社區名冊">→</button><label class="jump-label">跳至<input id="marketPageInput" type="number" min="1" max="${pages}" value="${page}" aria-label="跳至社區名冊頁碼">頁</label>`;
+    $('marketListPager').innerHTML=`<button id="marketPrev" ${page<=1?'disabled':''} aria-label="上一頁社區名冊">←</button><span>${items.length?start+1:0}–${Math.min(start+PAGE_SIZE,items.length)} / ${num(items.length)}<small>第 ${page} / ${pages} 頁</small></span><button id="marketNext" ${page>=pages?'disabled':''} aria-label="下一頁社區名冊">→</button><label class="jump-label">跳至<input id="marketPageInput" type="number" inputmode="numeric" min="1" max="${pages}" value="${page}" aria-label="跳至社區名冊頁碼">頁</label>`;
     const turn=p=>{page=p;renderList();$('communityList').scrollIntoView({behavior:'smooth',block:'start'});};
     $('marketPrev').onclick=()=>turn(page-1);$('marketNext').onclick=()=>turn(page+1);$('marketPageInput').onchange=e=>turn(Math.max(1,Math.min(pages,Number(e.target.value)||1)));
   }
@@ -416,7 +434,7 @@ window.CATALOG_READY.then(()=>{
     syncCityView();updateSummary();renderPins();renderDistrictBadges();renderList();
     if(viewMode==='life')renderLife();
     if(name)fitDistrict(name);else if(!cityController || !preferCityScene)fly([0,0,1100,900]);
-    else {cancelAnimationFrame(animation);camera=[0,0,1100,900];syncCamera();}
+    else {cancelAnimationFrame(animation);camera=[0,0,1100,900];syncCamera();if(matchMedia("(max-width:700px)").matches)renderDistrictBadges();}
   }
   function selectCommunity(id){
     if(doorMap?.active) doorMap.leave();
@@ -805,7 +823,7 @@ window.CATALOG_READY.then(()=>{
     } catch { $('cityScene').hidden=true; }
   }
   $('showCityScene').onclick=()=>{preferCityScene=true;syncCityView();updateSummary();};
-  $('showPlanMap').onclick=()=>{preferCityScene=false;syncCityView();updateSummary();};
+  $('showPlanMap').onclick=()=>{preferCityScene=false;syncCityView();updateSummary();if(matchMedia("(max-width:700px)").matches)renderDistrictBadges();};
   guide=window.AtlasGuide.mount({
     districts:features.map(f=>f.properties.name),
     openPrices(name,keepLayer){

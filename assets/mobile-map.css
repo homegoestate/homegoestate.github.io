@@ -1,0 +1,222 @@
+/* Mobile atlas. Keep the existing menu, enquiry, list and map in their original order. */
+@media screen and (max-width:700px) {
+  :root {--foot-room:calc(58px + env(safe-area-inset-bottom,0px))}
+  html {height:100%;overflow:hidden}
+  body {height:calc(100dvh - var(--foot-room));overflow:auto;overflow-wrap:anywhere;scroll-padding-block:12px}
+  .masthead .brand {min-width:44px;min-height:44px}
+  .masthead .brand-copy strong {font-size:16px;letter-spacing:0}
+  .masthead .brand-copy :is(.brand-divider,small,small span) {font-size:14px!important;letter-spacing:0;white-space:normal}
+  .masthead .brand-copy small span {display:none}
+  #atlasMenu {flex:none}
+  #atlasActions {display:contents}
+  #atlasMenu[aria-expanded="false"] + #atlasActions > :not(.brand-consult) {display:none}
+  #atlasMenu[aria-expanded="true"] + #atlasActions {max-width:calc(100% - 20px);max-height:calc(100dvh - 145px);overflow:auto;white-space:normal}
+  .masthead #atlasActions a.brand-consult {
+    position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));left:12px;right:12px;z-index:40;
+    display:flex;align-items:center;justify-content:center;gap:6px;height:46px;
+    border-radius:9px;background:#155541!important;color:white!important;font-size:17px
+  }
+  body .detail {bottom:calc(var(--foot-room) + 5px);max-height:calc(100dvh - var(--foot-room) - 15px)}
+  body :is(button,select,input:not([type=hidden]),summary,a[href],textarea,[role=button]:not(svg *)) {
+    box-sizing:border-box;min-width:44px!important;min-height:44px!important;max-width:100%;
+  }
+  body :is(a[href],summary) {align-items:center}
+  .brand-service a,.detail a,.city-legend-source a,dialog a,.mp-sources a {display:inline-flex;vertical-align:middle;white-space:normal}
+  body :is(button,summary,input,select,textarea,label,p,th,td),body #feedbackDialog :is(p,label,button,textarea,select),body .detail :is(h3,a),.row-actions a,.brand-service h2,.brand-service a {font-size:16px!important}
+  body :is(.masthead #atlasMenu span,.lookup-example,.search-results small,.guide-content small,.explorer small,.explorer summary span,.explorer .row-meta,.row-address,.row-sample,.row-facts span,.edition,.edition span,#resultCount,#marketListPager span,.pager span,.brand-service .service-eyebrow,.map-heading span,.detail small,.detail-kicker,.detail .building-facts span,.detail .metric-label,.detail .metric-value small,.detail dt,.detail dd,.detail .quantity-glance span,.detail .address,.scope-coverage span,.scope-coverage div span,#scopeCoverage span,#cityScene .city-model-label span,#cityScene .city-model-compass span,#cityScene .city-legend-head strong,#cityScene .city-legend-note,#cityScene .city-legend-bands span,#cityScene .city-distance-scale span,#cityScene .city-legend-source,#breadcrumb) {font-size:14px!important}
+  body :is(input,textarea)::placeholder {color:#505f69;opacity:1}
+  body :is(.pager,.pager small,.pager .jump-label,#marketListPager small) {color:#465e66}
+  body .pager button:disabled {opacity:1;color:#56636b;background:#e9efeb;border-color:#a9bcbd}
+  .x3-error {display:block;font-size:16px;line-height:1.5;color:#902113;white-space:normal;flex:1 0 100%}
+  .explorer .search-box {height:auto;min-height:48px;grid-template-columns:auto minmax(0,1fr) auto}
+  #search {flex:1 1 auto;width:0;padding-inline:2px}
+  .explorer .guide-tabs button,.view-tabs button {line-height:1.4;padding-inline:3px;white-space:normal}
+  .explorer .district-nav,.list-heading,.pager,.jump-label,.shared-market-controls,.explorer .shortcuts {flex-wrap:wrap;gap:6px}
+  .sort-label {flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+  #sortSelect {width:auto;flex:1}
+  #marketPageInput {width:58px}
+  .explorer .community-row {height:auto;line-height:1.5}
+  .explorer .row-facts {flex-wrap:wrap;row-gap:4px}
+  .brand-service>div {flex-wrap:wrap;gap:6px}
+  .map-stage.city-active {height:clamp(635px,79svh,760px)}
+  #cityScene .city-model-layers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));top:75px;left:12px;right:12px;gap:5px}
+  #cityScene .city-layer-choice {justify-content:center;padding:4px;overflow-wrap:anywhere;white-space:normal}
+  #cityScene .city-model-compass {top:177px;right:10px}
+  #cityScene .city-model-tools {right:8px;bottom:6px;gap:2px}
+  #cityScene .city-model-tools button {width:44px;height:44px;margin:0}
+  #cityScene .city-model-legend {bottom:66px}
+  #cityScene .city-legend-head {gap:5px}
+  #cityScene .city-legend-bands {display:flex;flex-wrap:wrap}
+  #cityScene .city-legend-bands span {white-space:normal;min-width:40px}
+  #cityScene .city-model-label {height:44px;font-size:14px!important;letter-spacing:0;line-height:1.3;padding:0 2px}
+  #cityScene .city-model-label:not(.is-flag) .city-model-name {background:#f1f4e8ed;color:#123039;border-radius:4px;padding:2px;text-shadow:none}
+  #cityScene .city-model-label.is-flag {height:44px;padding-inline:4px;gap:3px}
+  #cityScene .city-model-label .city-model-count {padding-left:3px}
+  #cityModeSwitch button {padding:5px 8px}
+  #cityScene .city-distance-scale {bottom:14px;left:12px;right:auto}
+  body .detail :is(.detail-close,#closeDetail),.dialog-head button,#feedbackDialog [data-close] {flex:none}
+  body .detail .detail-toolbar,.dialog-head,#feedbackDialog .feedback-toolbar {gap:6px}
+  #feedbackDialog fieldset label {display:flex;align-items:center}
+  body :is(#feedbackDialog,#infoDialog) :is(a,button,textarea,input,select,label) {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  #dialogBody table {width:100%;min-width:0;table-layout:fixed}
+  #dialogBody :is(th,td) {overflow-wrap:anywhere;padding:5px 2px;white-space:normal;min-width:0}
+  #infoDialog {padding-inline:12px}
+  #feedbackDialog {padding-inline:14px!important}
+  #feedbackDialog p a {font-size:16px!important}
+  #infoDialog .dialog-head {margin-inline:-12px;padding-inline:12px}
+}
+@media screen and (max-width:315px) {
+  .masthead {flex-wrap:wrap;gap:4px;padding:6px}
+  .masthead .brand {flex-basis:100%;white-space:normal}
+  #atlasMenu {width:100%}
+  .explorer .guide-tabs,.view-tabs,.market-filters,.explorer .row-actions,.explorer .row-facts,.explorer .shortcuts,.shared-market-controls {display:grid;grid-template-columns:minmax(0,1fr)}
+  .explorer :is(.list-heading,.sort-label,.district-nav,.row-heading,.row-facts,.pager,.brand-service>div,.search-box) {flex-wrap:wrap;white-space:normal}
+  .explorer .community-row *,.explorer .brand-service *,.explorer summary,.explorer .lookup-example {white-space:normal!important;overflow-wrap:anywhere}
+  .explorer .community-row {padding-inline:5px}
+  .explorer .brand-service,.explorer .district-nav,.explorer #marketPanel {padding-inline:4px}
+  .map-stage.city-active {height:940px}
+  #cityModeSwitch {top:82px;right:10px}
+  #cityScene .city-model-layers {top:145px;grid-template-columns:minmax(0,1fr)}
+  #cityScene .city-model-compass {top:345px}
+  #cityScene .city-model-tools {left:7px;right:7px;display:grid;grid-template-columns:repeat(3,44px);justify-content:center}
+  #cityScene .city-model-legend {bottom:139px}
+  #cityScene .city-distance-scale {bottom:111px}
+  #cityScene .city-legend-bands span {min-width:44px}
+  #cityScene .city-model-legend * {white-space:normal}
+  #cityScene .city-model-legend {max-height:235px;overflow:auto}
+  .map-controls {flex-wrap:wrap}
+}
+
+@media screen and (max-width:700px) {
+  body #smartFinder span,.shortcuts button span,.detail div>span:not([class]),.detail .quantity-glance div>span {font-size:14px!important}
+  #atlasActions a {font-size:16px!important}
+  #cityScene .city-model-layers {width:auto}
+  .detail .detail-section>p,.detail .detail-more>p,.detail dd small {color:#354d4e}
+  #marketListPager .jump-label:has(.x3-error) {width:100%;display:flex;flex-wrap:wrap;justify-content:center}
+  #marketListPager .x3-error {text-align:center}
+  .map-stage:not(.city-active) {height:735px}
+  .district-focused .map-stage:not(.city-active) {height:clamp(510px,70svh,660px)}
+  #mapSvg .district-badge .district-label,#mapSvg .district-badge .district-count {font-size:14px!important;fill:#314c48}
+  .map-stage .map-status>span,.map-stage .compass span,.map-stage .legend,.map-stage .map-footnote,.map-stage .sea-label small {font-size:14px!important}
+  .map-stage .map-bottom {flex-wrap:wrap;gap:6px;bottom:52px}
+  .map-stage .map-bottom .legend {max-width:100%}
+  .map-stage .map-controls {flex-wrap:wrap}
+  .map-stage .map-footnote {left:11px;text-align:right}
+}
+@media screen and (max-width:315px) {
+  .map-stage:not(.city-active) {height:1360px}
+  .map-stage .map-heading {max-width:calc(100% - 20px)}
+}
+
+@media screen and (max-width:700px) {
+  #dialogBody p.help {color:#425d5b}
+  :is(.detail-toolbar,.dialog-head,.feedback-toolbar) .brand-consult {
+    display:inline-flex;flex:none;justify-content:center;align-items:center;padding:6px 9px;
+    background:#155541;color:#fff!important;border-radius:8px;font-size:16px!important;
+    white-space:normal;text-decoration:none;line-height:1.4
+  }
+  :is(.detail-toolbar,.dialog-head,.feedback-toolbar) .brand-consult span {display:none}
+  .detail-toolbar .detail-identity,.dialog-head h2,.feedback-toolbar h2 {min-width:0;overflow-wrap:anywhere}
+  #infoDialog .dialog-head {align-items:center}
+  #infoDialog .dialog-head h2 {font-size:17px}
+  body.atlas-sheet-open .detail {bottom:max(9px,env(safe-area-inset-bottom));max-height:calc(100dvh - 22px)}
+}
+@media screen and (max-width:315px) {
+  .detail-toolbar,.dialog-head,.feedback-toolbar {flex-wrap:wrap}
+}
+
+@media screen and (max-width:700px) {
+  .map-stage .sea-label,.map-stage .map-bottom .legend,.map-stage .density-key,
+  .map-stage .map-bottom #legendText {font-size:14px!important;color:#29494b;opacity:1}
+  .map-stage .map-footnote {font-size:16px!important;color:#29494b}
+  body:not(.district-focused) .map-stage .sea-label {top:102px;left:20px;transform:none;letter-spacing:.12em}
+  .map-stage:not(.city-active) {height:830px}
+  .map-stage #readDistrictLife {bottom:205px;left:12px}
+  .map-stage .map-bottom {align-items:start}
+}
+@media screen and (max-width:315px) {
+  .map-stage:not(.city-active) {height:1440px}
+  .map-stage #readDistrictLife {bottom:315px}
+  .map-stage .map-bottom {bottom:105px}
+}
+
+@media screen and (max-width:700px) {
+  /* A sheet traps focus. Its contact still belongs to its toolbar, but paints
+     outside the scrolling sheet, in the same reserved space as on the map. */
+  body.atlas-sheet-open main .detail:not([hidden]) {
+    bottom:var(--foot-room);max-height:calc(100dvh - var(--foot-room) - 10px);
+    backdrop-filter:none;transform:none
+  }
+  body :is(#feedbackDialog,#infoDialog)[open] {
+    max-height:min(84dvh,calc(100dvh - var(--foot-room) - 18px))!important;
+    margin-block:auto;bottom:var(--foot-room);box-sizing:border-box;transform:none;backdrop-filter:none
+  }
+  body :is(.dialog-head,.detail-toolbar,.feedback-toolbar) {backdrop-filter:none;transform:none}
+  body :is(#feedbackDialog,#infoDialog,.detail) .brand-consult {
+    display:flex!important;position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));
+    left:12px;right:12px;width:auto;height:46px;margin:0;padding:6px 10px;
+    align-items:center;justify-content:center;z-index:12;color:#fff!important;background:#155541!important;
+    border:0;border-radius:9px;font-size:17px!important
+  }
+}
+
+@media screen and (max-width:700px) {
+  #dialogBody .transaction-table,#dialogBody .transaction-table tbody,
+  #dialogBody .transaction-table tr {display:block;width:100%;min-width:0}
+  #dialogBody .transaction-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #dialogBody .transaction-table thead th {font-size:16px;line-height:1.4}
+  #dialogBody .transaction-table tr {border:1px solid #c8d8d2;border-radius:10px;background:#fff;margin:0 0 12px}
+  #dialogBody .transaction-table td {
+    display:block;position:relative;text-align:left;padding:9px 9px 9px 44%;
+    width:100%;min-height:64px;line-height:1.5;color:#193b41;overflow-wrap:anywhere
+  }
+  #dialogBody .transaction-table td:before {
+    content:attr(data-heading);position:absolute;left:9px;width:38%;top:9px;font-size:16px;
+    font-weight:650;line-height:1.4;color:#244e49;white-space:normal
+  }
+  #dialogBody .transaction-table td small {font-size:14px!important;color:#405b59}
+  #dialogBody .table-scroll:has(.transaction-table) {max-height:none;overflow:visible}
+}
+@media screen and (max-width:315px) {
+  #dialogBody .transaction-table td {padding:8px}
+  #dialogBody .transaction-table td:before {display:block;position:static;width:100%}
+  body:not(.district-focused) .map-stage .sea-label {top:152px}
+}
+
+@media screen and (min-width:316px) and (max-width:700px) {
+  body:not(.district-focused) .map-stage #readDistrictLife {
+    top:94px;bottom:auto;left:auto;right:52px;max-width:calc(100% - 206px);line-height:1.4
+  }
+}
+
+@media screen and (max-width:700px) {
+  #districtLabels,#districtLabels *,#cityScene button.city-model-label * {pointer-events:none!important}
+  #mapSvg #districts .district {pointer-events:fill}
+  /* The name itself opens its own district; everything around it belongs to the map below. */
+  body:not(.district-focused) #mapSvg .district-badge .badge-scale > rect {pointer-events:all!important;cursor:pointer}
+  body:not(.district-focused) #mapSvg .district-badge .district-label {font-size:9.5px!important;letter-spacing:0}
+  body:not(.district-focused) #mapSvg .district-badge rect {rx:2px;stroke-width:.5}
+  body:not(.district-focused) #mapSvg .district-badge :is(.badge-depth,.district-count) {display:none}
+  body #cityScene button.city-model-label,body #cityScene button.city-model-label.is-flag {
+    min-height:0!important;min-width:0!important;height:16px!important;line-height:14px;
+    padding:0 2px;gap:2px;font-size:10px!important;letter-spacing:0
+  }
+  body #cityScene button.city-model-label :is(.city-model-name,.city-model-count) {font-size:10px!important;line-height:14px;padding-block:0}
+  body #cityScene button.city-model-label:not(.is-flag) {height:11px!important;padding:0}
+  body #cityScene button.city-model-label:not(.is-flag) .city-model-name {line-height:11px;padding:0}
+  body #cityScene button.city-model-label.is-upright:not(.is-flag) {
+    writing-mode:vertical-rl;text-orientation:upright;height:auto!important;width:11px!important
+  }
+  body #cityScene button.city-model-label.is-upright:not(.is-flag) .city-model-name {padding:0}
+  #cityScene .city-model-label.is-flag::after {display:none}
+}
+
+@media screen and (max-width:700px) {
+  html:is([data-short-view],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body {--foot-room:0px}
+  html:is([data-short-view],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body .brand-consult,
+  html[data-inline-contact] body .masthead #atlasActions a.brand-consult {visibility:hidden!important;pointer-events:none!important}
+}
+@media screen and (max-width:700px) and (height < 500px) {
+  html body {--foot-room:0px}
+  html body .brand-consult {visibility:hidden!important;pointer-events:none!important}
+}

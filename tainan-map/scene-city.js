@@ -461,16 +461,45 @@
         geoStrokes=projected.hits;occupied=projected.labels;
       }
       const ordered=picked?[picked,...labelOrder.filter(d=>d!==picked)]:labelOrder;
-      for(const d of ordered){
+      const mobile=matchMedia("(max-width:700px)").matches;
+      // Reserve the narrow central districts first. Recheck each offset against the live terrain.
+      const cluster=mobile&&districtLayer()&&view.yaw===HOME.yaw&&view.tilt===HOME.tilt&&view.zoom===1
+        ?{'中西區':[-2,0,1],'北區':[10,-3,1],'安平區':[-3,0,1],'東區':[7,8],'南區':[0,8],'永康區':[2,0,1],'仁德區':[0,8]}:{};
+      const priorityNames=Object.keys(cluster);
+      const drawOrder=priorityNames.length?[...priorityNames.map(n=>ordered.find(d=>d.name===n)).filter(Boolean),...ordered.filter(d=>!cluster[d.name])]:ordered;
+      for(const d of drawOrder){
         const anchor=at(d.anchor.x,d.anchor.y,registry?d.z:GEO_HEIGHT);
         const selected=d===picked;
         const featured=layer==='population'?(d.population?.rank===1||d.name==='新營區'):registry&&(d.name==='新營區'||d===leader||(!compact&&d.name==='善化區'));
         const flag=districtLayer()&&(selected||featured);
+        if(mobile&&districtLayer()){
+          const {x:ax,y:ay}=anchor;
+          if(ax<0||ay<0||ax>width||ay>height){d.button.hidden=true;continue;}
+          if(!occupied.length)occupied.push([width-59,0,width,resetButton.offsetTop+resetButton.offsetHeight+4]);
+          const [dx,dy,vertical]=cluster[d.name]||[0,0];
+          const upright=!!vertical&&!flag;
+          d.button.classList.toggle('is-upright',upright);
+          const len=d.name.length*10+2;
+          const w=flag?len+9+6*d.countLabel.textContent.length:upright?13:len,h=flag?16:upright?len:13;
+          const place=placeName(ax+dx,ay+dy,w,h,occupied,[4,size.top-6,width-4,height-size.bottom+4],(x,y)=>hit(x,y)===d);
+          const {x,y}=place||anchor;
+          if(Math.hypot(x-ax,y-ay)>6){
+            ctx.save();ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);
+            ctx.strokeStyle='#345758';ctx.lineWidth=1;ctx.stroke();ctx.restore();
+          }
+          d.button.hidden=false;d.button.tabIndex=-1;
+          d.button.classList.toggle('is-flag',flag);d.button.classList.toggle('is-picked',selected);
+          d.button.style.left=x.toFixed(1)+'px';d.button.style.top=y.toFixed(1)+'px';
+          continue;
+        }
+        d.button.classList.remove('is-upright');
+        d.button.tabIndex=mobile?-1:0;
+        const phone=mobile;
         const w=flag?Math.max(61,d.name.length*13+d.countLabel.textContent.length*7+14):d.name.length*(compact?10:12)+6;
         const h=flag?24:17,y=anchor.y-(featured?13:0),x=anchor.x;
         const rect=[x-w/2-3,y-h/2-3,x+w/2+3,y+h/2+3];
         const clips=rect[0]<3||rect[2]>width-3||rect[1]<size.top-9||rect[3]>height-size.bottom+8 ||
-          (rect[2]>width-(compact?56:77)&&rect[1]<(compact?136:173)) ||
+          (rect[2]>width-(compact?56:77)&&rect[1]<(phone?resetButton.offsetTop+resetButton.offsetHeight+3:compact?136:173)) ||
           (rect[0]<135&&rect[3]>height-(compact?85:70));
         const collides=occupied.some(r=>rect[0]<r[2]&&rect[2]>r[0]&&rect[1]<r[3]&&rect[3]>r[1]);
         const priority=districtLayer()||selected||(ranked.get(d.name)??50)<(compact?8:14);
@@ -579,5 +608,32 @@
     setLayer(['fault','subsidence','population'].includes(entry)?entry:'registry');
     return {setActive,setLayer,getLayer:()=>layer,highlightDistrict,reset,zoomBy,rotateBy,tiltBy,destroy(){setActive(false);events.abort();resize?.disconnect();legendObserver?.disconnect();root.replaceChildren();}};
   }
-  window.CityScene={mount};
+  // Keep names separate in screen coordinates. The terrain always owns the tap.
+  function placeName(x,y,w,h,used,limits,owns){
+    const [left,top,right,bottom]=limits,rx=w/2+1,ry=h/2+1;
+    const ox=Math.max(left+rx,Math.min(right-rx,x)),oy=Math.max(top+ry,Math.min(bottom-ry,y));
+    let fallback=null;
+    function tryAt(a,b){
+      const rect=[a-rx,b-ry,a+rx,b+ry];
+      if(rect[0]<left||rect[1]<top||rect[2]>right||rect[3]>bottom||
+        used.some(r=>rect[0]<r[2]&&rect[2]>r[0]&&rect[1]<r[3]&&rect[3]>r[1]))return;
+      const item={x:a,y:b,rect};
+      if(!fallback)fallback=item;
+      if(owns(a,b))return item;
+    }
+    // Prefer the district itself. Crowded districts get a nearby leader.
+    let best=tryAt(ox,oy);
+    for(let r=3;!best&&r<=Math.max(right-left,bottom-top);r+=3){
+      if(fallback&&r>18)break;
+      for(let i=0;i<=r&&!best;i+=3)for(const s of (i?[1,-1]:[1])){
+        best=tryAt(ox+i*s,oy-r)||tryAt(ox+i*s,oy+r)||tryAt(ox-r,oy+i*s)||tryAt(ox+r,oy+i*s);
+        if(best)break;
+      }
+    }
+    best=best||fallback;
+    if(best)used.push(best.rect);
+    return best;
+  }
+
+  window.CityScene={mount,placeName};
 })();

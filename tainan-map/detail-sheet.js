@@ -45,3 +45,38 @@
   for(const panel of [detail,life])observer.observe(panel,{attributes:true,attributeFilter:['hidden']});
   small.addEventListener('change',sync);sync();
 })();
+
+/* The masthead becomes inert beneath a sheet. Move its one original link into
+   the active toolbar and put it back when that sheet closes or is rerendered. */
+(() => {
+  const link=document.querySelector('#atlasActions .brand-consult')
+  if(!link)return
+  const menu=link.parentElement,phone=matchMedia('(max-width:700px)')
+  function place(){
+    const panel=document.querySelector('dialog[open]') || document.querySelector('.detail:not([hidden])')
+    const bar=phone.matches && panel?.querySelector('.dialog-head,.detail-toolbar,.feedback-toolbar')
+    const target=bar || menu
+    if(link.parentElement!==target){
+      if(bar)bar.insertBefore(link,bar.querySelector('button'))
+      else menu.append(link)
+    }
+  }
+  const watch=new MutationObserver(place)
+  watch.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']})
+  phone.addEventListener('change',place)
+  place()
+})()
+
+/* Reuse each transaction heading on small screens. Keep native cells and headers. */
+;(() => {
+  const region=document.getElementById('dialogBody')
+  if(!region)return
+  new MutationObserver(()=>{
+    const table=region.querySelector('.transaction-table')
+    if (!table?.tHead) return
+    const labels=Array.from(table.tHead.rows[0].cells,th=>th.textContent.trim())
+    for(const row of table.tBodies[0].rows){
+      for(const cell of row.cells) cell.dataset.heading=labels[cell.cellIndex]
+    }
+  }).observe(region,{childList:true})
+})()

@@ -67,3 +67,41 @@ const current = location.pathname.split("/").pop() || "index.html";
 document.querySelectorAll(".main-nav a").forEach(link => {
   if (link.getAttribute("href") === current) link.setAttribute("aria-current", "page");
 });
+
+// Keep the reserved strip stable as the matching in-page contact crosses its edge.
+;(()=>{
+  const phone=matchMedia('screen and (max-width:700px)'),root=document.documentElement,vv=window.visualViewport
+  const dock='.mobile-actions a,.hg-global-actions a:last-child,#atlasActions .brand-consult,#app .next-steps a:last-child'
+  let links=[],pending=false
+  function sync(){
+    const active=phone.matches
+    root.toggleAttribute('data-short-view',active&&(vv?.height??innerHeight)<500)
+    const x=vv?.offsetLeft||0,y=vv?.offsetTop||0
+    const bottom=Math.min(y+(vv?.height??innerHeight),document.body.getBoundingClientRect().bottom)
+    const visible=active&&links.some(el=>{
+      const r=el.getBoundingClientRect(),l=Math.max(x,r.left),t=Math.max(y,r.top)
+      const right=Math.min(x+(vv?.width??innerWidth),r.right),b=Math.min(bottom,r.bottom)
+      if(b<=t||right<=l||el.closest('[inert]'))return false
+      return el.contains(document.elementFromPoint((l+right)/2,(t+b)/2))||
+        el.contains(document.elementFromPoint((l+right)/2,b-Math.min(1,(b-t)/2)))
+    })
+    root.toggleAttribute('data-inline-contact',visible)
+  }
+  function refresh(){
+    pending=false
+    const targets=new Set([...document.querySelectorAll(dock)].map(e=>e.href))
+    links=targets.size?[...document.links].filter(e=>targets.has(e.href)&&!e.matches(dock)&&!e.matches('.brand-consult')):[]
+    sync()
+  }
+  function init(){
+    refresh()
+    document.addEventListener('scroll',sync,{capture:true,passive:true})
+    for(const target of [window,vv])target?.addEventListener('resize',sync)
+    vv?.addEventListener('scroll',sync)
+    new MutationObserver(()=>{
+      if(!pending){pending=true;requestAnimationFrame(refresh)}
+    }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href','hidden','open']})
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true})
+  else init()
+})()
