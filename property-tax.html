@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-rMyvazmGkA0igMninwhwS7r2NtYZjUUZnxIKOlL6Wvk=' 'sha256-le7LDtMBLOHL22VWaweuk2CF4Rflm0ELdVctMRh96to=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-rMyvazmGkA0igMninwhwS7r2NtYZjUUZnxIKOlL6Wvk=' 'sha256-uvR+fEttc1wKD98r7/C/+z3N/ybtv88t7ABLvHV477I=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>賣屋實拿進階試算｜含預售屋換約｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/property-tax.html">
@@ -342,7 +342,13 @@
 
                         <div class="input-wrapper">
                             <label class="input-label"><i class="fa-solid fa-calendar-check text-[#d97706] mr-1.5"></i>{{ propertyType === 'presale' ? '預售屋合約簽訂日' : '原始取得日期 (長輩/本人)' }}</label>
-                            <input type="date" v-model="predecessorAcquireDate" class="custom-input">
+                            <input type="date" v-model="predecessorAcquireDate" @input="guessDate = ''" class="custom-input">
+                        </div>
+                        <div class="input-wrapper mt-4">
+                            <label class="input-label" for="guess-year">不記得日期？先選年份估算</label>
+                            <select id="guess-year" v-model="guessDate" @change="useGuess" class="custom-input custom-select"><option value="">請選年份</option><option v-for="y in guessYears" :key="y.value" :value="y.value">{{ y.label }}</option></select>
+                            <p v-if="guessDate" class="mt-2 text-sm font-bold text-slate-600">{{ isOldSystem ? '目前用年份判斷新舊制。' : '目前用這一年最後一天估，持有期間算短一點，避免稅額低估。今年則用今天估，還沒取得或簽約的，請直接填預定日期。' }}正式申報前，請照謄本、權狀或合約填實際日期。</p>
+                            <button v-if="guessDate" type="button" @click="guessDate = ''" class="mt-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-black text-slate-700">上面就是實際日期，不是估的</button>
                         </div>
                         
                         <transition name="expand">
@@ -642,6 +648,9 @@
                                     </div>
                                     
                                     <div class="section-title"><i class="fa-solid fa-scale-balanced"></i> 稅務精算分析</div>
+                                    <div v-if="guessDate" class="data-row">
+                                        <span class="data-label">{{ guessLabel }}</span><span class="data-value highlight-val">{{ guessText }}</span>
+                                    </div>
                                     
                                     <template v-if="isOldSystem">
                                         <div class="data-row">
@@ -915,7 +924,16 @@
                 'OtherCity': { 'luxury_price': 2200, 'luxury_unit': 35, 'districts': { '一般': 8 } }
             };
 
-            const predecessorAcquireDate = ref(''); 
+            const predecessorAcquireDate = ref('');
+            // 只知道年份時先估：取該年最後一天，持有期間偏短，不低估稅額。
+            const guessDate = ref('');
+            const todayText = (d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'))(new Date());
+            const guessYears = computed(() => { const list = [], top = Number(todayText.slice(0, 4)); for (let y = top; y > 2012; y--) list.push({ value: y === top ? todayText : y + '-12-31', label: '民國 ' + (y - 1911) + ' 年' }); list.push({ value: '2012-12-31', label: '民國 101 年 8 月以後' }, { value: '2012-07-31', label: '民國 101 年 7 月以前' }); return list; });
+            const guessLabel = computed(() => propertyType.value === 'presale' ? '合約簽訂日' : '原始取得日');
+            const guessText = computed(() => '年份估算，暫用 ' + guessDate.value.replaceAll('-', '/') + '，待核對');
+            const useGuess = () => { predecessorAcquireDate.value = guessDate.value; };
+            watch(predecessorAcquireDate, v => { if (v !== guessDate.value) guessDate.value = ''; });
+
             const eraStatus = computed(() => {
                 if (propertyType.value === 'presale') return 'new'; 
                 if(!predecessorAcquireDate.value) return 'unknown';
@@ -1014,6 +1032,7 @@
                 return (acqCosts.deedTax || 0) + (acqCosts.stampTax || 0) + (acqCosts.escrowFee || 0) + (acqCosts.agentFee || 0) + (acqCosts.renovation || 0);
             });
 
+            watch(eraStatus, era => { if (era === 'old_pre_2012') acquireType.value = 'buy'; });
             watch([isOldSystem, acquireType], ([isOld, type]) => {
                 if (isOld && type === 'inherit') oldSystemMode.value = 'actual'; 
             });
@@ -1290,6 +1309,7 @@
                 let report = `【宏國/易丞地政 賣屋現金流試算】\n`;
                 report += `────────────────\n`;
                 report += `🏠 標的屬性：${propertyType.value === 'presale' ? '預售屋換約' : '成屋/土地'}\n`;
+                if (guessDate.value) report += `⚠️ ${guessLabel.value}：${guessText.value}\n`;
                 report += `💰 ${propertyType.value === 'presale' ? '預估換約收款' : '預估售出'}：${sellPrice.value || 0} 萬元\n`;
                 if (!standardOnly.value) report += `📌 原始取得成本：${formatCurrencyWan(effectiveBuyPrice.value)}\n`;
                 if (!standardOnly.value) report += `🧾 取得時必要費用：${formatCurrencyWan(totalAcquireExpense.value)}\n`;
@@ -1326,7 +1346,7 @@
             };
 
             return {
-                inputError, standardOnly, isUnlocked, errorMessage, loginWithLine, openOfficialLine, verifyAfterFriend, authStep, authHelpOpen, predecessorAcquireDate, eraStatus, isOldSystem, propertyType,
+                inputError, standardOnly, isUnlocked, errorMessage, loginWithLine, openOfficialLine, verifyAfterFriend, authStep, authHelpOpen, predecessorAcquireDate, guessDate, guessYears, guessLabel, guessText, useGuess, eraStatus, isOldSystem, propertyType,
                 oldSystemMode, oldCity, oldDistrictRate, oldAreaPing, oldHouseValue, oldLandArea, oldLandPricePerSqm, oldLandCurrentValueTotal, oldLandValue, availableDistricts, isLuxury, oldLuxuryThresholdText, houseLandRatio, oldSystemIncomeYuan,
                 acquireType, sellPrice, buyPrice, assessedValue, cpiRate, assumedMortgage, effectiveBuyPrice,
                 sellDate, acqCosts, sellExp, landValueIncrement, repurchasePrice, actualLandTaxWan, payoffMortgageWan, brokerFeeWan, totalActualSellExpense, totalAcquireExpense, statutorySellExpense, optimalSellExpense, isUsingStatutory, netCashInBankWan, trueNetProfitWan,

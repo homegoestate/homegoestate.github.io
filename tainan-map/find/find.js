@@ -174,7 +174,8 @@ function run(){
  $('query').value=label(q);active=q;limit=8;refreshAreas()
  last=find(q);let n=nrows(last)
  let lead=[...last].sort((a,b)=>b.hits.length-a.hits.length)[0];
- $('result').innerHTML='<small>歷史成交至 2026/12/21 · 不代表在售</small><div><b>'+last.length+' 個社區　'+n+' 筆</b></div><p>'+(n?(lead.hits.length>1?esc(lead.name)+'佔 '+lead.hits.length+' 筆。比較時要看社區數，同社區多筆可能集中在同一時期。':'各社區都只有一筆，請另外核對樓層、完工日及車位。'):'樣本不足。可試著改一個欄位看看，原條件會保留到你點選為止。')+'</p>'+(n?'<button id="viewHits">看符合的社區 ↓</button>':'')+'<button id="edit">改條件 ↑</button>'
+ $('result').innerHTML='<small>歷史成交至 2026/12/21 · 不代表在售</small><div><b>'+last.length+' 個社區　'+n+' 筆</b></div><p>'+(n?(lead.hits.length>1?esc(lead.name)+'佔 '+lead.hits.length+' 筆。比較時要看社區數，同社區多筆可能集中在同一時期。':'各社區都只有一筆，請另外核對樓層、完工日及車位。'):'樣本不足。可試著改一個欄位看看，原條件會保留到你點選為止。')+'</p>'+(n?'<button id="viewHits">看符合的社區 ↓</button>':'')+'<button id="edit">改條件 ↑</button>'+(n?'':'<button id="askNone">帶這組條件去問　→</button>')
+ if(!n)$('askNone').onclick=()=>openDraft('您好，我的條件是'+label(active)+'。在你們的歷史成交樣本裡沒有找到符合的社區。\n'+HELP)
  $('edit').onclick=()=>{detailsPanel.open=true;detailsPanel.scrollIntoView({block:'start'})}
  if(n)$('viewHits').onclick=()=>$('listing').scrollIntoView({block:'start'})
  const tests=[['budget',String(+q.budget+100),'多 100 萬'],['budget',String(+q.budget-100),'少 100 萬'],['park',q.park===''?'1':'',q.park===''?'要車位':'不限車位'],['age',q.age!==''?'':'10',q.age!==''?'不限屋齡':'限 10 年']]
@@ -191,23 +192,40 @@ function paint(){
  }).join('')
  syncPick();$('more').hidden=last.length<=limit;$('more').textContent='再看 '+Math.min(8,last.length-limit)+' 個社區'
 }
-function useText(){
+function useText(){manualDraft=false;
  try{const parsed=parse($('query').value);set(parsed);detailsPanel.open=false;showStatus('')
  if(!$('out').hidden && matchMedia('(max-width:800px)').matches)$('notice').scrollIntoView({block:'start'})
  }catch(e){bad(typeof e==='string'?e:'請改用欄位選取條件。');$('notice').scrollIntoView({block:'nearest'})}
 }
 $('query').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.shiftKey){e.preventDefault();$('submit').click()}})
 $('ask').onsubmit=e=>{e.preventDefault();cancelVoice();$('query').blur();useText()}
-$('query').oninput=()=>bad('新的條件尚未套用。按「找社區」再看結果。')
+$('query').oninput=()=>{manualDraft=false;bad('新的條件尚未套用。按「找社區」再看結果。')}
 document.querySelectorAll('[data-q]').forEach(el=>el.onclick=()=>{$('query').value=el.dataset.q;useText()})
-fields.forEach(k=>$(k).oninput=()=>{cancelVoice();if(k==='area')resetMulti();run()})
+fields.forEach(k=>$(k).oninput=()=>{cancelVoice();if(k==='area')resetMulti();run();manualDraft=$('out').hidden})
 $('order').onchange=()=>{limit=8;paint()}
 $('tradeoff').onclick=e=>{const b=e.target.closest('[data-change]');if(b){$(b.dataset.change).value=b.dataset.val;run()}}
 $('more').onclick=()=>{limit+=8;paint()}
-$('cards').onclick=e=>{let c=e.target.closest('[data-pick]');if(c){togglePick(c.dataset.pick);return}let b=e.target.closest('[data-draft]');if(!b)return;let o=last[+b.dataset.draft],r=o.hits[0];$('brief').hidden=false;$('response').textContent=''
+$('cards').onclick=e=>{let c=e.target.closest('[data-pick]');if(c){togglePick(c.dataset.pick);return}let b=e.target.closest('[data-draft]');if(!b)return;let o=last[+b.dataset.draft],r=o.hits[0];$('brief').hidden=false;fromCompare=false
  $('draft').value='我的條件是'+label(active)+'。想了解'+o.district+o.name+'。\n近三年樣本中有 '+o.hits.length+' 筆符合，最近一筆 '+details(r)+'，交易總價 '+money(r[1])+' 萬。這是歷史成交，未確認目前是否有出售。\n若我有實際看屋的物件，可否協助核對車位是否同條件、可比成交，以及簽約前要確認的貸款和自備款事項？\n資料基準 2026/12/21。'
- $('brief').scrollIntoView({block:'start'})}
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('draft').value);$('response').textContent='已複製，尚未傳送。'}catch{$('draft').focus();$('draft').select();$('response').textContent='已選取，請自行複製。'}}
+ lineLink();$('brief').scrollIntoView({block:'start'})}
+const LINE='https://line.me/R/oaMessage/%40604gpqef/?'
+const CHAT='https://line.me/R/ti/p/%40604gpqef',LONG='內容太長，LINE 可能帶不進去。請先按「複製草稿」，打開 LINE 後再貼上。'
+let fromCompare=false
+const listText=()=>fromCompare&&choices.length?'正在比較的社區\n'+choices.map(({o,d})=>d+' '+o.name+'，符合 '+o.hits.length+' 筆，最近一筆 '+money(o.hits[0][1])+' 萬').join('\n')+'\n以上是歷史成交，未確認目前是否有出售。資料基準 2026/12/21。':''
+const fullText=()=>[$('draft').value.trim(),listText()].filter(Boolean).join('\n')
+function lineLink(){const a=$('toLine'),s=fullText(),list=listText(),u=LINE+encodeURIComponent(s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'$1')),long=u.length>9000
+ $('listBox').hidden=!list;$('listBox').textContent=list?'會一併帶上（跟著比較單更新）\n'+list:''
+ a.href=s&&!long?u:CHAT;a.textContent=long?'開啟官方 LINE　→':'帶到官方 LINE　→'
+ $('response').textContent=long?LONG:''}
+function openDraft(text,compare=false){fromCompare=compare;$('draft').value=text;$('brief').hidden=false;lineLink();$('brief').scrollIntoView({block:'start'})}
+const HELP='想先了解買房要準備的自備款、貸款，以及簽約和過戶前要確認的事。'
+let manualDraft=false
+function partial(){const q=read(),ok=k=>q[k]!==''&&$(k).checkValidity();return [q.area,ok('budget')?money(+q.budget)+' 萬內':'',ok('age')?'屋齡 '+q.age+' 年內':'',...['rooms','halls','baths'].map((k,i)=>q[k]===''?'':q[k]+'房廳衛'[i]),q.park===''?'':+q.park?'有車位':'無車位'].filter(Boolean).join(' ')}
+$('draft').oninput=lineLink
+$('toLine').onclick=lineLink
+$('askFirst').onclick=()=>{const typed=manualDraft?partial():$('query').value.trim().slice(0,210);openDraft('您好，我在看台南的房子'+(typed?'，條件是'+typed:'')+'。\n'+HELP)}
+$('askCompare').onclick=()=>openDraft('您好，我的條件是'+label({...active,area:''}).trim()+'。\n'+HELP,true)
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(fullText());$('response').textContent='已複製，尚未傳送。'}catch{const d=$('draft'),tooLong=$('toLine').getAttribute('href')===CHAT&&fullText();if(listText()||tooLong){const keep=d.value;d.value=fullText();d.focus();d.select();const ok=document.execCommand('copy');d.value=keep;$('response').textContent=ok?'已複製，尚未傳送。':tooLong?'內容太長，這台裝置又不能複製。請把你寫的文字縮短，等按鈕變回「帶到官方 LINE」，就能整份帶入。':'無法複製，請直接按「帶到官方 LINE」。'}else{d.focus();d.select();$('response').textContent='已選取，請自行複製。'}}}
 $('close').onclick=()=>{$('brief').hidden=true}
 let choices=[],keyOf='';
 const singleKey=q=>[q.budget,q.age,q.rooms,q.halls,q.baths,q.park].join('|')
@@ -237,11 +255,11 @@ function togglePick(id){
  if(choices.some(c=>c.o.id===id))choices=choices.filter(c=>c.o.id!==id)
  else if(choices.length>=3){syncPick('已選滿，請先移除一個');return}
  else{let o=last.find(c=>c.id===id);if(o)choices.push({o,d:o.district})}
- syncPick()
+ syncPick();lineLink()
 }
 $('areaBars').onclick=e=>{let btn=e.target.closest('[data-area]');if(!btn)return;$('area').value=btn.dataset.area;$('areas').open=false;run();$('scope').scrollIntoView({block:'nearest'})}
 $('shorts').onclick=e=>{const bt=e.target.closest('[data-remove]');if(bt)togglePick(bt.dataset.remove)}
-$('unpick').onclick=()=>{choices=[];syncPick()}
+$('unpick').onclick=()=>{choices=[];syncPick();lineLink()}
 $('jump').onclick=()=>{$('tray').hidden=true;$('compare').scrollIntoView({block:'start'})}
 $('print').onclick=()=>{if(!$('out').hidden&&choices.length)window.print()}
 
@@ -274,7 +292,7 @@ voice.addEventListener('click',()=>{
     const words=Array.from(e.results||[]).filter(r=>r.isFinal!==false).map(r=>r[0]?.transcript||'').join('，').trim()
     if(!words || words.length>field.maxLength){finishVoice('沒聽清楚或句子太長，請縮短後重試，原條件保留。');return}
     finishVoice('已轉成文字，請核對區域與數字，再按「找社區」。')
-    field.value=words;bad('語音轉出的條件尚未套用。');field.scrollIntoView({block:'nearest'})
+    field.value=words;manualDraft=false;bad('語音轉出的條件尚未套用。');field.scrollIntoView({block:'nearest'})
   }
   recog.onerror=e=>{
     if(listening!==recog)return
@@ -295,9 +313,9 @@ document.addEventListener('click',e=>{if(!voice.contains(e.target))cancelVoice()
 field.addEventListener('input',()=>{cancelVoice();showStatus('')})
 const detailsPanel=$('manual')
 $('clear').onclick=()=>{
- cancelVoice();showStatus('');field.value='';choices=[];keyOf='';active=null;last=[];limit=8
+ cancelVoice();showStatus('');manualDraft=false;field.value='';choices=[];fromCompare=false;keyOf='';active=null;last=[];limit=8
  for (const k of fields)$(k).value=''
- resetMulti();$('draft').value='';$('brief').hidden=true;$('tray').hidden=true;$('out').hidden=true
+ resetMulti();$('draft').value='';lineLink();$('brief').hidden=true;$('tray').hidden=true;$('out').hidden=true
  $('area').value='';$('notice').textContent='';$('notice').className='hint'
  $('compare').hidden=true;$('shorts').textContent='';$('cards').textContent='';$('result').textContent=''
  $('areas').open=false;detailsPanel.open=false;$('order').value='recent';field.focus()

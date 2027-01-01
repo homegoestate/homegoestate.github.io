@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'sha256-EZ675lRrZA+38mdptD48+HzrSgh0xOMG5+Ot6IVNAbE='; style-src 'unsafe-inline'; connect-src 'self' https://jteigfphgrspvrmkjaiz.supabase.co/rest/v1/hg_trial_feedback_v1; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="買房比較兩筆實價與出價，賣房比較售價、貸款與費用。免費自助試算，不用留電話。"><title>簽約前，先算清楚｜宏國地政・易丞地政</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'sha256-KRcIGQ0uOB1QCcCVjqWcO1zmdvSS/kNqNPt4OSaqb50='; style-src 'unsafe-inline'; connect-src 'self' https://jteigfphgrspvrmkjaiz.supabase.co/rest/v1/hg_trial_feedback_v1; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="買房比較兩筆實價與出價，賣房比較售價、貸款與費用。免費自助試算，不用留電話。"><title>簽約前，先算清楚｜宏國地政・易丞地政</title>
 <style>
 :root{--ink:#17364a;--teal:#00665d;--mint:#dff2e9;--mut:#486374;--edge:#d6e1df;--paper:#f6f5ef;--red:#a24429;color:var(--ink);font:16px/1.55 "Microsoft JhengHei","PingFang TC",sans-serif;background:var(--paper);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0}body,h1,h2,h3,p{margin:0}body{padding-bottom:env(safe-area-inset-bottom);overflow-wrap:anywhere}button,input,textarea,select{font:inherit;color:inherit;max-width:100%}button,select,summary{cursor:pointer;touch-action:manipulation}button,select,input,textarea{border:1px solid var(--edge);border-radius:12px;background:white;min-height:46px;padding:9px 12px}button{font-weight:700;line-height:1.4}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #e6a63e;outline-offset:2px}button:disabled{opacity:.5;cursor:default}
@@ -293,9 +293,10 @@ function render(){
  if(!buyer&&v.s2===null&&(v.fee2!=null||v.tax2!=null))bad.push(['s2','請補上售價 B，或清空 B 的費用和稅款。']);
  $('error').textContent=bad.length?bad[0][1]:'';
  for(let [k] of bad)$(k).setAttribute('aria-invalid','true');
- if(bad.length){out.innerHTML='<div class="panel">先修正金額，再看結果。</div>';return}
+ const ask=()=>{canContact=true;$('askEarly').onclick=()=>contact(false,true)},askBox='<div class="panel">'+btn('askEarly','資料還沒齊，先問過戶要準備什麼　→','secondary full next')+hint('會先讓你看過訊息，不附上你填的金額。')+'</div>';
+ if(bad.length){out.innerHTML='<div class="panel">先修正金額，再看結果。</div>'+askBox;ask();return}
  if((buyer&&custom&&(v.t1===null||v.t2===null))||(!buyer&&v.s1===null)){
- out.innerHTML='<div class="panel">'+(buyer?'填入兩筆總價就能比較。':'填入售價 A 就能開始。')+'<br><small>未提供的資訊會標示待確認。</small></div>';return}
+ out.innerHTML='<div class="panel">'+(buyer?'填入兩筆總價就能比較。':'填入售價 A 就能開始。')+'<br><small>未提供的資訊會標示待確認。</small></div>'+askBox;ask();return}
  let d=buyer?buyData(v):sellData(v);current=d;
  out.innerHTML='<div class="result"><div class="line"><span class="label">'+d.tag+'</span><i class="mark"></i></div>'+d.head+'<p>'+d.desc+'</p></div><div class="sheet">'+d.body+tip(d.ask,d.action)+btn('early','我想先了解過戶費用與文件　→','secondary full next')+
  '<div class="tools">'+btn('save','儲存我的結果','secondary')+btn('share','分享公開範例','secondary')+'</div>'+hint('分享只用公開例題，不會附上你的試算。')+'</div>'+
@@ -352,10 +353,11 @@ function openBox(t,body){
  $('mt').textContent=t;inside.innerHTML=body;if(!modal.open)modal.showModal();modal.scrollTop=0;$('close').focus({preventScroll:true})
 }
 $('close').onclick=()=>modal.close();modal.onclose=()=>{backNodes=[];inside.replaceChildren();lastFocus?.focus({preventScroll:true})};
-function contact(ready=false){
+function contact(ready=false,early=false){
  if(!canContact)return;
- let pub=buyer&&!custom;
+ let pub=buyer&&!custom&&!early;
  const options=buyer?['已談妥，尚未簽約','準備出價，想先了解流程','已簽約，準備過戶']:['已有買方，尚未簽約','準備出售，想先了解流程','已簽約，準備過戶'];
+ if(early)options.push('資料還沒齊，想先了解要準備什麼');
  openBox('找我們辦理', '<p class="sub">依進度整理詢問內容，正式代辦另報價。請勿填入證件、帳號或聯絡資料。</p><label class="field">目前進度<select id="stage"><option value="">請選目前進度</option>'+options.map(s=>'<option>'+s+'</option>').join('')+'</select></label><label class="field mini">辦理地區（選填，只選行政區）<select id="region"><option value="">尚未確定</option>'+('中西 東 南 北 安平 安南 永康 歸仁 新化 左鎮 玉井 楠西 南化 仁德 關廟 龍崎 官田 麻豆 佳里 西港 七股 將軍 學甲 北門 新營 後壁 白河 東山 六甲 下營 柳營 鹽水 善化 大內 山上 新市 安定').split(' ').map(x=>'<option>臺南市'+x+'區</option>').join('')+'<option>其他縣市</option></select></label>'+(pub?'<label class="check"><input id="attach" type="checkbox">附上剛看的公開門牌和兩筆成交</label>':'')+'<label class="field section">預覽官方 LINE 訊息<textarea id="draft" rows="4" maxlength="500" autocapitalize="off" autocomplete="off"></textarea></label><div id="attachment" class="tip" style="white-space:pre-line" hidden></div><p class="help" id="safe">不自動附上你的價格、貸款、稅額。傳送前請確認進度和內容一致。</p><div id="pause" role="status"></div>'+btn('simulate',trial?'模擬送出（不會傳給同仁）':'下一步，核對 LINE 訊息','primary next')+'<p class="fine">' + (trial?'試走模式不會傳送。':'還不會送出，正式代辦另報價。') + '</p>');
  let last='',modified=false;
  function suggest(){
@@ -372,7 +374,7 @@ function contact(ready=false){
  }
  function check(){$('simulate').disabled=!$('stage').value||!$('draft').value.trim();$('pause').textContent=$('simulate').disabled?'請先選擇進度，並確認訊息內容。':''}
  $('stage').onchange=()=>{suggest();if($('stage').selectedIndex===2){$('pause').innerHTML='<div class="tip">還在評估時，可以先核對'+(buyer?'總價、車位價格與貸款需求。':'房貸清償額、費用及稅款。')+'有辦理需求時再聯絡。</div>'}};$('region').onchange=suggest;if(pub)$('attach').onchange=suggest;
- $('draft').oninput=()=>{modified=true;check()};suggest();
+ $('draft').oninput=()=>{modified=true;check()};if(early)$('stage').selectedIndex=4;suggest();
  $('simulate').onclick=()=>{if($('simulate').disabled)return;$('simulate').disabled=true;
  const payload=[$('draft').value.trim(),$('attachment').textContent].filter(Boolean).join('\n');
  if(!trial){backNodes=Array.from(inside.childNodes);$('simulate').disabled=false;return confirmLine(payload)}openBox('流程預演完成','<div class="done"><h2>訊息沒有送出</h2><p>這是內部測試，到這裡已經走完。沒有建立案件、預約或收據。</p></div><h3>正式辦理時會怎麼走？</h3><p class="sub">你在官方 LINE 確認送出後，事務所會先釐清辦理內容、報價與應備文件。雙方確認委託後才開始辦理。</p><details id="payloadBox"><summary>核對整則模擬訊息</summary><p id="payload" style="white-space:pre-line"></p></details>'+btn('toReview','回答 3 題試用回饋　→')+btn('back','回到試算結果','plain full'));$('payload').textContent=payload;$('back').onclick=()=>modal.close();$('toReview').onclick=toSurvey}

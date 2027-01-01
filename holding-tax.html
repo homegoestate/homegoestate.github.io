@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-o6SOwwaIso3mjKC3L3huYcQypV/JW2dq6Fnshayt9iw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-PVLESfb+FoTYPMtT1+yuwPnDDVhenIGnpV7LC9Vgz9E='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>房屋稅、地價稅怎麼算？自住與出租稅負試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/holding-tax.html">
@@ -102,7 +102,7 @@
       <p class="sub">應納稅額 ＝ 房屋課稅現值 × 稅率。課稅期間為前一年 7 月 1 日至當年 6 月 30 日，每年 5 月開徵。</p>
       <div class="hg-grid">
         <label class="hg-field"><span class="lbl">房屋所在縣市</span><select id="hCounty"><option value="tainan">臺南市（官方稅率表）</option><option value="other">其他縣市（自行輸入稅率）</option></select></label>
-        <label class="hg-field"><span class="lbl">房屋課稅現值</span><div class="hg-input"><input type="number" id="hValue" min="0" inputmode="numeric" placeholder="例如 800000"><span class="unit">元</span></div><small>看房屋稅單上的「課稅現值」。</small></label>
+        <label class="hg-field"><span class="lbl">房屋課稅現值</span><div class="hg-input"><input type="number" id="hValue" min="0" inputmode="numeric" placeholder="例如 800000"><span class="unit">元</span></div><small>看房屋稅單上的「課稅現值」，單位是元。這不是買價，也不是市價，通常低很多。</small><small id="hValueHint" role="status" style="color:#9a3412;font-weight:700"></small></label>
         <label class="hg-field" id="hTypeBox" style="grid-column:1/-1"><span class="lbl">使用情形</span><select id="hType"></select></label>
         <label class="hg-field" id="hRateBox" hidden><span class="lbl">該縣市適用稅率</span><div class="hg-input"><input type="number" id="hRate" min="0" max="5" step="0.1" inputmode="decimal" placeholder="1.2"><span class="unit">%</span></div><small>自住 1.2%（單一自住 1%）；非自住住家用 2%～4.8%，依各縣市自治條例。</small></label>
       </div>
@@ -154,7 +154,7 @@
       <p class="sub">同樣的租金，參加政府方案後，綜所稅、房屋稅、地價稅都有優惠。以下用您在「出租稅負」填的租金與稅率試算（個人房東）。</p>
       <div class="hg-grid three">
         <label class="hg-field"><span class="lbl">每月租金</span><div class="hg-input"><input type="number" id="mRent" min="0" inputmode="numeric" placeholder="20000"><span class="unit">元</span></div></label>
-        <label class="hg-field"><span class="lbl">房屋課稅現值</span><div class="hg-input"><input type="number" id="mHouse" min="0" inputmode="numeric" placeholder="800000"><span class="unit">元</span></div></label>
+        <label class="hg-field"><span class="lbl">房屋課稅現值</span><div class="hg-input"><input type="number" id="mHouse" min="0" inputmode="numeric" placeholder="800000"><span class="unit">元</span></div><small>看房屋稅單，不是市價。</small><small id="mHouseHint" role="status" style="color:#9a3412;font-weight:700"></small></label>
         <label class="hg-field"><span class="lbl">全國持有住家戶數</span><select id="mUnits"><option value="o2">2 戶以內</option><option value="o4">3～4 戶</option><option value="o6">5～6 戶</option><option value="o7">7 戶以上</option></select></label>
       </div>
       <div class="hg-chart" id="mChart"></div>
@@ -262,8 +262,10 @@ $('mHouse').addEventListener('input',()=>$('mHouse').dataset.touched='1');
 document.addEventListener('input',e=>{ if(e.target.closest('.hg-main')) render(); });
 document.addEventListener('change',e=>{ if(e.target.closest('.hg-main')) render(); });
 
+function valueHint(v){ return v>=5000000?'這個數字比一般住家的課稅現值高很多，請核對是不是填成買價或市價。':v>0&&v<10000?'單位是元，請核對是不是用「萬元」填的。':''; }
 function render(){
   const yuan=HG.fmt.yuan;
+  $('hValueHint').textContent=valueHint(n('hValue')); $('mHouseHint').textContent=valueHint(n('mHouse'));
   // 房屋稅
   const hv=n('hValue'); const tn=$('hCounty').value==='tainan'; const rate=tn?tnRates[$('hType').value].rate:(n('hRate')/100); const houseAt=r=>hv*Math.round(r*1e10)/1e10; const ht=hv&&!tn&&(!(rate>0)||rate>.05)?null:houseAt(rate);
   HG.chart.bars($('hChart'),[['single','全國單一自住'],['self','自住（3 戶內）'],['public','公益出租／包租代管'],['rent4','出租達標準（4 戶內）'],['o2','非自住 2 戶內'],['o7','非自住 7 戶以上']].map(([k,l])=>({label:l+' '+(tnRates[k].rate*100).toFixed(1)+'%',value:houseAt(tnRates[k].rate),color:k===$('hType').value&&tn?'#B48A5A':(tnRates[k].rate<=.012?'#15803D':'#94A3B8'),text:yuan(houseAt(tnRates[k].rate))+' 元'})));

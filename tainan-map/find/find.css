@@ -82,3 +82,4 @@ button,summary,.btn,select{min-height:44px;touch-action:manipulation}details sum
   .presets {grid-template-columns:minmax(0,1fr)}
   .presets button {min-width:44px}
 }
+.askrow{margin-top:14px}.askrow button,#askNone{min-height:44px}#brief{margin-top:14px}#brief .row{justify-content:flex-start;margin:12px 0}#toLine{display:inline-flex;align-items:center;min-height:44px}#brief .row button,.act button{min-height:44px}#listBox{white-space:pre-line;background:#f1f7f4;border:1px solid #d3e2dc;border-radius:8px;padding:12px;margin-top:10px;font-size:15px}a.btn.primary,a.btn.primary:hover{background:#08665f;color:#fff}@media print{.askrow,#askCompare{display:none}}

@@ -229,3 +229,11 @@ main p>a[href]{display:inline-flex;align-items:center;vertical-align:middle;max-
   html body {--dock:0px}
   html body :is(.mobile-actions,.hg-global-actions a:last-child,.hg-bar,#app .next-steps a:last-child) {visibility:hidden!important;pointer-events:none!important}
 }
+
+/* After typing, let the next tap land before the contact bar comes back. */
+@media screen and (max-width:700px) {
+  body:has(.mobile-actions,.hg-global,#app .next-steps) {transition:height 0s linear .35s}
+  body :is(.mobile-actions,.hg-global-actions a:last-child,.hg-bar,#app .next-steps a:last-child) {transition:visibility 0s linear .35s}
+  html:is([data-short-view],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body:has(.mobile-actions,.hg-global,#app .next-steps),
+  html:is([data-short-view],[data-inline-contact],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body :is(.mobile-actions,.hg-global-actions a:last-child,.hg-bar,#app .next-steps a:last-child) {transition-delay:0s}
+}
