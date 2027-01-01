@@ -607,6 +607,9 @@ window.CATALOG_READY.then(()=>{
           ${link('https://landmap.tainan.gov.tw/gis/?fun=3ds','府城南籍圈・官方 3D 圖台')}
           <span class="copy-status" role="status"></span>
         </div>
+        ${Date.now() < Date.parse('2027-01-04T00:00:00+08:00')
+          ? '<p class="help" data-gis-outage>市府公告「府城南籍圈」暫停服務，預計 1 月 4 日恢復。下方仍可直接查成交與比價。</p>'
+          : ''}
         <div id="floorContents"></div>
         <p class="help">進入官方 3D 圖台後選「門牌」定位，可查看市府已開放的測繪成果。${mapAddress?' 本社區名冊門牌可參考 '+esc(mapAddress)+'。':''}</p>`);
       if (window.FloorSales?.mount) {

@@ -1,1 +1,1 @@
-window.BuyerSampleAudit = {"catalogSha256":"2b070537cc15ee9d6b41181ecb9d03899a5993da7c757e2e99484addc54cfa1f","asOf":"2026-12-21","sourceFiles":66,"transactions":49172,"priced":13234,"communities":3807,"periodCategories":102789};
+window.BuyerSampleAudit = {"catalogSha256":"5765df737efe06873391343c31ace1372629e4f3f9d5b83beeb53dadd72f5ec5","asOf":"2027-01-01","sourceFiles":58,"transactions":49203,"priced":13244,"communities":3807,"periodCategories":102789};

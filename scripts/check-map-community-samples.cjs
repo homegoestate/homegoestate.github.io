@@ -17,7 +17,7 @@ const exclusions=new Map([
   ['moi-season-107S3.csv:4597','二親等買賣'],
   ['moi-season-108S4.csv:600','價格折讓'],
   ['moi-season-101S4.csv:1023',''],
-  ['moi-current-20261121.csv:107','車位價格:120萬元'],
+  ['RPUNMLMJJILGFHD38DA','車位價格:120萬元'],
   ['moi-season-108S2.csv:6148','車位3個'],
   ['moi-season-113S3.csv:4144','法定空地停車位一位'],
   ['moi-season-102S2.csv:3495','其中一筆為車位使用'],
@@ -30,7 +30,8 @@ for(const [district,entry] of Object.entries(manifest.districts)){
   for(const c of catalog.communities.filter(c=>c.district===district&&!hidden.has(c.id))){
     stats.communities++;
     for(const t of byCommunity[c.id]){
-      const ref=t.sourceRow?.split(/[\\/]/).at(-1);
+      // The dated file and row number change when a quarter closes.
+      const ref=exclusions.has(t.transactionId) ? t.transactionId : t.sourceRow?.split(/[\\/]/).at(-1);
       if(!exclusions.has(ref) && t.saleTarget!=='建物')continue;
       if(exclusions.has(ref)) {
         assert((t.notes || '').includes(exclusions.get(ref)),ref+' changed original note');

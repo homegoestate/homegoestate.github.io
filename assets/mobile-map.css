@@ -212,8 +212,9 @@
 }
 
 @media screen and (max-width:700px) {
-  html:is([data-short-view],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body {--foot-room:0px}
-  html:is([data-short-view],:has(:is(input,select,textarea,[contenteditable="true"]):focus)) body .brand-consult,
+  /* Non-keyboard controls must keep the footer inset between touch and click. */
+  html:is([data-short-view],:has(:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"]),select,textarea,[contenteditable="true"]):focus)) body {--foot-room:0px}
+  html:is([data-short-view],:has(:is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"]),select,textarea,[contenteditable="true"]):focus)) body .brand-consult,
   html[data-inline-contact] body .masthead #atlasActions a.brand-consult {visibility:hidden!important;pointer-events:none!important}
 }
 @media screen and (max-width:700px) and (height < 500px) {

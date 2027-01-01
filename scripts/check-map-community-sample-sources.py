@@ -57,9 +57,13 @@ controls.update({
     ('moi-season-114S4.csv',246):('180萬元',False),
     ('moi-season-115S2.csv',1721):('120萬元',False),
     ('moi-season-115S3.csv',342):('車位價格',False),
-    ('moi-history-20261021.csv',282):('車位價格',False),
-    ('moi-current-20261121.csv',107):('車位價格:120萬元',False),
 })
+# These controls migrate from the current/ten-day exports to a new row in
+# the quarterly file. Check the unchanged official serial and the note.
+serial_controls = {
+    'RPUNMLPJIILGFHD58DA': ('車位價格', False),
+    'RPUNMLMJJILGFHD38DA': ('車位價格:120萬元', False),
+}
 negative_meanings = {
     # These transactions may have other legitimate reasons for price review.
     # Their notes do not establish any of the following claims.
@@ -262,8 +266,9 @@ def check(root, raw_dirs):
                     if text not in note or re.search(wrong_reason,tx['exclusionReason']):
                         issues.append((ref,community,'誤讀備註語意'))
                     semantic_controls.append(dict(source=ref,note=note,eligible=tx['eligible'],reason=tx['exclusionReason']))
-                if (name,n) in controls:
-                    text, eligible = controls[name,n]
+                expected = serial_controls.get(raw['編號'], controls.get((name, n)))
+                if expected is not None:
+                    text, eligible = expected
                     if text not in note or tx['eligible'] != eligible:
                         issues.append((ref, community, '正負對照不符'))
                     verified_controls.append(dict(source=ref, community=community, id=tx['transactionId'], note=note,
@@ -278,7 +283,9 @@ def check(root, raw_dirs):
                         issues.append((ref, community, '扣車後每坪單價不符'))
         if found != requested.keys():
             raise ValueError(f'Missing source records in {name}: {requested.keys()-found}')
-    if len({r['source'] for r in verified_controls}) != len(controls) or len({r['source'] for r in semantic_controls})!=len(negative_meanings):
+    if not serial_controls.keys() <= {r['id'] for r in verified_controls}:
+        raise ValueError('Missing parking-price serial controls')
+    if len({r['source'] for r in verified_controls}) != len(controls) + len(serial_controls) or len({r['source'] for r in semantic_controls})!=len(negative_meanings):
         raise ValueError('Missing positive/negative control records')
     return dict(catalogSha256=manifest['summary']['sha256'], asOf=manifest['asOf'], files=len(hashes),
                 counts=counts, independentFlagCounts=special_counts, controls=verified_controls, semanticControls=semantic_controls,

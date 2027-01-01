@@ -63,3 +63,11 @@ dialog{scroll-padding-top:100px;overscroll-behavior:contain}
 @media(prefers-reduced-motion:reduce){.district-badge .badge-icon{transition:none}}
 /* detail: permit, aliases, location source, map links (2026-11-04) */
 .detail-more{margin:12px 0;padding:10px 12px;border-radius:12px;background:#f4f8f5;font-size:12px;line-height:1.7;color:#4c6a6e}.detail-more p{margin:0 0 4px}.map-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px!important}
+
+/* Keep the sticky feedback header aligned with the mobile dialog padding. */
+@media(max-width:900px){
+  #feedbackDialog{padding:14px!important}
+  #feedbackDialog .feedback-toolbar{margin:-14px -14px 14px;top:-14px}
+  #feedbackDialog fieldset{min-inline-size:0}
+  #feedbackDialog [data-context]{overflow-wrap:anywhere}
+}
