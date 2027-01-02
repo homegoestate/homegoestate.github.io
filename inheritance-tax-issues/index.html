@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-Wl+MyQg6CA4caIqSABJTM5na7WCPe514mMitwyFfz8U='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-6Hn3O6GM0ICYdQfZxvE50CJJKCJs1NfAfqvUDXN7EOU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>遺產稅怎麼算？免稅額與扣除額試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/inheritance-tax-issues/">
@@ -51,6 +51,22 @@
 <link rel="stylesheet" href="../assets/public-ui.css">
 <script defer src="../assets/field-help.js"></script>
 <link rel="stylesheet" href="/decision-tools.css?v=20270102">
+<style>
+.hg-ab{margin:16px 0;min-width:0;background:#fffdf8;border:1px solid #d7c7aa;border-top:3px solid #ae8350;border-radius:15px;padding:16px;color:#1a3045;text-align:left;line-height:1.55;overflow-wrap:anywhere;font-size:14px}
+.hg-ab [hidden]{display:none!important}
+.hg-ab h3{font:inherit;font-size:18px;font-weight:750;margin:0 0 6px;color:#132941}
+.hg-ab .ab-note{font-size:13px;color:#495c70;margin:6px 0}
+.hg-ab .ab-act{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.hg-ab button{background:#173550;color:#fff;border:1px solid #173550;cursor:pointer;font:inherit;font-weight:650;border-radius:9px;min-height:44px;padding:8px 12px}
+.hg-ab button+button{background:#fff;color:#173550;border-color:#a6b4c1}
+.hg-ab button:disabled{background:#edf0f3;border-color:#edf0f3;color:#536577;cursor:default}
+.hg-ab button:focus-visible{outline:3px solid #a26822;outline-offset:2px}
+.hg-ab .ab-hint{color:#7a4612;font-size:13px;margin:6px 0}
+.hg-ab .ab-line{border-top:1px solid #e5ddcf;padding:9px 0;font-variant-numeric:tabular-nums}
+.hg-ab .ab-line strong{display:block;color:#174a44;font-size:15px}
+.hg-ab .ab-line span{display:block;font-size:13px}
+@media print{.hg-ab{display:none!important}}
+</style>
 </head>
 <body class="hg">
 <div class="hg-gate" id="hg-gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><div class="box">
@@ -198,6 +214,14 @@
     <h2>30 秒傳承診斷</h2>
     <div class="hg-lights" id="lights"></div>
   </div>
+<section class="hg-ab" aria-labelledby="ab-name" data-html2canvas-ignore="true">
+  <h3 id="ab-name">同一筆財產，改條件再比較</h3>
+  <div class="ab-note">先留一份 A，再改一個條件。B 會跟著試算結果更新，原始欄位不會被覆蓋。</div>
+  <div class="ab-act"><button type="button" id="ab-pin" disabled>留作方案 A</button><button type="button" id="ab-clear" hidden>清除 A</button></div>
+  <div id="ab-status" class="ab-hint" role="status"></div>
+  <div id="ab-data"></div>
+  <div class="ab-note">比較只留在本頁，不會加入圖卡或傳送。重設或離頁即清除 A。</div>
+</section>
   <div class="hg-btns"><button type="button" class="hg-btn" id="btnDemo" data-ic="calc">帶入示範</button><button type="button" class="hg-btn" id="btnReset" data-ic="reset">清除重算</button></div>
   <nav class="hg-card" style="margin-top:16px" aria-label="傳承試算後下一步">
     <h2>算完後的下一步</h2>
@@ -276,6 +300,68 @@ function read(){
 }
 const W=v=>HG.fmt.wan(v,2);
 let last=null;
+// A 僅保存這次比較用的衍生摘要，不寫入表單、圖卡或跨頁暫存。
+function mountPair(read, unit, digits){
+  const get=id=>document.getElementById('ab-'+id);
+  const pin=get('pin'), clear=get('clear'), status=get('status'), data=get('data');
+  const fixed=new Intl.NumberFormat('en-US',{useGrouping:false,minimumFractionDigits:digits,maximumFractionDigits:digits});
+  const scale=10**digits;
+  // 先按原畫面的顯示精度各自取整，才算 B 減 A，避免顯示的兩數與差額不符。
+  const ticks=n=>Number.isFinite(n)?Number(fixed.format(n).replace('.','')):null;
+  const fmt=n=>(n/scale).toLocaleString('zh-TW',{maximumFractionDigits:digits});
+  let saved=null;
+  const block=(root,tag,text,cls='')=>{
+    const el=document.createElement(tag); el.className=cls; el.textContent=text; root.appendChild(el); return el;
+  };
+  function current(){
+    const c=read();
+    if(!c.rows)return c;
+    const rows=c.rows.map(([name,n])=>[name,ticks(n)]);
+    if(rows.some(([,n])=>n!==null&&(!Number.isSafeInteger(n)||Math.abs(n)>1e14)))
+      return {error:'金額過大，請先核對單位。'};
+    if(rows[0][1]===null)return {error:'資料不足，暫時無法比較。'};
+    return {...c,rows};
+  }
+  function update(){
+    const b=current();
+    data.replaceChildren();
+    pin.disabled=!!b.error||!!saved; pin.hidden=!!saved; clear.hidden=!saved;
+    if(saved)block(data,'div','A　'+saved.note,'ab-note');
+    if(b.error){status.textContent=(saved?'保留 A。B 待核對，暫停比較。':'')+b.error;return;}
+    if(!saved){status.textContent=b.note;return;}
+    if(saved.kind!==b.kind){
+      status.textContent='兩個情境的計算基準不同。請切回原條件，或清除 A 後重新比較。';return;
+    }
+    block(data,'div','B　'+b.note,'ab-note');
+    const lines=b.rows.map(([name,n],i)=>{
+      const a=saved.rows[i][1], delta=n===null||a===null?null:n-a;
+      const change=delta===null?'資料不足':delta===0?'相同':(delta>0?'增加 ':'減少 ')+fmt(Math.abs(delta))+' '+unit;
+      const line=block(data,'div','','ab-line');
+      block(line,'strong',name+'　'+change);
+      const value=v=>v===null?'待補':fmt(v)+' '+unit;
+      block(line,'span','A '+value(a)+'　→　B '+value(n));
+      return name+change;
+    });
+    status.textContent='B 相較於 A，'+lines[0]+'。';
+  }
+  function erase(){saved=null;data.replaceChildren();status.textContent='';clear.hidden=true;pin.hidden=false;pin.disabled=true;}
+  pin.addEventListener('click',()=>{const a=current();if(!a.error&&!saved){saved=a;update();clear.focus({preventScroll:true});}});
+  clear.addEventListener('click',()=>{erase();update();if(!pin.disabled)pin.focus({preventScroll:true});});
+  window.addEventListener('pagehide',erase);
+  window.addEventListener('pageshow',update);
+  return {update,erase};
+}
+function pairReading(){
+  if(!last)return {error:'請修正表單提示的欄位後再比較。'};
+  const {x,r}=last;
+  if(!r.gross)return {error:'請先填入遺產金額。'};
+  if(x.reMode==='market'&&!x.market)return {error:'請填入市價，或改填已知現值。'};
+  if(x.claimOn&&(!$('claimA').value||!$('claimB').value))return {error:'請先填齊雙方婚後財產淨額，沒有請填 0。'};
+  const note=(demo?'示範或修改示範・':'')+x.year+' 年・'+(x.reMode==='market'?'以市價 '+x.ratio+'% 粗估現值':'採填列現值')+'・'+(x.res==='in'?'境內':'境外')+'。未填金額暫按零，請核實財產與可扣項目。';
+  return {kind:'estate',note,rows:[['預估遺產稅',r.payable],['遺產總額',r.gross],['課稅遺產淨額',r.net],['已抵贈與稅',r.credit||0]]};
+}
+const pair=mountPair(pairReading,'萬元',1);
+for(const id of ['btnReset','btnDemo'])$(id).addEventListener('click',pair.erase,true);
 function render(){
   const x=read();
   const badAge=x.res==='in'&&HG.$$('#minorAges input').some(i=>!i.value||!i.validity.valid);
@@ -284,6 +370,7 @@ function render(){
   const badAmount=HG.$$('.hg-main input[type=number]').some(i=>!i.closest('[hidden]')&&(i.validity.rangeUnderflow||i.validity.badInput));
   if(badAge||badCount||missingGift||badAmount){
     last=null;
+    pair.update();
     cancelAnimationFrame($('rTax')._raf);
     $('rTax').textContent=$('barTax').textContent='待填';
     const text=badAmount&&!badAge&&!badCount?'請檢查金額，須為非負數':missingGift?'已填贈與稅，請補上二年內贈與額或清除該筆稅款':badAge?'請填每位未成年子女的足歲年齡（0 至 17 歲）':'親屬人數請填 0 或正整數';
@@ -328,6 +415,7 @@ function render(){
   else { $('shareChart').innerHTML='<p class="hg-note">請在「家庭成員」填入繼承人。</p>'; $('shareNote').textContent=''; }
   // 紅綠燈
   HG.lights($('lights'),diagnose(x,r));
+  pair.update();
 }
 function frac(v){ const ds=[1,2,3,4,5,6,8,9,10,12]; for(const d of ds){ const k=Math.round(v*d); if(Math.abs(k/d-v)<1e-6) return k===d?'全部':`${k}/${d}`; } return (v*100).toFixed(1)+'%'; }
 

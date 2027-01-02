@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-L+yCcp2v4niAfI/J4ZGxv6ewNNZw1OTN1wCagoJT8K8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-lr8DOa+WqUetqfTOaubPjh7zU4hkr5Mu0dvvJGP10E0=' 'sha256-7BlK0qhfZ2Do2MfoMIKEsrz7t6gSrRaI9M/EV9N3bTk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>換屋重購退稅怎麼算？房地合一稅與土地增值稅試算｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/repurchase-refund.html">
@@ -49,6 +49,22 @@
 <link rel="stylesheet" href="assets/public-ui.css">
 <script defer src="assets/field-help.js"></script>
 <link rel="stylesheet" href="/decision-tools.css?v=20270102">
+<style>
+.hg-ab{margin:16px 0;min-width:0;background:#fffdf8;border:1px solid #d7c7aa;border-top:3px solid #ae8350;border-radius:15px;padding:16px;color:#1a3045;text-align:left;line-height:1.55;overflow-wrap:anywhere;font-size:14px}
+.hg-ab [hidden]{display:none!important}
+.hg-ab h3{font:inherit;font-size:18px;font-weight:750;margin:0 0 6px;color:#132941}
+.hg-ab .ab-note{font-size:13px;color:#495c70;margin:6px 0}
+.hg-ab .ab-act{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.hg-ab button{background:#173550;color:#fff;border:1px solid #173550;cursor:pointer;font:inherit;font-weight:650;border-radius:9px;min-height:44px;padding:8px 12px}
+.hg-ab button+button{background:#fff;color:#173550;border-color:#a6b4c1}
+.hg-ab button:disabled{background:#edf0f3;border-color:#edf0f3;color:#536577;cursor:default}
+.hg-ab button:focus-visible{outline:3px solid #a26822;outline-offset:2px}
+.hg-ab .ab-hint{color:#7a4612;font-size:13px;margin:6px 0}
+.hg-ab .ab-line{border-top:1px solid #e5ddcf;padding:9px 0;font-variant-numeric:tabular-nums}
+.hg-ab .ab-line strong{display:block;color:#174a44;font-size:15px}
+.hg-ab .ab-line span{display:block;font-size:13px}
+@media print{.hg-ab{display:none!important}}
+</style>
 </head>
 <body class="hg">
 
@@ -169,6 +185,14 @@
     </div>
   </div>
   <div class="hg-card" style="margin-top:16px"><h2>資格紅綠燈</h2><div class="hg-lights" id="lights"></div></div>
+<section class="hg-ab" aria-labelledby="ab-name" data-html2canvas-ignore="true">
+  <h3 id="ab-name">改日期或名義，退稅差多少？</h3>
+  <div class="ab-note">先留一份 A，再改一個條件。B 會跟著試算結果更新，原始欄位不會被覆蓋。</div>
+  <div class="ab-act"><button type="button" id="ab-pin" disabled>留作方案 A</button><button type="button" id="ab-clear" hidden>清除 A</button></div>
+  <div id="ab-status" class="ab-hint" role="status"></div>
+  <div id="ab-data"></div>
+  <div class="ab-note">比較只留在本頁，不會加入圖卡或傳送。重設或離頁即清除 A。</div>
+</section>
   <div class="hg-btns"><button type="button" class="hg-btn" id="btnDemo" data-ic="calc">帶入示範</button><button type="button" class="hg-btn" id="btnReset" data-ic="reset">清除重算</button></div>
   <nav class="hg-card" style="margin-top:16px" aria-label="重購退稅試算後下一步">
     <h2>算完後的下一步</h2>
@@ -239,6 +263,67 @@ function dates(sellISO,buyISO){
 window.HGRepurchase={refundNew,refundLand,dates};
 
 let last=null;
+// A 僅保存這次比較用的衍生摘要，不寫入表單、圖卡或跨頁暫存。
+function mountPair(read, unit, digits){
+  const get=id=>document.getElementById('ab-'+id);
+  const pin=get('pin'), clear=get('clear'), status=get('status'), data=get('data');
+  const fixed=new Intl.NumberFormat('en-US',{useGrouping:false,minimumFractionDigits:digits,maximumFractionDigits:digits});
+  const scale=10**digits;
+  // 先按原畫面的顯示精度各自取整，才算 B 減 A，避免顯示的兩數與差額不符。
+  const ticks=n=>Number.isFinite(n)?Number(fixed.format(n).replace('.','')):null;
+  const fmt=n=>(n/scale).toLocaleString('zh-TW',{maximumFractionDigits:digits});
+  let saved=null;
+  const block=(root,tag,text,cls='')=>{
+    const el=document.createElement(tag); el.className=cls; el.textContent=text; root.appendChild(el); return el;
+  };
+  function current(){
+    const c=read();
+    if(!c.rows)return c;
+    const rows=c.rows.map(([name,n])=>[name,ticks(n)]);
+    if(rows.some(([,n])=>n!==null&&(!Number.isSafeInteger(n)||Math.abs(n)>1e14)))
+      return {error:'金額過大，請先核對單位。'};
+    if(rows[0][1]===null)return {error:'資料不足，暫時無法比較。'};
+    return {...c,rows};
+  }
+  function update(){
+    const b=current();
+    data.replaceChildren();
+    pin.disabled=!!b.error||!!saved; pin.hidden=!!saved; clear.hidden=!saved;
+    if(saved)block(data,'div','A　'+saved.note,'ab-note');
+    if(b.error){status.textContent=(saved?'保留 A。B 待核對，暫停比較。':'')+b.error;return;}
+    if(!saved){status.textContent=b.note;return;}
+    if(saved.kind!==b.kind){
+      status.textContent='兩個情境的計算基準不同。請切回原條件，或清除 A 後重新比較。';return;
+    }
+    block(data,'div','B　'+b.note,'ab-note');
+    const lines=b.rows.map(([name,n],i)=>{
+      const a=saved.rows[i][1], delta=n===null||a===null?null:n-a;
+      const change=delta===null?'資料不足':delta===0?'相同':(delta>0?'增加 ':'減少 ')+fmt(Math.abs(delta))+' '+unit;
+      const line=block(data,'div','','ab-line');
+      block(line,'strong',name+'　'+change);
+      const value=v=>v===null?'待補':fmt(v)+' '+unit;
+      block(line,'span','A '+value(a)+'　→　B '+value(n));
+      return name+change;
+    });
+    status.textContent='B 相較於 A，'+lines[0]+'。';
+  }
+  function erase(){saved=null;data.replaceChildren();status.textContent='';clear.hidden=true;pin.hidden=false;pin.disabled=true;}
+  pin.addEventListener('click',()=>{const a=current();if(!a.error&&!saved){saved=a;update();clear.focus({preventScroll:true});}});
+  clear.addEventListener('click',()=>{erase();update();if(!pin.disabled)pin.focus({preventScroll:true});});
+  window.addEventListener('pagehide',erase);
+  window.addEventListener('pageshow',update);
+  return {update,erase};
+}
+function pairReading(){
+  if(!last)return {error:'請檢查金額與面積。'};
+  const {D,isNew,nr,lr,vNew,vOld,total}=last;
+  if(!D.s||!D.b||!Number.isFinite(D.gapDays))return {error:'請先補齊兩個移轉登記日。'};
+  if(!lr||(isNew&&!nr))return {error:'各適用稅別須先填齊金額，避免將缺值當成零。'};
+  const note=(demo?'示範或修改示範・':'')+(isNew?'新制':'舊制')+'・'+$('buyer').selectedOptions[0].text+'・'+(D.gapDays===0?'同日':D.buyFirst?'先買':'先賣')+'，相隔 '+D.gapDays+' 天，'+(D.within?'期限內':'超出期限')+'。兩年期限 '+HG.ymd(D.deadline)+'，五年列管參考日 '+HG.ymd(D.release)+'。'+(!n('newArea')?'面積未填或為零，土增稅暫未套面積上限。':'')+'資格與日期仍待核定。';
+  return {kind:isNew?'new':'old',note,rows:[['預估退稅合計',total],...(isNew?[['房地合一',vNew]]:[]),['土地增值稅',vOld]]};
+}
+const pair=mountPair(pairReading,'萬元',2);
+for(const id of ['btnReset','btnDemo'])$(id).addEventListener('click',pair.erase,true);
 function render(){
   const D=dates($('sellDate').value,$('buyDate').value);
   const isNew=$('regime').value==='new';
@@ -266,6 +351,7 @@ function render(){
   const negative=HG.$$('.hg-main input[type=number]').some(i=>(isNew||!i.closest('#cardNew'))&&(i.validity.rangeUnderflow||i.validity.badInput));
   if(negative){
     last=null;
+    pair.update();
     cancelAnimationFrame($('rTotal')._raf);
     $('rTotal').textContent=$('barTotal').textContent=$('rNew').textContent=$('rOld').textContent='待填';
     $('rLine').textContent='請檢查金額與面積，須為非負數';
@@ -274,6 +360,7 @@ function render(){
     return;
   }
   HG.lights($('lights'),ql.lights);
+  pair.update();
 }
 function qualify(D){
   const L=[]; let newOK=true, landOK=true; const buyer=$('buyer').value, hh=$('household').value, isNew=$('regime').value==='new';

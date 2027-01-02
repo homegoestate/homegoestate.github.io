@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-V/O89mfhAeay1tbJ68AcP74+OnKdl3vwKpq4UFpdBQQ=' 'sha256-iAz9E3GpCpZ25aKUbBuBGw++3xdZI8+UyHC9VKx7jl4=' 'sha256-YZ64Xr2+yuvCj+mZYsEiZtZUrpE5tmvCk6MRhWTC+LA=' 'sha256-QLVm3DmGZ/8fnZpRSp4mYYAyrEG4DIl/1Lu6MoxWPj8=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-V/O89mfhAeay1tbJ68AcP74+OnKdl3vwKpq4UFpdBQQ=' 'sha256-iAz9E3GpCpZ25aKUbBuBGw++3xdZI8+UyHC9VKx7jl4=' 'sha256-YZ64Xr2+yuvCj+mZYsEiZtZUrpE5tmvCk6MRhWTC+LA=' 'sha256-xJ1jz73/U2BteSUfOu21xMgS4sziDroG6wmyhfNcSQk=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>房貸試算｜能貸多少、每月要繳多少？｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/loan-forecast/">
@@ -1328,7 +1328,21 @@ body.report-open { overflow: hidden; }
 #hgP0Card .content-grid-2>div{min-width:0}
 #hgP0Card #hgP0Answer,.hgP0Note{padding:10px 12px;font-size:14px;line-height:1.6;border-left:3px solid #986425;background:#fff4de;color:#66390a;margin:12px 0}
 @media(max-width:560px){#hgP0Card .content-grid-2{display:block}#hgP0Card .control{font-size:16px}}
-</style></head>
+</style><style>
+.hg-pair{margin:16px 0;min-width:0;background:#fffdf8;border:1px solid #d7c7aa;border-top:3px solid #ae8350;border-radius:15px;padding:16px;color:#1a3045;text-align:left;line-height:1.55;overflow-wrap:anywhere;font-size:14px}
+.hg-pair h3{font:inherit;font-size:18px;font-weight:750;margin:0 0 6px;color:#132941}
+.hg-pair .pair-note{font-size:13px;color:#495c70;margin:6px 0}
+.hg-pair button{background:#173550;color:#fff;border:1px solid #173550;cursor:pointer;font:inherit;font-weight:650;border-radius:9px;min-height:44px;padding:8px 12px;margin:8px 0}
+.hg-pair button:disabled{background:#edf0f3;border-color:#edf0f3;color:#536577;cursor:default}
+.hg-pair button:focus-visible{outline:3px solid #a26822;outline-offset:2px}
+.hg-pair .pair-hint{color:#7a4612;font-size:13px;margin:6px 0}
+.hg-pair .pair-lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:0 14px}
+.hg-pair .pair-line{border-top:1px solid #e5ddcf;padding:9px 0;font-variant-numeric:tabular-nums}
+.hg-pair .pair-line strong{display:block;color:#174a44;font-size:15px}
+.hg-pair .pair-line span{display:block;font-size:13px}
+@media print{.hg-pair{display:none!important}}
+</style>
+</head>
 
 <body class="auth-locked">
     <div id="nexus-auth-gate" class="nexus-auth-gate">
@@ -1785,6 +1799,22 @@ body.report-open { overflow: hidden; }
                                 </div>
                             </div>
 
+<section class="hg-pair" aria-labelledby="hg-pair-name" data-html2canvas-ignore="true">
+    <h3 id="hg-pair-name">月付變少，總利息也會變少嗎？</h3>
+    <div class="pair-note">先留一份 A，再改一個條件。B 會跟著試算結果更新。</div>
+    <button id="hg-pair-pin" type="button" :disabled="!pairA && !!pairB.error" @click="togglePair">{{pairA?'清除 A':'留作方案 A'}}</button>
+    <div class="pair-hint" role="status">{{pairMessage}}</div>
+    <div v-if="pairA" class="pair-note">A　{{pairA.note}}</div>
+    <div v-if="!pairB.error" class="pair-note">{{pairA?'B　':''}}{{pairB.note}}</div>
+    <div class="pair-lines">
+      <div v-for="item in pairLines" :key="item.name" class="pair-line">
+        <strong>{{item.name}}　{{item.delta}}</strong>
+        <span>A {{item.a}}　→　B {{item.b}}</span>
+      </div>
+    </div>
+    <div class="pair-note">總利息以原利率固定、本息平均攤還、不含寬限期及費用估算，未取整的月付乘期數後再扣本金。升息試算沿用額度頁滑桿，與總利息分開看。這是壓力比較，不代表可貸額度。</div>
+    <div class="pair-note">A 只留在本頁，不會帶入分享或圖卡。換案前請清除 A。</div>
+</section>
                             <details style="margin-top:16px;">
                                 <summary>查看保人收入缺口公式</summary>
                                 <div class="details-body">
@@ -2674,6 +2704,40 @@ async function renderAssessmentPng(report) {
   root.hgP0decide=decide;
 })(typeof window!=='undefined'?window:globalThis);
 
+// hg-pair:begin
+// 僅保留試算摘要。顯示至同一精度後才取差額，不帶入匯出、授權還原或分享。
+function pairSummary(kind,note,rows,digits,unit){
+    const fixed=new Intl.NumberFormat('en-US',{useGrouping:false,minimumFractionDigits:digits,maximumFractionDigits:digits});
+    const data=[];
+    for(const [name,value] of rows){
+        if(value===null){data.push([name,null]);continue;}
+        if(!Number.isFinite(value))return {error:'請檢查輸入數值。'};
+        const n=Number(fixed.format(value).replace('.',''));
+        if(!Number.isSafeInteger(n)||Math.abs(n)>1e14)return {error:'請先確認金額單位。'};
+        data.push([name,n]);
+    }
+    return {kind,note,data,digits,unit};
+}
+function pairRows(a,b){
+    if(!a||b.error||a.kind!==b.kind)return [];
+    const number=n=>(n/(10**a.digits)).toLocaleString('zh-TW',{maximumFractionDigits:a.digits})+' '+a.unit;
+    const show=n=>n===null?'待補':number(n);
+    return b.data.map(([name,v],i)=>{
+        const u=a.data[i][1];
+        const delta=u===null||v===null?'資料不足':u===v?'相同':(v>u?'增加 ':'減少 ')+number(Math.abs(v-u));
+        return {name,delta,a:show(u),b:show(v)};
+    });
+}
+function loanReading(p){
+    if(!p.ready||!valid(p.amount,.01)||!valid(p.term,1,40)||!Number.isInteger(Number(p.term))||!valid(p.rate,0,100)||!valid(p.stress,0,8)||!Number.isInteger(Number(p.stress)))
+        return {error:'請先核對貸款金額、年限、利率及升息設定。'};
+    const months=Number(p.term)*12, principal=Number(p.amount)*10000;
+    const raw=amortizedPayment(principal,Number(p.rate),months);
+    const interest=roundYuan(Math.max(0,raw*months-principal));
+    const note=(p.demo?'示範或修改示範・':'')+'貸款 '+p.amount+' 萬元・'+p.term+' 年・'+p.rate+'%・升息試算加 '+(p.stress*0.25)+' 個百分點。'+(p.over?'超過本情境的試算上限。':'');
+    return pairSummary('loan',note,[['每月本息',p.month],['升息後每月本息',p.month+p.increase],['全期總利息',interest],['貸款本金',principal]],0,'元');
+}
+// hg-pair:end
     const { createApp, ref, computed, watch } = Vue;
 
     createApp({
@@ -2936,8 +3000,28 @@ async function renderAssessmentPng(report) {
                 }, 30);
             };
 
+const pairA=ref(null);
+            function clearPair(){pairA.value=null;}
+            window.addEventListener('pagehide',clearPair);
+            const pairB=computed(()=>loanReading({
+                ready:paymentReady.value,amount:targetLoan.value,term:customTerm.value,rate:customRate.value,
+                stress:stressSteps.value,month:exactMonthlyPay.value,increase:stressPayDiff.value,demo:isDemoData.value,
+                over:hgP0Limit.value!==null&&targetLoan.value*10000>hgP0Limit.value
+            }));
+            function togglePair(){
+                if(pairA.value)clearPair();
+                else if(!pairB.value.error)pairA.value=pairB.value;
+            }
+            const pairLines=computed(()=>pairRows(pairA.value,pairB.value));
+            const pairMessage=computed(()=>{
+                if(pairB.value.error)return (pairA.value?'保留 A，暫停比較。':'')+pairB.value.error;
+                if(!pairA.value)return '';
+                const line=pairLines.value[0];
+                return line?'B 比起 A，'+line.name+line.delta+'。':'兩案計算基準不同，請切回原條件或清除 A。';
+            });
             const resetAssumptions = () => { livingYear.value = defaultLivingYear(); livingRegion.value = 'tainan'; stressSteps.value = 2; };
             const fillDemo = () => {
+                clearPair();
                 resetAssumptions();
                 isDemoData.value = true;
                 chinganReport.value = null;
@@ -2970,6 +3054,7 @@ async function renderAssessmentPng(report) {
             };
 
             const resetAll = () => {
+                clearPair();
                 resetAssumptions();
                 isDemoData.value = false;
                 chinganReport.value = null;
@@ -3117,6 +3202,7 @@ async function renderAssessmentPng(report) {
 
 
             return {
+                pairA, pairB, pairLines, pairMessage, togglePair,
                 chinganCitizen, chinganApplicationWindow, chinganFamilyEvidence, chinganReport, chinganReportStale, calculateChingan, applyChinganCap,
                 incomeSource, annualMonthlyIncome, incomeSourceText, syncAnnualIncome, markIncomeManual, chinganAgeHint, applyAgeTerm, generalAgeHint,
                 shareDialog, shareSnapshot, shareImageUrl, shareBusy, shareFeedback, shareView, shareIsStale, shareText, shareLineUrl, shareDownloadName, shareNativeAvailable, openShareReport, closeShareReport, shareClosed, refreshShareReport, copyShareText, nativeShareImage,
