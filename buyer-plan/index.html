@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-Lmt0ukQyeWsvdEXw76zpHrhnMwIbSlUTyQTI8TpyfY8=' 'sha256-e687F1kPw/SNF/f8l7g2Lkr0ZAPIZOUq4CDTSCyTmB8='; script-src-attr 'none'; style-src 'self' 'sha256-u9wdt7Va+7GAXQqf0RzleY/8zrPiLx5rpSOnmmgxXeQ='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-8iDTYG0GqDcxpBhyLVOleaHdGiT+q/sijq4NNEGCQJc=' 'sha256-e687F1kPw/SNF/f8l7g2Lkr0ZAPIZOUq4CDTSCyTmB8='; script-src-attr 'none'; style-src 'self' 'sha256-u9wdt7Va+7GAXQqf0RzleY/8zrPiLx5rpSOnmmgxXeQ='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>買房三屋比較｜宏國地政・易丞地政</title>
@@ -39,6 +39,9 @@
 <div class="print"><h1>宏國地政｜易丞地政　買方三屋比較</h1><p id="pmode"></p></div>
 <div class="bar headrow"><h2 id="compare" tabindex="-1">三屋比較</h2><small>資料不足的項目保留待查。單價只比較填入的條件，不作行情或核貸判斷。</small></div>
 <div id="deck" class="deck"></div>
+<section aria-labelledby="fiveTitle"><h3 id="fiveTitle">住五年，四項支出差多少？</h3>
+<p id="five" class="small" aria-live="polite"></p>
+<p class="small">管理費按 60 個月，兩項稅費及維修保險等按 5 年。用填入的金額固定試算，來源與適用年度另核。未含房價、房貸及交易成本。</p></section>
 <p class="tips">不含車位單價 ＝ 扣除車位後的總價 ÷ 扣除車位後的建物坪數。三屋若含公設的方式、屋況或資料時間不同，請先確認比較基礎。</p>
 <section class="edit" aria-labelledby="etitle"><div class="bar"><h2 id="etitle" tabindex="-1">填寫物件</h2><small id="note"></small></div>
 <div class="tabs" id="tabs" role="group" aria-label="切換編輯的物件"></div>
@@ -91,6 +94,16 @@ function render(){
  }
  const opened=Array.from($('deck').querySelectorAll('details')).map(d=>d.open);
  $('deck').innerHTML=val().map(card).join('');
+
+ const years=val().map((v,i)=>{
+  const data=costs.map(([key])=>number(v,key)),ready=data.filter(Number.isFinite).length;
+  const sum=ready===4?5*(12*data[0]+data[1]+data[2]+data[3]):null;
+  return {tag:tags[i],sum,ready};
+ });
+ const totals=years.map(v=>v.sum).filter(Number.isFinite);
+ const spread=totals.length>=2?'已填齊的 '+totals.length+' 屋，最高與最低相差 '+fmt(Math.max(...totals)-Math.min(...totals))+' 元。':'至少兩屋填齊才計算差額。';
+ $('five').textContent=years.map(v=>v.tag+' 屋 '+(v.sum===null?'待核 '+(4-v.ready)+' 項':fmt(v.sum)+' 元')).join(' ／ ')+'。'+spread;
+
  $('deck').querySelectorAll('details').forEach((el,j)=>el.open=!!opened[j]);
 }
 function load(){

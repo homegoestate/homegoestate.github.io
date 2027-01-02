@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-EgTca5Y2UbPLDLbSTTHjZknhy5ORGCVmskLhGWyh8vk=' 'sha256-93/BeHGHOwTzrsRWNDHeFWYeFtMeP8CSj8o3r/nvD1I='; script-src-attr 'none'; style-src 'self' 'sha256-fLLc3liDaNevUlyF6s00HztWS24eg4JatBnzTm9vUuY='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'; form-action 'none'; script-src 'self' 'sha256-pr8TAOHTjqP8/gjQhAe8aCZDHGlwh3t3TWcE3cjLQuU=' 'sha256-93/BeHGHOwTzrsRWNDHeFWYeFtMeP8CSj8o3r/nvD1I='; script-src-attr 'none'; style-src 'self' 'sha256-fLLc3liDaNevUlyF6s00HztWS24eg4JatBnzTm9vUuY='; img-src 'self' data:; font-src 'self'; frame-src 'none';">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>賣屋條件比較表｜宏國地政・易丞地政</title>
@@ -87,6 +87,9 @@ fieldset{border:0;padding:0;margin:14px 0 0;min-width:0}legend{font-weight:700;p
 <div class="pair plans" id="plans"></div>
 <section class="card" id="result" aria-labelledby="rt"><div class="headline"><h2 id="rt">兩個條件，差在哪裡？</h2><span id="outMode" class="pill"></span></div>
 <p class="lead" id="compare" aria-live="polite"></p>
+<section aria-labelledby="windowTitle"><h3 id="windowTitle">如果淨款晚七天到帳</h3>
+<p class="help" id="slackA"></p><p class="help" id="slackB"></p>
+<p class="help">按日曆天推算，一次入帳、扣款不變。同日需查撥款順序，末日與銀行作業日另行確認。延期為假設。</p></section>
 <div class="pair reports"><article class="report" id="rA"></article><article class="report" id="rB"></article></div>
 <p class="note" id="goals"></p>
 <p class="note">試算假設整筆淨款在指定日可用。若當日也要付款，請另核對入帳先後。回租只用來比較情境，費用列入總扣款，假設可住到約定搬離日當天搬家。空窗從搬離日當晚算到入住日前一晚。</p>
@@ -228,6 +231,22 @@ function update(){
  if(a.nights!==null&&b.nights!==null)compare.push('住宿空窗，'+diff(a.nights,b.nights,x=>x+' 晚')+'。');
  if([a,b].some(x=>x.hasEstimate||x.evidence===1))compare.push('含估計資料，請再核實。');
  id('compare').textContent=compare.join('');
+
+ for(const plan of [a,b]){
+  let outcome='請先核對可用日、入帳依據和各筆扣款。';
+  if(plan.cash!==null && plan.receipt && goal.due && plan.net!==null){
+   const slack=days(goal.due,plan.receipt);
+   const remaining=slack-7;
+   const current=slack>0?'原訂提前 '+slack+' 天':slack===0?'原訂同日':'原訂已晚 '+(-slack)+' 天';
+   outcome=current+'。延期後，'+(remaining>0?'仍提前 '+remaining+' 天。':remaining===0?'同日，先確認款項可用時點。':'超過期限 '+(-remaining)+' 天。');
+   if(plan.net<0)outcome+='淨收為負，仍需另備 '+money(-plan.net)+'。';
+   else if(remaining<0)outcome+='期限內不能動用這筆淨款'+(plan.cash>0?'，比原試算少 '+money(plan.cash):'')+'。';
+   else if(remaining>0)outcome+='期限內預計可用 '+money(plan.net)+'。';
+   if(plan.hasEstimate||plan.evidence===1)outcome+='含估計條件。';
+  }
+  id('slack'+plan.k).textContent=plan.k+' 案　'+outcome;
+ }
+
  id('goals').textContent='目標淨收 '+(goal.target===null?'待填':money(goal.target))+' ｜ 最晚可用日 '+(goal.due||'待填')+' ｜ 可入住日 '+(goal.home||'待填');
  for(const el of [id('mode'),id('outMode')]){
   el.textContent={demo:'示範數字，非實際報價',mixed:'修改自示範，請逐欄確認',own:'自行填寫'}[mode];
