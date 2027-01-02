@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
 <!-- HG:public -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-rMyvazmGkA0igMninwhwS7r2NtYZjUUZnxIKOlL6Wvk=' 'sha256-uvR+fEttc1wKD98r7/C/+z3N/ybtv88t7ABLvHV477I=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-rMyvazmGkA0igMninwhwS7r2NtYZjUUZnxIKOlL6Wvk=' 'sha256-mPLGw7miXTnP5LNDdq6G5j8kMDykXa1vKY0dAmwMCGk=' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src 'self'; worker-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>賣屋實拿進階試算｜含預售屋換約｜宏國地政｜易丞地政</title>
 <link rel="canonical" href="https://homegoestate.github.io/property-tax.html">
@@ -201,6 +201,20 @@
 
 <link rel="stylesheet" href="assets/public-ui.css">
 <script defer src="assets/field-help.js"></script>
+<style>
+.hg-pair{margin:16px 0;min-width:0;background:#fffdf8;border:1px solid #d7c7aa;border-top:3px solid #ae8350;border-radius:15px;padding:16px;color:#1a3045;text-align:left;line-height:1.55;overflow-wrap:anywhere;font-size:14px}
+.hg-pair h3{font:inherit;font-size:18px;font-weight:750;margin:0 0 6px;color:#132941}
+.hg-pair .pair-note{font-size:13px;color:#495c70;margin:6px 0}
+.hg-pair button{background:#173550;color:#fff;border:1px solid #173550;cursor:pointer;font:inherit;font-weight:650;border-radius:9px;min-height:44px;padding:8px 12px;margin:8px 0}
+.hg-pair button:disabled{background:#edf0f3;border-color:#edf0f3;color:#536577;cursor:default}
+.hg-pair button:focus-visible{outline:3px solid #a26822;outline-offset:2px}
+.hg-pair .pair-hint{color:#7a4612;font-size:13px;margin:6px 0}
+.hg-pair .pair-lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:0 14px}
+.hg-pair .pair-line{border-top:1px solid #e5ddcf;padding:9px 0;font-variant-numeric:tabular-nums}
+.hg-pair .pair-line strong{display:block;color:#174a44;font-size:15px}
+.hg-pair .pair-line span{display:block;font-size:13px}
+@media print{.hg-pair{display:none!important}}
+</style>
 </head>
 <body class="p-3 md:p-6 lg:p-8">
 
@@ -781,6 +795,22 @@
                         
                     </div>
                 </transition>
+<section class="hg-pair" aria-labelledby="hg-pair-name" data-html2canvas-ignore="true">
+    <h3 id="hg-pair-name">若退稅還沒入帳，手上能留下多少？</h3>
+    <div class="pair-note">先留一份 A，再改一個條件。B 會跟著試算結果更新。</div>
+    <button id="hg-pair-pin" type="button" :disabled="!pairA && !!pairB.error" @click="togglePair">{{pairA?'清除 A':'留作方案 A'}}</button>
+    <div class="pair-hint" role="status">{{pairMessage}}</div>
+    <div v-if="pairA" class="pair-note">A　{{pairA.note}}</div>
+    <div v-if="!pairB.error" class="pair-note">{{pairA?'B　':''}}{{pairB.note}}</div>
+    <div class="pair-lines">
+      <div v-for="item in pairLines" :key="item.name" class="pair-line">
+        <strong>{{item.name}}　{{item.delta}}</strong>
+        <span>A {{item.a}}　→　B {{item.b}}</span>
+      </div>
+    </div>
+    <div class="pair-note">尚未收到的預估退稅另列，不能直接用作交割資金。原試算未填的其他費用暫按零或原預設，請核對後再採用。</div>
+    <div class="pair-note">A 只留在本頁，不會帶入分享或圖卡。換案前請清除 A。</div>
+</section>
                 <nav class="next-steps mt-5 rounded-2xl border border-slate-200 bg-white/80 p-4" data-html2canvas-ignore="true" aria-label="試算後下一步">
                             <p class="text-sm font-black text-slate-800">算完後的下一步</p>
                             <p class="mt-1 text-xs font-bold leading-relaxed text-slate-500">打算換屋，可以再估算重購退稅。還在考慮要不要出售，也可以先算一年的持有成本。</p>
@@ -797,6 +827,46 @@
 </div>
 
 <script>
+// hg-pair:begin
+// 僅保留試算摘要。顯示至同一精度後才取差額，不帶入匯出、授權還原或分享。
+function pairSummary(kind,note,rows,digits,unit){
+    const fixed=new Intl.NumberFormat('en-US',{useGrouping:false,minimumFractionDigits:digits,maximumFractionDigits:digits});
+    const data=[];
+    for(const [name,value] of rows){
+        if(value===null){data.push([name,null]);continue;}
+        if(!Number.isFinite(value))return {error:'請檢查輸入數值。'};
+        const n=Number(fixed.format(value).replace('.',''));
+        if(!Number.isSafeInteger(n)||Math.abs(n)>1e14)return {error:'請先確認金額單位。'};
+        data.push([name,n]);
+    }
+    return {kind,note,data,digits,unit};
+}
+function pairRows(a,b){
+    if(!a||b.error||a.kind!==b.kind)return [];
+    const number=n=>(n/(10**a.digits)).toLocaleString('zh-TW',{maximumFractionDigits:a.digits})+' '+a.unit;
+    const show=n=>n===null?'待補':number(n);
+    return b.data.map(([name,v],i)=>{
+        const u=a.data[i][1];
+        const delta=u===null||v===null?'資料不足':u===v?'相同':(v>u?'增加 ':'減少 ')+number(Math.abs(v-u));
+        return {name,delta,a:show(u),b:show(v)};
+    });
+}
+function saleReading(p){
+    if(!p.ready)return {error:'請完成原試算後比較。'};
+    const absent=x=>x===null||x===undefined||x==='';
+    const amount=x=>Number.isFinite(x)&&x>=0;
+    const home=p.type==='existing';
+    if(home&&(!amount(p.payoff)||!amount(p.land)))return {error:'請明確填入清償房貸與土地增值稅，沒有請填 0。'};
+    if(!amount(p.feeRate))return {error:'請先核對服務費率，沒有請填 0。'};
+    if(p.rebuy&&!(p.newPrice>0))return {error:'已勾選重購，請先補齊重購金額。'};
+    if(!amount(p.refund)||!Number.isFinite(p.cash)||!Number.isFinite(p.sale)||!(p.sale>0))return {error:'請先核對出售金額及退稅。'};
+    const later=p.old||!home||!p.rebuy?0:p.refund/10000;
+    const note=(home?'成屋':'預售屋')+'・'+(p.old?'舊制，稅負為原試算假設':'房地合一')+'・'+(p.standard?'標準法未估損益。':'')+(home&&!p.old&&absent(p.increment)?'土地漲價總數額待補。':'')+(p.rebuy?'重購仍須核對資格與時點。':'')+'出售費率 '+p.feeRate+'%。';
+    const rows=[['未計後續退稅的淨入',p.cash-later],['預估後續退稅',later],['含預估退稅淨入',p.cash],['含預估退稅損益',p.standard?null:p.profit],['出售收款',p.sale],['出售費用',p.fees]];
+    if(home)rows.push(['房貸清償',p.payoff],['土地增值稅',p.land]);
+    return pairSummary([p.type,p.old,p.standard].join('/'),note,rows,4,'萬元');
+}
+// hg-pair:end
     const { createApp, ref, computed, onMounted, watch, reactive, nextTick } = Vue;
 
     createApp({
@@ -1205,6 +1275,28 @@
             });
 
 
+const pairA=ref(null);
+            function clearPair(){pairA.value=null;}
+            window.addEventListener('pagehide',clearPair);
+            const pairB=computed(()=>!isUnlocked.value||!isValid.value?{error:'請完成原試算後比較。'}:saleReading({
+                ready:true,type:propertyType.value,old:isOldSystem.value,standard:standardOnly.value,
+                sale:sellPrice.value,payoff:payoffMortgageWan.value,land:actualLandTaxWan.value,feeRate:sellExp.brokerRate,
+                increment:landValueIncrement.value,cash:netCashInBankWan.value,profit:trueNetProfitWan.value,
+                rebuy:!isOldSystem.value&&propertyType.value==='existing'&&flags.isRepurchase,newPrice:repurchasePrice.value,
+                refund:repurchaseRefundYuan.value,fees:totalActualSellExpense.value
+            }));
+            watch([propertyType,isUnlocked],clearPair,{flush:'sync'});
+            function togglePair(){
+                if(pairA.value)clearPair();
+                else if(!pairB.value.error)pairA.value=pairB.value;
+            }
+            const pairLines=computed(()=>pairRows(pairA.value,pairB.value));
+            const pairMessage=computed(()=>{
+                if(pairB.value.error)return (pairA.value?'保留 A，暫停比較。':'')+pairB.value.error;
+                if(!pairA.value)return '';
+                const line=pairLines.value[0];
+                return line?'B 比起 A，'+line.name+line.delta+'。':'兩案計算基準不同，請切回原條件或清除 A。';
+            });
             const formatCurrencyNum = (val) => {
                 if(isNaN(val) || val === null) return '0';
                 return new Intl.NumberFormat('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 4 }).format(val);
@@ -1346,6 +1438,7 @@
             };
 
             return {
+                pairA, pairB, pairLines, pairMessage, togglePair,
                 inputError, standardOnly, isUnlocked, errorMessage, loginWithLine, openOfficialLine, verifyAfterFriend, authStep, authHelpOpen, predecessorAcquireDate, guessDate, guessYears, guessLabel, guessText, useGuess, eraStatus, isOldSystem, propertyType,
                 oldSystemMode, oldCity, oldDistrictRate, oldAreaPing, oldHouseValue, oldLandArea, oldLandPricePerSqm, oldLandCurrentValueTotal, oldLandValue, availableDistricts, isLuxury, oldLuxuryThresholdText, houseLandRatio, oldSystemIncomeYuan,
                 acquireType, sellPrice, buyPrice, assessedValue, cpiRate, assumedMortgage, effectiveBuyPrice,
